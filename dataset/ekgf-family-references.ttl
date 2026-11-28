@@ -147,3 +147,10 @@
     artgov:refersTo <https://ekgf.org/ontology/authorization#> ;
     artgov:inFamily <urn:uuid:c0eda36a-f42a-4fa3-aea9-c7a5543207eb> ;
     artgov:governedBy <urn:uuid:6c1408aa-039c-42f9-8dee-9c3f0009d61a> .
+
+<urn:uuid:9965914e-4aa6-48ed-9fcd-4097c6e44e08>
+    rdf:type artgov:Reference ;
+    annotation:slug "ekgf-metering" ;
+    artgov:refersTo <https://ekgf.org/ontology/metering#> ;
+    artgov:inFamily <urn:uuid:c0eda36a-f42a-4fa3-aea9-c7a5543207eb> ;
+    artgov:governedBy <urn:uuid:6c1408aa-039c-42f9-8dee-9c3f0009d61a> .
