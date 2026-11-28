@@ -171,6 +171,10 @@ the ontology IRI without `#`; its declared term namespace retains `#`.
   recipients, audiences, consent and delivery.
 - [File system](../ekgf-file-system.ttl), `ekg-file-system`: files,
   directories, versions and links.
+- [Metering](../ekgf-metering.ttl), `ekg-metering`: a caller's session, the
+  tabs it opens with providers, their content-hashed terms with signed unit
+  prices, tab lines per root and resource, and the cumulative tab totals the
+  provider signs. Amounts can be owed in either direction.
 - [Raw](../ekgf-raw.ttl), `ekg-raw`: data captured from a source before
   it is mapped to other ontologies. Captured-content validation distinguishes
   literals, original source text, and explicit source nulls. Source locations

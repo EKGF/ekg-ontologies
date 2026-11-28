@@ -1,0 +1,293 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix annotation: <https://ekgf.org/ontology/annotation#> .
+@prefix ekg-metering: <https://ekgf.org/ontology/metering#> .
+
+ekg-metering: rdf:type owl:Ontology ;
+    sh:declare [
+        sh:prefix "ekg-metering" ;
+        sh:namespace "https://ekgf.org/ontology/metering#"^^xsd:anyURI
+    ] ;
+    rdfs:label "Metering Ontology"@en ;
+    rdfs:comment "Metered agreements between a caller and a provider: the caller's session, the tabs it opens with providers, their terms, their lines and the totals the provider signs."@en ;
+    annotation:markdownDescription """
+## Scope
+
+A **session** is a caller's overarching session. The original caller owns
+it, and it is the parent of every piece of work that caller initiates. The
+word names nothing else in this ontology.
+
+Within a session, the work done for the caller by one provider, for one kind
+of service, is metered on a **tab**. A tab prices under content-hashed
+**terms** that both parties sign. The provider keeps score and signs
+cumulative **tab totals**, each of which supersedes the one before it. A
+**tab line** is the share of a tab that belongs to one root of the caller's
+work and one resource.
+
+## Both directions
+
+The parties are the caller and the provider. Neither is presumed to pay. A
+unit price is a signed integer: a negative price means the provider owes the
+caller, for example for sponsored data. A tab total states a non-negative
+amount owed in each direction, and its net direction is derived from those
+two amounts.
+
+## Out of scope
+
+This ontology does not define wallets, ledgers, token units or settlement
+transfers. It refers to the settlement principal and settlement wallet of
+each party without constraining their type.
+"""@en .
+
+#################################################################
+#    Classes
+#################################################################
+
+ekg-metering:Session rdf:type owl:Class ;
+    rdfs:label "Session"@en ;
+    rdfs:comment "A caller's overarching session. It is owned by the original caller and is the parent of all work that caller initiates."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:Tab rdf:type owl:Class ;
+    rdfs:label "Tab"@en ;
+    rdfs:comment "The metered agreement between one session and one provider for one kind of service. At most one tab is open per session, provider and service kind."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:Terms rdf:type owl:Class ;
+    rdfs:label "Terms"@en ;
+    rdfs:comment "The content-hashed deal a tab prices under, signed by both parties: the service kind, a signed unit price per priced factor, a cap for each direction and the validity window."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:UnitPrice rdf:type owl:Class ;
+    rdfs:label "Unit Price"@en ;
+    rdfs:comment "The signed price of one unit of one priced factor in a set of terms. A negative amount means the provider owes the caller."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:TabLine rdf:type owl:Class ;
+    rdfs:label "Tab Line"@en ;
+    rdfs:comment "The share of a tab that belongs to one root of the caller's work and one resource. It settles when that root ends and carries the line's fault attribution."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:TabTotal rdf:type owl:Class ;
+    rdfs:label "Tab Total"@en ;
+    rdfs:comment "A cumulative, monotonic total of a tab, signed by the provider. Each tab total supersedes the previous one of the same tab."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:ServiceKind rdf:type owl:Class ;
+    rdfs:label "Service Kind"@en ;
+    rdfs:comment "A kind of service a provider meters on tabs, such as block retrieval, a job, or compute."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:Direction rdf:type owl:Class ;
+    owl:oneOf ( ekg-metering:CallerToProvider ekg-metering:ProviderToCaller ) ;
+    rdfs:label "Direction"@en ;
+    rdfs:comment "The direction in which an amount is owed between the parties of a tab."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:CallerToProvider rdf:type owl:NamedIndividual , ekg-metering:Direction ;
+    rdfs:label "Caller to Provider"@en ;
+    rdfs:comment "The caller owes the provider."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:ProviderToCaller rdf:type owl:NamedIndividual , ekg-metering:Direction ;
+    rdfs:label "Provider to Caller"@en ;
+    rdfs:comment "The provider owes the caller, for example for sponsored data."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+#################################################################
+#    Object properties
+#################################################################
+
+ekg-metering:callerIdentity rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain ekg-metering:Session ;
+    rdfs:label "Caller Identity"@en ;
+    rdfs:comment "The identity that acts in a session."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:callerSettlementPrincipal rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain ekg-metering:Session ;
+    rdfs:label "Caller Settlement Principal"@en ;
+    rdfs:comment "The economic principal that settles a session's tabs on the caller's side. It may differ from the caller identity, for example an organization on whose behalf the identity acts."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:hasTab rdf:type owl:ObjectProperty , owl:InverseFunctionalProperty ;
+    rdfs:domain ekg-metering:Session ;
+    rdfs:range ekg-metering:Tab ;
+    rdfs:label "Has Tab"@en ;
+    rdfs:comment "Associates a session with a tab opened under it."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:provider rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain ekg-metering:Tab ;
+    rdfs:label "Provider"@en ;
+    rdfs:comment "The node that provides the service metered on a tab."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:providerSettlementWallet rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain ekg-metering:Tab ;
+    rdfs:label "Provider Settlement Wallet"@en ;
+    rdfs:comment "The account that settles a tab on the provider's side."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:serviceKind rdf:type owl:ObjectProperty ;
+    rdfs:domain [ rdf:type owl:Class ; owl:unionOf ( ekg-metering:Tab ekg-metering:Terms ) ] ;
+    rdfs:range ekg-metering:ServiceKind ;
+    rdfs:label "Service Kind"@en ;
+    rdfs:comment "The kind of service a tab or its terms meter."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:hasTerms rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain ekg-metering:Tab ;
+    rdfs:range ekg-metering:Terms ;
+    rdfs:label "Has Terms"@en ;
+    rdfs:comment "The terms a tab currently prices under. Raising a cap or extending the validity re-terms the same tab; changing a price opens a new tab."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:hasUnitPrice rdf:type owl:ObjectProperty ;
+    rdfs:domain ekg-metering:Terms ;
+    rdfs:range ekg-metering:UnitPrice ;
+    rdfs:label "Has Unit Price"@en ;
+    rdfs:comment "A unit price stated by a set of terms."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:hasLine rdf:type owl:ObjectProperty , owl:InverseFunctionalProperty ;
+    rdfs:domain ekg-metering:Tab ;
+    rdfs:range ekg-metering:TabLine ;
+    rdfs:label "Has Line"@en ;
+    rdfs:comment "Associates a tab with one of its lines."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:forRoot rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain ekg-metering:TabLine ;
+    rdfs:label "For Root"@en ;
+    rdfs:comment "The root of the caller's work whose share a tab line carries."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:forResource rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain ekg-metering:TabLine ;
+    rdfs:label "For Resource"@en ;
+    rdfs:comment "The resource, such as a workspace, whose share a tab line carries."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:hasTotal rdf:type owl:ObjectProperty , owl:InverseFunctionalProperty ;
+    rdfs:domain ekg-metering:Tab ;
+    rdfs:range ekg-metering:TabTotal ;
+    rdfs:label "Has Total"@en ;
+    rdfs:comment "Associates a tab with a total its provider signed."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:supersedes rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain ekg-metering:TabTotal ;
+    rdfs:range ekg-metering:TabTotal ;
+    rdfs:label "Supersedes"@en ;
+    rdfs:comment "The previous total of the same tab that a tab total replaces."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:pricedUnder rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain ekg-metering:TabTotal ;
+    rdfs:range ekg-metering:Terms ;
+    rdfs:label "Priced Under"@en ;
+    rdfs:comment "The terms a tab total was priced under."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:netDirection rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain ekg-metering:TabTotal ;
+    rdfs:range ekg-metering:Direction ;
+    rdfs:label "Net Direction"@en ;
+    rdfs:comment "The direction of a tab total's net amount, derived from the amounts it states for each direction."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+#################################################################
+#    Datatype properties
+#################################################################
+
+ekg-metering:contentHash rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain ekg-metering:Terms ;
+    rdfs:range xsd:string ;
+    rdfs:label "Content Hash"@en ;
+    rdfs:comment "The hash of the canonical encoding of a set of terms, which identifies them."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:pricedFactor rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain ekg-metering:UnitPrice ;
+    rdfs:range xsd:string ;
+    rdfs:label "Priced Factor"@en ;
+    rdfs:comment "The name of the priced factor a unit price applies to."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:signedAmount rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain ekg-metering:UnitPrice ;
+    rdfs:range xsd:integer ;
+    rdfs:label "Signed Amount"@en ;
+    rdfs:comment "The amount of a unit price. A negative amount means the provider owes the caller."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:callerCap rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain ekg-metering:Terms ;
+    rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "Caller Cap"@en ;
+    rdfs:comment "The most the caller can owe under a set of terms."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:providerCap rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain ekg-metering:Terms ;
+    rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "Provider Cap"@en ;
+    rdfs:comment "The most the provider can owe under a set of terms."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:validFrom rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain ekg-metering:Terms ;
+    rdfs:range xsd:dateTime ;
+    rdfs:label "Valid From"@en ;
+    rdfs:comment "The start of the window a set of terms is in force for."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:validUntil rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain ekg-metering:Terms ;
+    rdfs:range xsd:dateTime ;
+    rdfs:label "Valid Until"@en ;
+    rdfs:comment "The end of the window a set of terms is in force for."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:tabSequence rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain ekg-metering:TabTotal ;
+    rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "Tab Sequence"@en ;
+    rdfs:comment "The position of a tab total among its tab's totals. A higher sequence supersedes a lower one."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:callerOwes rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain ekg-metering:TabTotal ;
+    rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "Caller Owes"@en ;
+    rdfs:comment "The cumulative amount the caller owes the provider, as of a tab total."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:providerOwes rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain ekg-metering:TabTotal ;
+    rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "Provider Owes"@en ;
+    rdfs:comment "The cumulative amount the provider owes the caller, as of a tab total."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+ekg-metering:final rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain ekg-metering:TabTotal ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "Final"@en ;
+    rdfs:comment "Whether a tab total is the last one of its tab."@en ;
+    rdfs:isDefinedBy ekg-metering: .
+
+#################################################################
+#    Documentation annotations
+#################################################################
+
+ekg-metering:
+    <http://purl.org/dc/terms/license> <https://opensource.org/licenses/MIT> ;
+    <https://www.omg.org/spec/Commons/AnnotationVocabulary/copyright> "Copyright (c) 2020-2024 agnos.ai U.K. Ltd" , "Copyright (c) 2025-2026 EDM Association" ,
+        "Copyright (c) 2024-2026 DataRoad Inc, Delaware USA, operating under the name Legra" ;
+    <http://purl.org/dc/terms/creator> <http://orcid.org/0000-0003-2309-5068> ;
+    <http://purl.org/dc/terms/rightsHolder> <urn:uuid:4cdd2ad4-9f4b-4923-b5b5-b48fc94cccfb> , <urn:uuid:c2c98445-9dac-4515-bd06-ce6c5bdace11> , <urn:uuid:6387b30f-8473-4fe0-b8d5-6f4257c1e25f> .
