@@ -5,7 +5,9 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: daily
+      interval: cron
+      cronjob: "12 14 * * *"
+      timezone: Etc/UTC
     # Dependabot waits 3 days after a release by default. GraphArch is our own
     # action and releases several times a day, so it is exempt from the wait.
     cooldown:
