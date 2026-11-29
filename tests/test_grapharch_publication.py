@@ -103,7 +103,7 @@ class GraphArchPublicationTests(unittest.TestCase):
         dependabot = (ROOT / ".github/dependabot.yml").read_text()
         self.assertIn("package-ecosystem: github-actions", dependabot)
         self.assertIn("interval: cron", dependabot)
-        self.assertIn('cronjob: "12 14 * * *"', config)
+        self.assertIn('cronjob: "12 14 * * *"', dependabot)
         self.assertIn("scripts/build_grapharch_pages.py", workflow)
         self.assertIn("_site/pages/static", workflow)
 
