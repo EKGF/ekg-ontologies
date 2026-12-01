@@ -18,7 +18,7 @@ jobs:
         run: python3 -B -m unittest discover -s tests -p test_grapharch_build.py
       - name: Install the GraphArch release of the pinned action
         id: grapharch
-        uses: EKGF/grapharch@ecb43bd27761151d6c7240944c971834c40fa8a1 # v0.2.42
+        uses: EKGF/grapharch@4963a381697b4a27afe0eda0b93b70f9139cbc03 # v0.2.49
         with:
           mode: install
       - name: Build and package the EKGF ontology family website
