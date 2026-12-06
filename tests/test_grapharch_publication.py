@@ -35,7 +35,9 @@ class GraphArchPublicationTests(unittest.TestCase):
 
     def test_container_uses_the_named_pdf_target_without_a_duplicate_companion(self):
         settings = Graph().parse(ROOT / "publication/grapharch.ttl")
-        self.assertEqual(settings.value(DOC.website, GA.pairedPdf), Literal(False))
+        self.assertEqual(set(settings.objects(DOC.websiteProfile, GA.disableRenderer)),
+                         {GA.TypstRenderer})
+        self.assertFalse(list(settings.objects(DOC.pdfProfile, GA.disableRenderer)))
         self.assertIn((DOC.website, GA.containsTarget, DOC.pdf), settings)
         self.assertIn((DOC.pdf, GA.renderer, GA.TypstRenderer), settings)
 
