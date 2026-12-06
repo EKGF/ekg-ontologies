@@ -37,6 +37,7 @@ doc:website a ga:Target ;
     ga:renderer ga:WebsiteRenderer ;
     ga:destination "site" ;
     ga:containsTarget doc:specification, doc:pdf ;
+    ga:pairedPdf false ;
     ga:documentationGraphPath "documentation.nq" .
 doc:websiteScope a ga:Scope .
 doc:websiteProfile a ga:Profile ;

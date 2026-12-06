@@ -33,6 +33,12 @@ class GraphArchPublicationTests(unittest.TestCase):
             self.assertEqual(int(settings.value(entry, GA.order)), order)
             self.assertEqual(str(settings.value(entry, GA.url)), url)
 
+    def test_container_uses_the_named_pdf_target_without_a_duplicate_companion(self):
+        settings = Graph().parse(ROOT / "publication/grapharch.ttl")
+        self.assertEqual(settings.value(DOC.website, GA.pairedPdf), Literal(False))
+        self.assertIn((DOC.website, GA.containsTarget, DOC.pdf), settings)
+        self.assertIn((DOC.pdf, GA.renderer, GA.TypstRenderer), settings)
+
     def test_website_contains_the_reference_and_pdf_at_their_public_paths(self):
         settings = Graph().parse(ROOT / "publication/grapharch.ttl")
         self.assertEqual(str(settings.value(DOC.website, GA.destination)), "site")
