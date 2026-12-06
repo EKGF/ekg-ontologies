@@ -1,5 +1,7 @@
 name: Publish ontology reference
 on:
+  schedule:
+    - cron: '33 7 * * *'
   push:
     branches: [main]
   pull_request:
@@ -18,7 +20,7 @@ jobs:
         run: python3 -B -m unittest discover -s tests -p test_grapharch_build.py
       - name: Install the GraphArch release of the pinned action
         id: grapharch
-        uses: EKGF/grapharch@84e1a6341f6a1dfb0b9055a5860f3e7f451e82c7 # v0.2.51
+        uses: EKGF/grapharch/.github/actions/grapharch@latest
         with:
           mode: install
       - name: Build and package the EKGF ontology family website

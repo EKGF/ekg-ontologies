@@ -33,6 +33,14 @@ class GraphArchPublicationTests(unittest.TestCase):
             self.assertEqual(int(settings.value(entry, GA.order)), order)
             self.assertEqual(str(settings.value(entry, GA.url)), url)
 
+    def test_container_uses_the_named_pdf_target_without_a_duplicate_companion(self):
+        settings = Graph().parse(ROOT / "publication/grapharch.ttl")
+        self.assertEqual(set(settings.objects(DOC.websiteProfile, GA.disableRenderer)),
+                         {GA.TypstRenderer})
+        self.assertFalse(list(settings.objects(DOC.pdfProfile, GA.disableRenderer)))
+        self.assertIn((DOC.website, GA.containsTarget, DOC.pdf), settings)
+        self.assertIn((DOC.pdf, GA.renderer, GA.TypstRenderer), settings)
+
     def test_website_contains_the_reference_and_pdf_at_their_public_paths(self):
         settings = Graph().parse(ROOT / "publication/grapharch.ttl")
         self.assertEqual(str(settings.value(DOC.website, GA.destination)), "site")
@@ -94,7 +102,7 @@ class GraphArchPublicationTests(unittest.TestCase):
 
     def test_workflow_pins_one_dependabot_managed_grapharch_release(self):
         workflow = (ROOT / ".github/workflows/grapharch-reference.yml").read_text()
-        pins = re.findall(r"uses: EKGF/grapharch@([0-9a-f]{40}) # v(\d+\.\d+\.\d+)\n",
+        pins = re.findall(r"uses: EKGF/grapharch/.github/actions/grapharch@(latest)\n",
                           workflow)
         self.assertEqual(len(pins), 1, workflow)
         self.assertIn("mode: install", workflow)

@@ -40,6 +40,7 @@ doc:website a ga:Target ;
     ga:documentationGraphPath "documentation.nq" .
 doc:websiteScope a ga:Scope .
 doc:websiteProfile a ga:Profile ;
+    ga:disableRenderer ga:TypstRenderer ;
     ga:theme ga:EkgfTheme ;
     ga:layout "documentation" ;
     ga:navigation doc:siteNavigation .
