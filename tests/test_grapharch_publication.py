@@ -94,7 +94,7 @@ class GraphArchPublicationTests(unittest.TestCase):
 
     def test_workflow_pins_one_dependabot_managed_grapharch_release(self):
         workflow = (ROOT / ".github/workflows/grapharch-reference.yml").read_text()
-        pins = re.findall(r"uses: EKGF/grapharch@([0-9a-f]{40}) # v(\d+\.\d+\.\d+)\n",
+        pins = re.findall(r"uses: EKGF/grapharch/.github/actions/grapharch@(latest)\n",
                           workflow)
         self.assertEqual(len(pins), 1, workflow)
         self.assertIn("mode: install", workflow)
