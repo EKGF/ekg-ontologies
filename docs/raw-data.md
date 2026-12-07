@@ -177,6 +177,13 @@ computed it. They are validated by `ViewNumberShape`, `GitOriginShape`,
   using `/`) and `gitModified`. The optional `gitRepository` is the default
   remote's URL. `gitModified false` means the capture can be reproduced from
   history. Commit, path and modification state are recorded together.
+- **Suggested values.** A capture step may add a typed suggestion beside a
+  captured value when a column-level rule is unambiguous, such as every value
+  of a column being `Y` or `N`. The column records `suggestedDatatype`
+  (`xsd:boolean`) with `suggestedTrueText` and `suggestedFalseText`, and each
+  value gets a `suggestedValue`. Suggestions save transformation steps a
+  conversion; they are not source data, and `literalValue` remains the
+  captured value.
 - **Embedded checksums.** A file cannot contain the checksum of its own final
   bytes. A capture step that embeds a checksum in its output therefore computes
   it over the bytes before the checksum and records their number with
