@@ -394,14 +394,14 @@
     a owl:Class ;
     rdfs:subClassOf :File ;
     rdfs:label "CSV file"@en ;
-    rdfs:comment "A raw-data file source in comma-separated values format (RFC 4180). Every field is captured as text; the capture step does not infer datatypes."@en ;
+    rdfs:comment "A raw-data file source in comma-separated values format (RFC 4180). Every field is captured as text; the capture step does not infer datatypes for literalValue, though it may record suggestedValue alongside."@en ;
     rdfs:isDefinedBy : .
 
 :TsvFile
     a owl:Class ;
     rdfs:subClassOf :File ;
     rdfs:label "TSV file"@en ;
-    rdfs:comment "A raw-data file source in tab-separated values format. Every field is captured as text; the capture step does not infer datatypes."@en ;
+    rdfs:comment "A raw-data file source in tab-separated values format. Every field is captured as text; the capture step does not infer datatypes for literalValue, though it may record suggestedValue alongside."@en ;
     rdfs:isDefinedBy : .
 
 :ParquetFile
@@ -508,6 +508,37 @@
     rdfs:range xsd:integer ;
     rdfs:label "Conforming value count"@en ;
     rdfs:comment "The number of counted occurrences of this column conforming to its inferred datatype. Together with count it gives the share of the column that a later step can cast to that datatype, and identifies how many occurrences need attention."@en ;
+    rdfs:isDefinedBy : .
+
+:suggestedDatatype
+    a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain :Column ;
+    rdfs:range rdfs:Datatype ;
+    rdfs:label "Suggested datatype"@en ;
+    rdfs:comment "A datatype the capture step suggests for every value of the column, by an unambiguous column-level rule such as every value being one of a known pair of boolean texts. It is a convenience for transformation steps, not source data: each value keeps its literalValue, and the suggestion is in suggestedValue."@en ;
+    rdfs:isDefinedBy : .
+
+:suggestedTrueText
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :Column ;
+    rdfs:range xsd:string ;
+    rdfs:label "Suggested true text"@en ;
+    rdfs:comment "The source text, as found in the column, whose values are suggested as boolean true. Present with suggestedFalseText when the suggested datatype is xsd:boolean."@en ;
+    rdfs:isDefinedBy : .
+
+:suggestedFalseText
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :Column ;
+    rdfs:range xsd:string ;
+    rdfs:label "Suggested false text"@en ;
+    rdfs:comment "The source text, as found in the column, whose values are suggested as boolean false. Present with suggestedTrueText when the suggested datatype is xsd:boolean."@en ;
+    rdfs:isDefinedBy : .
+
+:suggestedValue
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :Value ;
+    rdfs:label "Suggested value"@en ;
+    rdfs:comment "The value's literalValue converted to its column's suggestedDatatype. It saves a transformation step the conversion; it is not source data, and literalValue remains the captured value."@en ;
     rdfs:isDefinedBy : .
 
 #################################################################
@@ -902,6 +933,33 @@
     ] ;
     rdfs:label "Checksum Byte Count Shape"@en ;
     rdfs:comment "Validates a checksum limited to the leading bytes of its file: one byte count, with the value and algorithm needed to verify it."@en ;
+    rdfs:isDefinedBy : .
+
+:SuggestedBooleanShape a sh:NodeShape ;
+    sh:targetSubjectsOf :suggestedTrueText , :suggestedFalseText ;
+    sh:property [
+        sh:path :suggestedTrueText ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string
+    ] , [
+        sh:path :suggestedFalseText ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:disjoint :suggestedTrueText
+    ] , [
+        sh:path :suggestedDatatype ; sh:minCount 1 ; sh:maxCount 1 ; sh:hasValue xsd:boolean
+    ] ;
+    sh:message "A boolean suggestion names two different texts, one true and one false, and the suggested datatype xsd:boolean."@en ;
+    rdfs:label "Suggested Boolean Shape"@en ;
+    rdfs:comment "Validates a column's boolean suggestion: the true and false texts that transformation steps can rely on."@en ;
+    rdfs:isDefinedBy : .
+
+:SuggestedValueShape a sh:NodeShape ;
+    sh:targetSubjectsOf :suggestedValue ;
+    sh:property [
+        sh:path :suggestedValue ; sh:maxCount 1 ; sh:nodeKind sh:Literal
+    ] , [
+        sh:path :literalValue ; sh:minCount 1 ;
+        sh:message "A suggested value is derived from a captured literalValue."@en
+    ] ;
+    rdfs:label "Suggested Value Shape"@en ;
+    rdfs:comment "Validates that a suggested value is one literal beside the captured literalValue it was derived from."@en ;
     rdfs:isDefinedBy : .
 
 :GitOriginShape a sh:NodeShape ;
