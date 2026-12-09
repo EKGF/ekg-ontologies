@@ -404,6 +404,21 @@
     rdfs:comment "A raw-data file source in tab-separated values format. Every field is captured as text; the capture step does not infer datatypes for literalValue, though it may record suggestedValue alongside."@en ;
     rdfs:isDefinedBy : .
 
+:PostgresDumpFile
+    a owl:Class ;
+    rdfs:subClassOf :File ;
+    rdfs:label "PostgreSQL dump file"@en ;
+    rdfs:comment "A raw-data file source in PostgreSQL's plain SQL dump format (pg_dump). Each COPY block is one view, labelled with its schema-qualified table name, whose columns are the COPY column list. Values keep the literal datatypes that the table's declared column types define; a value its type cannot represent stays text, and the format's \\N null is a NullValue."@en ;
+    rdfs:isDefinedBy : .
+
+:sourceType
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :Column ;
+    rdfs:range xsd:string ;
+    rdfs:label "Source type"@en ;
+    rdfs:comment "The column's type as the source declares it, verbatim, such as 'timestamp with time zone' in a SQL dump's CREATE TABLE statement. It records the source's own schema; the literal datatypes of the column's values follow from it."@en ;
+    rdfs:isDefinedBy : .
+
 :ParquetFile
     a owl:Class ;
     rdfs:subClassOf :File ;
