@@ -256,6 +256,24 @@ The same bytes stored under two keys and captured in separate runs therefore
 give one source with conflicting location metadata. Whether locations should
 become resources of their own is an open modelling question.
 
+## Partitioned datasets
+
+A `PartitionedDataset` is a source made of several part files of one format,
+such as a directory that Spark or Hive wrote, captured as one view. Each part
+is linked with `hasPart` and described as a `File` of its own format, with its
+own checksum, location and git or S3 metadata, plus:
+
+- `partNumber`: its 1-based position, the order in which its rows were
+  captured (the order of the part paths).
+- `partPath`: its path relative to the dataset root, verbatim.
+- `hivePartition`: each `key=value` directory segment on that path, as a
+  `HivePartition` with `partitionKey` and `partitionValue`, both verbatim.
+  Partition values are recorded on the part, not added as columns.
+
+Every row of the dataset's view names the part it was read from with
+`fromPart`. `PartitionedDatasetShape`, `PartShape`, `HivePartitionShape` and
+`FromPartShape` validate these.
+
 ## Remaining model work
 
 Content and row/column location are validated. The following work is still open:
