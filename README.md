@@ -138,7 +138,7 @@ command to check release and approval records with SHACL.
 
 ## GitHub Actions
 
-The [Publish ontology reference](.github/workflows/grapharch-reference.yml)
+The [Publish ontology reference](.github/workflows/grapharch.yml)
 workflow builds the EKGF website, multipage family reference, PDF and documentation graphs
 when ontology, registry, documentation or publication sources change. Pull
 requests build the reference for review; successful builds on `main` deploy it

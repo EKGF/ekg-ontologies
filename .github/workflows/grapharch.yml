@@ -1,4 +1,4 @@
-name: Publish ontology reference
+name: GraphArch
 on:
   schedule:
     - cron: '33 7 * * *'

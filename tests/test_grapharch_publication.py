@@ -101,7 +101,7 @@ class GraphArchPublicationTests(unittest.TestCase):
                 self.assertIsInstance(selectors[0], URIRef)
 
     def test_workflow_pins_one_dependabot_managed_grapharch_release(self):
-        workflow = (ROOT / ".github/workflows/grapharch-reference.yml").read_text()
+        workflow = (ROOT / ".github/workflows/grapharch.yml").read_text()
         pins = re.findall(r"uses: EKGF/grapharch/.github/actions/grapharch@(latest)\n",
                           workflow)
         self.assertEqual(len(pins), 1, workflow)
