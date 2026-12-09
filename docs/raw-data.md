@@ -165,7 +165,10 @@ computed it. They are validated by `ViewNumberShape`, `GitOriginShape`,
 `FormulaShape` and `FormulaR1C1Shape` in the Raw Data Ontology's shapes graph.
 
 - **Formats.** `CsvFile` and `TsvFile` are `File`s whose fields are always
-  captured as text. `XlsxFile` covers workbooks. A `ParquetFile` is one view
+  captured as text. `XlsxFile` covers workbooks. A `PostgresDumpFile` (plain `pg_dump` SQL) has one
+  view per `COPY` block, labelled with its table name; values keep the types
+  that `CREATE TABLE` declares, and each column records that declaration as
+  `sourceType`. A `ParquetFile` is one view
   whose columns are the schema's top-level fields. Its values keep the
   datatypes that Parquet's types define.
 - **View order.** `viewNumber` is the 1-based position of a view within its
