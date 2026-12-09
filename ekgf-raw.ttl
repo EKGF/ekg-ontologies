@@ -556,6 +556,22 @@
     rdfs:comment "The value's literalValue converted to its column's suggestedDatatype. It saves a transformation step the conversion; it is not source data, and literalValue remains the captured value."@en ;
     rdfs:isDefinedBy : .
 
+:normalizedValue
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :Value ;
+    rdfs:range xsd:string ;
+    rdfs:label "Normalized value"@en ;
+    rdfs:comment "The value's text literalValue after a normalization the capture step was explicitly configured to apply, such as stripping a configured prefix. It is not source data: literalValue remains the captured text, and values of other datatypes are never normalized."@en ;
+    rdfs:isDefinedBy : .
+
+:rowKey
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :Row ;
+    rdfs:range xsd:string ;
+    rdfs:label "Row key"@en ;
+    rdfs:comment "The text of the key column the capture step was explicitly configured to identify the row by, within its view. The row's identifier is derived from this key rather than from its position, so it survives reordering; viewRowNumber still records the position."@en ;
+    rdfs:isDefinedBy : .
+
 #################################################################
 #    S3 objects
 #################################################################
@@ -975,6 +991,30 @@
     ] ;
     rdfs:label "Suggested Value Shape"@en ;
     rdfs:comment "Validates that a suggested value is one literal beside the captured literalValue it was derived from."@en ;
+    rdfs:isDefinedBy : .
+
+:NormalizedValueShape a sh:NodeShape ;
+    sh:targetSubjectsOf :normalizedValue ;
+    sh:property [
+        sh:path :normalizedValue ; sh:maxCount 1 ; sh:datatype xsd:string
+    ] , [
+        sh:path :literalValue ; sh:minCount 1 ; sh:datatype xsd:string ;
+        sh:message "A normalized value is derived from a captured text literalValue."@en
+    ] ;
+    rdfs:label "Normalized Value Shape"@en ;
+    rdfs:comment "Validates that a normalized value is one string beside the captured text literalValue it was derived from."@en ;
+    rdfs:isDefinedBy : .
+
+:RowKeyShape a sh:NodeShape ;
+    sh:targetSubjectsOf :rowKey ;
+    sh:property [
+        sh:path :rowKey ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1
+    ] , [
+        sh:path :viewRowNumber ; sh:minCount 1 ;
+        sh:message "A keyed row keeps its position as viewRowNumber."@en
+    ] ;
+    rdfs:label "Row Key Shape"@en ;
+    rdfs:comment "Validates that a keyed row has one non-empty key and keeps its viewRowNumber."@en ;
     rdfs:isDefinedBy : .
 
 :GitOriginShape a sh:NodeShape ;
