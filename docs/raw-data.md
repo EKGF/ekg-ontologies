@@ -168,7 +168,9 @@ computed it. They are validated by `ViewNumberShape`, `GitOriginShape`,
   captured as text. `XlsxFile` covers workbooks. A `PostgresDumpFile` (plain `pg_dump` SQL) has one
   view per `COPY` block, labelled with its table name; values keep the types
   that `CREATE TABLE` declares, and each column records that declaration as
-  `sourceType`. A `ParquetFile` is one view
+  `sourceType`. A `MysqlDumpFile` (`mysqldump` or `mariadb-dump` SQL) is
+  captured the same way, with one view per table's `INSERT` statements. A
+  `ParquetFile` is one view
   whose columns are the schema's top-level fields. Its values keep the
   datatypes that Parquet's types define. An `AvroFile` (object container
   file) and an `OrcFile` are captured the same way: one view, columns from
@@ -257,6 +259,24 @@ the content was found, but they are stated on the content-addressed source.
 The same bytes stored under two keys and captured in separate runs therefore
 give one source with conflicting location metadata. Whether locations should
 become resources of their own is an open modelling question.
+
+## Partitioned datasets
+
+A `PartitionedDataset` is a source made of several part files of one format,
+such as a directory that Spark or Hive wrote, captured as one view. Each part
+is linked with `hasPart` and described as a `File` of its own format, with its
+own checksum, location and git or S3 metadata, plus:
+
+- `partNumber`: its 1-based position, the order in which its rows were
+  captured (the order of the part paths).
+- `partPath`: its path relative to the dataset root, verbatim.
+- `hivePartition`: each `key=value` directory segment on that path, as a
+  `HivePartition` with `partitionKey` and `partitionValue`, both verbatim.
+  Partition values are recorded on the part, not added as columns.
+
+Every row of the dataset's view names the part it was read from with
+`fromPart`. `PartitionedDatasetShape`, `PartShape`, `HivePartitionShape` and
+`FromPartShape` validate these.
 
 ## Remaining model work
 

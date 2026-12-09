@@ -411,6 +411,13 @@
     rdfs:comment "A raw-data file source in PostgreSQL's plain SQL dump format (pg_dump). Each COPY block is one view, labelled with its schema-qualified table name, whose columns are the COPY column list. Values keep the literal datatypes that the table's declared column types define; a value its type cannot represent stays text, and the format's \\N null is a NullValue."@en ;
     rdfs:isDefinedBy : .
 
+:MysqlDumpFile
+    a owl:Class ;
+    rdfs:subClassOf :File ;
+    rdfs:label "MySQL dump file"@en ;
+    rdfs:comment "A raw-data file source in MySQL's or MariaDB's SQL dump format (mysqldump, mariadb-dump). Each table with INSERT statements is one view, labelled with its table name, whose columns are the CREATE TABLE columns (or the INSERT column list). Values keep the literal datatypes that the table's declared column types define; a value its type cannot represent, such as a zero date, stays text, and SQL NULL is a NullValue."@en ;
+    rdfs:isDefinedBy : .
+
 :sourceType
     a owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:domain :Column ;
@@ -850,6 +857,76 @@
     rdfs:isDefinedBy : .
 
 #################################################################
+#    Partitioned datasets
+#################################################################
+
+:PartitionedDataset
+    a owl:Class ;
+    rdfs:subClassOf :Source ;
+    rdfs:label "Partitioned dataset"@en ;
+    rdfs:comment "A source made of several part files of one format, such as a directory written by Spark or Hive, captured as one view. Its rows are the rows of its parts in part order; each part keeps its own file metadata and checksum, and each row identifies its part through fromPart."@en ;
+    rdfs:isDefinedBy : .
+
+:hasPart
+    a owl:ObjectProperty ;
+    rdfs:domain :PartitionedDataset ;
+    rdfs:range :File ;
+    rdfs:label "Has part"@en ;
+    rdfs:comment "A part file of a partitioned dataset. The part is described as a File of its own format, with its own checksum and location."@en ;
+    rdfs:isDefinedBy : .
+
+:partNumber
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:range xsd:integer ;
+    rdfs:label "Part number"@en ;
+    rdfs:comment "The 1-based position of a part file within its partitioned dataset, in the order its rows were captured: the order of the parts' partPath values."@en ;
+    rdfs:isDefinedBy : .
+
+:partPath
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:range xsd:string ;
+    rdfs:label "Part path"@en ;
+    rdfs:comment "The path of a part file relative to the root of its partitioned dataset, using '/' as separator, verbatim, including any partition directories such as 'year=2026/part-0.parquet'."@en ;
+    rdfs:isDefinedBy : .
+
+:fromPart
+    a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain :Row ;
+    rdfs:range :File ;
+    rdfs:label "From part"@en ;
+    rdfs:comment "The part file of a partitioned dataset that a row was read from."@en ;
+    rdfs:isDefinedBy : .
+
+:HivePartition
+    a owl:Class ;
+    rdfs:label "Hive partition"@en ;
+    rdfs:comment "One key=value directory segment on the path of a part file, as written by Hive-style partitioning. It records the directory name, not a column value: the capture step does not add it to the part's rows."@en ;
+    rdfs:isDefinedBy : .
+
+:hivePartition
+    a owl:ObjectProperty ;
+    rdfs:range :HivePartition ;
+    rdfs:label "Hive partition"@en ;
+    rdfs:comment "A Hive-style key=value directory segment on the path of a part file."@en ;
+    rdfs:isDefinedBy : .
+
+:partitionKey
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :HivePartition ;
+    rdfs:range xsd:string ;
+    rdfs:label "Partition key"@en ;
+    rdfs:comment "The text before the first '=' of a Hive partition directory name, verbatim."@en ;
+    rdfs:isDefinedBy : .
+
+:partitionValue
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :HivePartition ;
+    rdfs:range xsd:string ;
+    rdfs:label "Partition value"@en ;
+    rdfs:comment "The text after the first '=' of a Hive partition directory name, verbatim and still escaped as the writer escaped it, such as '__HIVE_DEFAULT_PARTITION__' for a null."@en ;
+    rdfs:isDefinedBy : .
+
+#################################################################
 #    Raw data validation
 #################################################################
 
@@ -1165,6 +1242,93 @@
     sh:property [ sh:path :s3EntryValue ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
     rdfs:label "S3 Entry Shape"@en ;
     rdfs:comment "Validates an S3 tag or user metadata entry: exactly one key and one value, both strings."@en ;
+    rdfs:isDefinedBy : .
+
+:PartitionedDatasetShape a sh:NodeShape ;
+    sh:targetClass :PartitionedDataset ;
+    sh:targetSubjectsOf :hasPart ;
+    sh:property [
+        sh:path :hasPart ; sh:minCount 1 ;
+        sh:nodeKind sh:BlankNodeOrIRI ; sh:class :File ;
+        sh:message "A partitioned dataset has at least one part, a File."@en
+    ] ;
+    sh:sparql [
+        sh:message "The parts of a partitioned dataset have distinct part numbers and distinct part paths."@en ;
+        sh:select """
+            SELECT $this WHERE {
+                $this <https://ekgf.org/ontology/raw#hasPart> ?a , ?b .
+                FILTER (?a != ?b)
+                {
+                    ?a <https://ekgf.org/ontology/raw#partNumber> ?n .
+                    ?b <https://ekgf.org/ontology/raw#partNumber> ?n .
+                } UNION {
+                    ?a <https://ekgf.org/ontology/raw#partPath> ?p .
+                    ?b <https://ekgf.org/ontology/raw#partPath> ?p .
+                }
+            }
+        """
+    ] ;
+    rdfs:label "Partitioned Dataset Shape"@en ;
+    rdfs:comment "Validates a partitioned dataset: one or more part files, without repeated part numbers or paths."@en ;
+    rdfs:isDefinedBy : .
+
+:PartShape a sh:NodeShape ;
+    sh:targetObjectsOf :hasPart ;
+    sh:targetSubjectsOf :partNumber , :partPath , :hivePartition ;
+    sh:property [
+        sh:path :partNumber ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:integer ; sh:minInclusive 1 ;
+        sh:message "A part has exactly one partNumber, a positive xsd:integer."@en
+    ] , [
+        sh:path :partPath ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:pattern "^[^/\\\\][^\\\\]*$" ;
+        sh:message "A part has exactly one partPath, relative to its dataset and using '/' separators."@en
+    ] , [
+        sh:path :hivePartition ; sh:nodeKind sh:BlankNodeOrIRI ; sh:class :HivePartition
+    ] , [
+        sh:path [ sh:inversePath :hasPart ] ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class :PartitionedDataset ;
+        sh:message "A part belongs to exactly one partitioned dataset."@en
+    ] ;
+    rdfs:label "Part Shape"@en ;
+    rdfs:comment "Validates a part file of a partitioned dataset: one dataset, one position, one relative path, and its Hive partitions."@en ;
+    rdfs:isDefinedBy : .
+
+:HivePartitionShape a sh:NodeShape ;
+    sh:targetClass :HivePartition ;
+    sh:targetObjectsOf :hivePartition ;
+    sh:property [
+        sh:path :partitionKey ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ; sh:minLength 1 ;
+        sh:message "A Hive partition has exactly one non-empty partitionKey."@en
+    ] , [
+        sh:path :partitionValue ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:message "A Hive partition has exactly one partitionValue, a string."@en
+    ] ;
+    rdfs:label "Hive Partition Shape"@en ;
+    rdfs:comment "Validates a Hive partition directory segment: one non-empty key and one value."@en ;
+    rdfs:isDefinedBy : .
+
+:FromPartShape a sh:NodeShape ;
+    sh:targetSubjectsOf :fromPart ;
+    sh:property [
+        sh:path :fromPart ; sh:maxCount 1 ; sh:nodeKind sh:BlankNodeOrIRI ; sh:class :File ;
+        sh:message "A row is read from at most one part file."@en
+    ] ;
+    sh:sparql [
+        sh:message "A row's part must be a part of the source of the row's view."@en ;
+        sh:select """
+            SELECT $this WHERE {
+                $this <https://ekgf.org/ontology/raw#fromPart> ?part .
+                FILTER NOT EXISTS {
+                    $this <https://ekgf.org/ontology/raw#isRowInView>/(<https://ekgf.org/ontology/raw#isViewIn>|^<https://ekgf.org/ontology/raw#hasView>) ?source .
+                    ?source <https://ekgf.org/ontology/raw#hasPart> ?part .
+                }
+            }
+        """
+    ] ;
+    rdfs:label "From Part Shape"@en ;
+    rdfs:comment "Validates that a row's part file is one of the parts of the partitioned dataset holding the row's view."@en ;
     rdfs:isDefinedBy : .
 
 <https://ekgf.org/ontology/raw#> a sh:ShapesGraph .
