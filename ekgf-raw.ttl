@@ -411,6 +411,13 @@
     rdfs:comment "A raw-data file source in PostgreSQL's plain SQL dump format (pg_dump). Each COPY block is one view, labelled with its schema-qualified table name, whose columns are the COPY column list. Values keep the literal datatypes that the table's declared column types define; a value its type cannot represent stays text, and the format's \\N null is a NullValue."@en ;
     rdfs:isDefinedBy : .
 
+:MysqlDumpFile
+    a owl:Class ;
+    rdfs:subClassOf :File ;
+    rdfs:label "MySQL dump file"@en ;
+    rdfs:comment "A raw-data file source in MySQL's or MariaDB's SQL dump format (mysqldump, mariadb-dump). Each table with INSERT statements is one view, labelled with its table name, whose columns are the CREATE TABLE columns (or the INSERT column list). Values keep the literal datatypes that the table's declared column types define; a value its type cannot represent, such as a zero date, stays text, and SQL NULL is a NullValue."@en ;
+    rdfs:isDefinedBy : .
+
 :sourceType
     a owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:domain :Column ;
