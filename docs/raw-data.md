@@ -168,7 +168,9 @@ computed it. They are validated by `ViewNumberShape`, `GitOriginShape`,
   captured as text. `XlsxFile` covers workbooks. A `PostgresDumpFile` (plain `pg_dump` SQL) has one
   view per `COPY` block, labelled with its table name; values keep the types
   that `CREATE TABLE` declares, and each column records that declaration as
-  `sourceType`. A `ParquetFile` is one view
+  `sourceType`. A `MysqlDumpFile` (`mysqldump` or `mariadb-dump` SQL) is
+  captured the same way, with one view per table's `INSERT` statements. A
+  `ParquetFile` is one view
   whose columns are the schema's top-level fields. Its values keep the
   datatypes that Parquet's types define.
 - **View order.** `viewNumber` is the 1-based position of a view within its
