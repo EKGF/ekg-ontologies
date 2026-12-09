@@ -170,7 +170,9 @@ computed it. They are validated by `ViewNumberShape`, `GitOriginShape`,
   that `CREATE TABLE` declares, and each column records that declaration as
   `sourceType`. A `ParquetFile` is one view
   whose columns are the schema's top-level fields. Its values keep the
-  datatypes that Parquet's types define.
+  datatypes that Parquet's types define. An `AvroFile` (object container
+  file) and an `OrcFile` are captured the same way: one view, columns from
+  the schema's top-level fields, values typed by the schema.
 - **View order.** `viewNumber` is the 1-based position of a view within its
   source, such as the worksheet order. Names can repeat and change, so they do
   not identify a view.

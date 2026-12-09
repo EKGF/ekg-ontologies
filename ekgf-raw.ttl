@@ -426,6 +426,20 @@
     rdfs:comment "A raw-data file source in the Apache Parquet columnar format. One file is one view whose columns are the schema's top-level fields; values keep the literal datatypes that the file's physical and logical types define."@en ;
     rdfs:isDefinedBy : .
 
+:AvroFile
+    a owl:Class ;
+    rdfs:subClassOf :File ;
+    rdfs:label "Avro file"@en ;
+    rdfs:comment "A raw-data file source in the Apache Avro object container format. One file is one view whose columns are the writer schema's top-level record fields; values keep the literal datatypes that the schema's primitive and logical types define, and a null branch of a union is a NullValue."@en ;
+    rdfs:isDefinedBy : .
+
+:OrcFile
+    a owl:Class ;
+    rdfs:subClassOf :File ;
+    rdfs:label "ORC file"@en ;
+    rdfs:comment "A raw-data file source in the Apache ORC columnar format. One file is one view whose columns are the schema's top-level struct fields; values keep the literal datatypes that the file's ORC types define, and an ORC null is a NullValue."@en ;
+    rdfs:isDefinedBy : .
+
 :viewNumber
     a owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:domain :View ;
