@@ -20,6 +20,8 @@ TERMS = {
     RAW.CsvFile: OWL.Class,
     RAW.TsvFile: OWL.Class,
     RAW.ParquetFile: OWL.Class,
+    RAW.AvroFile: OWL.Class,
+    RAW.OrcFile: OWL.Class,
     RAW.PostgresDumpFile: OWL.Class,
     RAW.MysqlDumpFile: OWL.Class,
     RAW.sourceType: OWL.DatatypeProperty,
@@ -59,7 +61,10 @@ class RawCaptureMetadataTests(unittest.TestCase):
                 self.assertTrue(list(self.ontology.objects(term, RDFS.comment)))
 
     def test_file_formats_are_files(self):
-        for cls in (RAW.CsvFile, RAW.TsvFile, RAW.ParquetFile, RAW.PostgresDumpFile, RAW.MysqlDumpFile):
+        for cls in (
+            RAW.CsvFile, RAW.TsvFile, RAW.ParquetFile, RAW.AvroFile,
+            RAW.OrcFile, RAW.PostgresDumpFile, RAW.MysqlDumpFile,
+        ):
             with self.subTest(cls=cls):
                 self.assertIn((cls, RDFS.subClassOf, RAW.File), self.ontology)
 
