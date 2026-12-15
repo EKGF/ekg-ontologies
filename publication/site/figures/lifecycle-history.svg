@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 736 488" width="736pt" height="488pt" role="img" aria-labelledby="title desc">
+  <title id="title">Which move actually happened?</title>
+  <desc id="desc">The task points to its latest state record. That record identifies Running and links back to the earlier record for Queued.</desc>
+  <path fill="#ffffff" fill-rule="nonzero" d="M 0 0v 488h 736v -488Z " />
+  <g transform="translate(12 12)">
+    <path fill="none" stroke="#244eaa" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" transform="translate(171 96)" d="M 0 0v 83.02953252" />
+    <path fill="#244eaa" fill-rule="nonzero" transform="translate(165.185657563 168.025225447)" d="M 0 0l 5.814342437 15.974774553l 5.814342437 -15.974774553" />
+    <g transform="translate(134.66113281 123.322383445)">
+      <g transform="translate(3 3)">
+        <path fill="#ffffff" fill-rule="nonzero" transform="translate(-2 -2)" d="M 0 0v 26.168945313h 70.677734375v -26.168945313Z " />
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0v 22.168945313h 66.677734375v -22.168945313Z " />
+        </g>
+      </g>
+    </g>
+    <path fill="none" stroke="#086858" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" transform="translate(342 232)" d="M 0 0h 149.02953252" />
+    <path fill="#086858" fill-rule="nonzero" transform="translate(480.025225447 226.185657563)" d="M 0 0m 0 11.628684873l 15.974774553 -5.814342437l -15.974774553 -5.814342437" />
+    <g transform="translate(358.44445376 203.615234373)">
+      <g transform="translate(3 3)">
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0v 22.168945313h 110.140625v -22.168945313Z " />
+        </g>
+      </g>
+    </g>
+    <path fill="none" stroke="#086858" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" transform="translate(342 416)" d="M 0 0h 149.02953252" />
+    <path fill="#086858" fill-rule="nonzero" transform="translate(480.025225447 410.185657563)" d="M 0 0m 0 11.628684873l 15.974774553 -5.814342437l -15.974774553 -5.814342437" />
+    <g transform="translate(358.44445376 387.615234373)">
+      <g transform="translate(3 3)">
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0v 22.168945313h 110.140625v -22.168945313Z " />
+        </g>
+      </g>
+    </g>
+    <path fill="none" stroke="#086858" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" transform="translate(171 280)" d="M 0 0v 83.02953252" />
+    <path fill="#086858" fill-rule="nonzero" transform="translate(165.185657563 352.025225447)" d="M 0 0l 5.814342437 15.974774553l 5.814342437 -15.974774553" />
+    <g transform="translate(82.237548825 305.75353579)">
+      <g transform="translate(3 3)">
+        <path fill="#ffffff" fill-rule="nonzero" transform="translate(-2 -2)" d="M 0 0v 26.168945313h 175.524902344v -26.168945313Z " />
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0v 22.168945313h 171.524902344v -22.168945313Z " />
+        </g>
+      </g>
+    </g>
+    <g>
+      <g>
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0m 0 8.2c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2h 325.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -325.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2Z " />
+          <path fill="none" stroke="#c4d3df" stroke-width="1.6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4" d="M 0 0m 8.2 0h 325.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -325.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2v -79.6c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2" />
+          <g>
+            <path fill="#eaf1ff" fill-rule="nonzero" d="M 0 0m 0 9c 0 -4.970562748 4.029437252 -9 9 -9h 324c 4.970562748 0 9 4.029437252 9 9v 39h -342Z " />
+          </g>
+          <g transform="translate(0 48)">
+            <path fill="#ffffff" fill-rule="nonzero" d="M 0 0h 342v 39c 0 4.970562748 -4.029437252 9 -9 9h -324c -4.970562748 0 -9 -4.029437252 -9 -9Z " />
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(0 184)">
+      <g>
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0m 0 8.2c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2h 325.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -325.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2Z " />
+          <path fill="none" stroke="#c4d3df" stroke-width="1.6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4" d="M 0 0m 8.2 0h 325.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -325.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2v -79.6c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2" />
+          <g>
+            <path fill="#e3f5f1" fill-rule="nonzero" d="M 0 0m 0 9c 0 -4.970562748 4.029437252 -9 9 -9h 324c 4.970562748 0 9 4.029437252 9 9v 39h -342Z " />
+          </g>
+          <g transform="translate(0 48)">
+            <path fill="#ffffff" fill-rule="nonzero" d="M 0 0h 342v 39c 0 4.970562748 -4.029437252 9 -9 9h -324c -4.970562748 0 -9 -4.029437252 -9 -9Z " />
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(496 184)">
+      <g>
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0m 0 8.2c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2h 199.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -199.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2Z " />
+          <path fill="none" stroke="#c4d3df" stroke-width="1.6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4" d="M 0 0m 8.2 0h 199.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -199.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2v -79.6c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2" />
+          <g>
+            <path fill="#f2edff" fill-rule="nonzero" d="M 0 0m 0 9c 0 -4.970562748 4.029437252 -9 9 -9h 198c 4.970562748 0 9 4.029437252 9 9v 39h -216Z " />
+          </g>
+          <g transform="translate(0 48)">
+            <path fill="#ffffff" fill-rule="nonzero" d="M 0 0h 216v 39c 0 4.970562748 -4.029437252 9 -9 9h -198c -4.970562748 0 -9 -4.029437252 -9 -9Z " />
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(0 368)">
+      <g>
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0m 0 8.2c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2h 325.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -325.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2Z " />
+          <path fill="none" stroke="#c4d3df" stroke-width="1.6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4" d="M 0 0m 8.2 0h 325.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -325.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2v -79.6c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2" />
+          <g>
+            <path fill="#e3f5f1" fill-rule="nonzero" d="M 0 0m 0 9c 0 -4.970562748 4.029437252 -9 9 -9h 324c 4.970562748 0 9 4.029437252 9 9v 39h -342Z " />
+          </g>
+          <g transform="translate(0 48)">
+            <path fill="#ffffff" fill-rule="nonzero" d="M 0 0h 342v 39c 0 4.970562748 -4.029437252 9 -9 9h -324c -4.970562748 0 -9 -4.029437252 -9 -9Z " />
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(496 368)">
+      <g>
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0m 0 8.2c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2h 199.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -199.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2Z " />
+          <path fill="none" stroke="#c4d3df" stroke-width="1.6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4" d="M 0 0m 8.2 0h 199.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -199.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2v -79.6c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2" />
+          <g>
+            <path fill="#f2edff" fill-rule="nonzero" d="M 0 0m 0 9c 0 -4.970562748 4.029437252 -9 9 -9h 198c 4.970562748 0 9 4.029437252 9 9v 39h -216Z " />
+          </g>
+          <g transform="translate(0 48)">
+            <path fill="#ffffff" fill-rule="nonzero" d="M 0 0h 216v 39c 0 4.970562748 -4.029437252 9 -9 9h -198c -4.970562748 0 -9 -4.029437252 -9 -9Z " />
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+  <g font-family="Arial, Liberation Sans, sans-serif">
+    <text x="154.66" y="155.49" font-size="17" fill="#244eaa" font-weight="bold">inState</text>
+    <text x="378.44" y="235.78" font-size="17" fill="#086858" font-weight="bold">currentState</text>
+    <text x="378.44" y="419.78" font-size="17" fill="#086858" font-weight="bold">currentState</text>
+    <text x="102.24" y="337.92" font-size="17" fill="#086858" font-weight="bold">priorStateTransition</text>
+    <text x="27.00" y="43.16" font-size="20" fill="#244eaa" font-weight="bold">Task</text>
+    <text x="27.00" y="91.52" font-size="21" fill="#192f48">Import customer data</text>
+    <text x="27.00" y="227.16" font-size="20" fill="#086858" font-weight="bold">Latest occurrence</text>
+    <text x="27.00" y="275.52" font-size="21" fill="#192f48">Execution started</text>
+    <text x="523.00" y="227.16" font-size="20" fill="#62439a" font-weight="bold">State</text>
+    <text x="523.00" y="275.52" font-size="21" fill="#192f48">Running</text>
+    <text x="27.00" y="411.16" font-size="20" fill="#086858" font-weight="bold">Prior occurrence</text>
+    <text x="27.00" y="459.52" font-size="21" fill="#192f48">Work queued</text>
+    <text x="523.00" y="411.16" font-size="20" fill="#62439a" font-weight="bold">State</text>
+    <text x="523.00" y="459.52" font-size="21" fill="#192f48">Queued</text>
+  </g>
+</svg>

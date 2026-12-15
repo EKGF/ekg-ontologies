@@ -75,3 +75,5 @@ capture business language in a use case. The [worked story
 example](https://github.com/EKGF/ekg-ontologies/blob/main/docs/story-data-element-usages.md)
 gives the Turtle for both inputs and sightings. Open **Ontology family** and
 select **Data Element Ontology** for the formal definitions.
+
+[See how a story uses data elements](guides/story.md) · [All illustrated guides](guides/index.md)
