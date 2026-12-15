@@ -1,0 +1,32 @@
+@prefix ga: <https://ekgf.org/ontology/grapharch#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix doc: <urn:ekgf-ontologies:documentation:> .
+
+# build-family discovers these settings as RDF. The website collects images
+# directly from Markdown and does not accept family image collectors.
+# The chapter and the introductory guide use the same four illustrations.
+<https://ekgf.org/ontology/concept#> ga:figure
+    doc:manifestations, doc:codeScanner, doc:sightings, doc:storyInputs .
+
+doc:manifestations a ga:Figure ; ga:asset doc:manifestationsAsset ; ga:order 1 ;
+    dct:title "A form label, a Python variable and a template placeholder all express the same customer identifier." .
+doc:codeScanner a ga:Figure ; ga:asset doc:codeScannerAsset ; ga:order 2 ;
+    dct:title "A code scanner traces the Customer ID field to the Python variable customer_id. It records a sighting on line 42 of customers.py." .
+doc:sightings a ga:Figure ; ga:asset doc:sightingsAsset ; ga:order 3 ;
+    dct:title "Each template contains a separate sighting of the same $m placeholder. Each sighting points back to its manifestation." .
+doc:storyInputs a ga:Figure ; ga:asset doc:storyInputsAsset ; ga:order 4 ;
+    dct:title "Find customer requires the identifier. Update customer leaves the mandatory flag unset, so the service treats that input as optional." .
+
+doc:project ga:collector doc:manifestationsImage, doc:codeScannerImage, doc:sightingsImage, doc:storyInputsImage .
+doc:manifestationsImage a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/manifestations.svg" ; ga:sourcePath "site/figures/manifestations.svg" ;
+    ga:asset doc:manifestationsAsset .
+doc:codeScannerImage a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/code-scanner.svg" ; ga:sourcePath "site/figures/code-scanner.svg" ;
+    ga:asset doc:codeScannerAsset .
+doc:sightingsImage a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/sightings.svg" ; ga:sourcePath "site/figures/sightings.svg" ;
+    ga:asset doc:sightingsAsset .
+doc:storyInputsImage a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/story-inputs.svg" ; ga:sourcePath "site/figures/story-inputs.svg" ;
+    ga:asset doc:storyInputsAsset .

@@ -915,6 +915,22 @@ Classes in this ontology have English title-case `rdfs:label` values, such as
 OWL, RDF, SHACL and SPARQL, and language names such as JavaScript. These labels
 name the vocabulary classes. Business-term manifestations supply the names
 used for individual data elements in their business languages and contexts.
+
+## One customer identifier across two stories
+
+A service agent asks for a “Customer ID”. A developer calls it `customer_id`.
+For example, a code scanner can trace the value from the form field to
+the Python variable and identify that variable as another technical
+manifestation of the same data element concept (DEC). The scanner records
+the file and line on a separate sighting. A matching variable name alone
+would be insufficient evidence.
+
+In the [worked example](https://github.com/EKGF/ekg-ontologies/blob/main/docs/story-concept-usages.md),
+two stories also use the same template placeholder, `$m`, for this identifier.
+
+Follow the placeholder through the figures. Each template contributes a
+separate sighting. Each story declares its own input, so one story can
+require the identifier while the other leaves it optional.
 """@en .
 
 :DataElementConcept annotation:markdownDescription """

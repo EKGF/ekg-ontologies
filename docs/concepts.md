@@ -103,8 +103,11 @@ Use the parent class directly for other programming languages.
 Query-language identifiers retain their existing technical types,
 such as `CypherIdentifierManifestation`.
 
-For example, these business, SPARQL, Python and API manifestations share one
-concept:
+For example, a code scanner can trace the Customer ID form field to the Python
+variable `customer_id` and identify it as another technical manifestation of
+the customer-identifier concept. The scanner records the file and line on
+`ex:scannerOccurrence`. A sighting of the same manifestation in a legacy
+system keeps its own provenance.
 
 ```turtle
 @prefix ex: <https://example.org/> .
@@ -128,6 +131,13 @@ ex:customerIdSPARQL
 ex:customerIdPython
     a ekg-concept:PythonIdentifierManifestation ;
     ekg-concept:manifestationValue "customer_id" .
+
+ex:scannerOccurrence
+    a ekg-concept:ManifestationOccurrence ;
+    ekg-concept:occurrenceOf ex:customerIdPython ;
+    ekg-concept:foundIn ex:customersFile ;
+    ekg-concept:sourcePath "customers.py" ;
+    ekg-concept:sourceLine 42 .
 
 ex:legacyOccurrence
     a ekg-concept:ManifestationOccurrence ;

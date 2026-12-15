@@ -13,6 +13,9 @@ doc:project a ga:Project ;
     ga:repository <https://github.com/EKGF/ekg-ontologies> ;
     ga:target doc:website, doc:specification, doc:pdf ;
     ga:contentSource "publication/site" ;
+    # The website collects its own Markdown images. Keep the family chapter's
+    # collectors out of the website's automatic RDF data discovery.
+    ga:excludeSourcePath "publication/concept-figures.ttl" ;
     annotation:markdownDescription """
 The EKGF website introduces this **ontology family**. Its family browser has an
 overview, one reference page per ontology, and shared search. A separate book
