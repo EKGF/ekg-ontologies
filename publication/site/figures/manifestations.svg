@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 736 322" width="736pt" height="322pt" role="img" aria-labelledby="title desc">
+  <title id="title">One meaning, three manifestations</title>
+  <desc id="desc">The customer identifier appears as a business term, a Python variable and a template placeholder.</desc>
+  <path fill="#ffffff" fill-rule="nonzero" d="M 0 0v 322h 736v -322Z " />
+  <g transform="translate(12 12)">
+    <path fill="none" stroke="#244eaa" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" transform="translate(112 155)" d="M 0 0v 42.02953252" />
+    <path fill="#244eaa" fill-rule="nonzero" transform="translate(106.185657563 186.025225447)" d="M 0 0l 5.814342437 15.974774553l 5.814342437 -15.974774553" />
+    <path fill="none" stroke="#244eaa" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" transform="translate(356 155)" d="M 0 0v 42.02953252" />
+    <path fill="#244eaa" fill-rule="nonzero" transform="translate(350.185657563 186.025225447)" d="M 0 0l 5.814342437 15.974774553l 5.814342437 -15.974774553" />
+    <path fill="none" stroke="#244eaa" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" transform="translate(600 155)" d="M 0 0v 42.02953252" />
+    <path fill="#244eaa" fill-rule="nonzero" transform="translate(594.185657563 186.025225447)" d="M 0 0l 5.814342437 15.974774553l 5.814342437 -15.974774553" />
+    <g transform="translate(180)">
+      <g>
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0m 0 8.2c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2h 335.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -335.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2Z " />
+          <path fill="none" stroke="#c4d3df" stroke-width="1.6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4" d="M 0 0m 8.2 0h 335.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -335.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2v -79.6c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2" />
+          <g>
+            <path fill="#eaf1ff" fill-rule="nonzero" d="M 0 0m 0 9c 0 -4.970562748 4.029437252 -9 9 -9h 334c 4.970562748 0 9 4.029437252 9 9v 39h -352Z " />
+          </g>
+          <g transform="translate(0 48)">
+            <path fill="#ffffff" fill-rule="nonzero" d="M 0 0h 352v 39c 0 4.970562748 -4.029437252 9 -9 9h -334c -4.970562748 0 -9 -4.029437252 -9 -9Z " />
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(0 202)">
+      <g>
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0m 0 8.2c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2h 207.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -207.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2Z " />
+          <path fill="none" stroke="#c4d3df" stroke-width="1.6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4" d="M 0 0m 8.2 0h 207.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -207.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2v -79.6c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2" />
+          <g>
+            <path fill="#e3f5f1" fill-rule="nonzero" d="M 0 0m 0 9c 0 -4.970562748 4.029437252 -9 9 -9h 206c 4.970562748 0 9 4.029437252 9 9v 39h -224Z " />
+          </g>
+          <g transform="translate(0 48)">
+            <path fill="#ffffff" fill-rule="nonzero" d="M 0 0h 224v 39c 0 4.970562748 -4.029437252 9 -9 9h -206c -4.970562748 0 -9 -4.029437252 -9 -9Z " />
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(244 202)">
+      <g>
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0m 0 8.2c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2h 207.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -207.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2Z " />
+          <path fill="none" stroke="#c4d3df" stroke-width="1.6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4" d="M 0 0m 8.2 0h 207.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -207.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2v -79.6c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2" />
+          <g>
+            <path fill="#e3f5f1" fill-rule="nonzero" d="M 0 0m 0 9c 0 -4.970562748 4.029437252 -9 9 -9h 206c 4.970562748 0 9 4.029437252 9 9v 39h -224Z " />
+          </g>
+          <g transform="translate(0 48)">
+            <path fill="#ffffff" fill-rule="nonzero" d="M 0 0h 224v 39c 0 4.970562748 -4.029437252 9 -9 9h -206c -4.970562748 0 -9 -4.029437252 -9 -9Z " />
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(488 202)">
+      <g>
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0m 0 8.2c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2h 207.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -207.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2Z " />
+          <path fill="none" stroke="#c4d3df" stroke-width="1.6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4" d="M 0 0m 8.2 0h 207.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -207.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2v -79.6c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2" />
+          <g>
+            <path fill="#e3f5f1" fill-rule="nonzero" d="M 0 0m 0 9c 0 -4.970562748 4.029437252 -9 9 -9h 206c 4.970562748 0 9 4.029437252 9 9v 39h -224Z " />
+          </g>
+          <g transform="translate(0 48)">
+            <path fill="#ffffff" fill-rule="nonzero" d="M 0 0h 224v 39c 0 4.970562748 -4.029437252 9 -9 9h -206c -4.970562748 0 -9 -4.029437252 -9 -9Z " />
+          </g>
+        </g>
+      </g>
+    </g>
+    <path fill="none" stroke="#244eaa" stroke-width="1.7" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4" transform="translate(356 96)" d="M 0 0v 59" />
+    <path fill="none" stroke="#244eaa" stroke-width="1.7" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4" transform="translate(112 155)" d="M 0 0h 488" />
+    <g transform="translate(281.572265625 113.91552734)">
+      <g transform="translate(0 4e-9)">
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0v 22.168945313h 148.85546875v -22.168945313Z " />
+        </g>
+      </g>
+    </g>
+  </g>
+  <g font-family="Arial, Liberation Sans, sans-serif">
+    <text x="207.00" y="43.16" font-size="20" fill="#244eaa" font-weight="bold">Data element concept</text>
+    <text x="207.00" y="91.52" font-size="21" fill="#192f48">Customer identifier</text>
+    <text x="27.00" y="245.16" font-size="20" fill="#086858" font-weight="bold">Business term</text>
+    <text x="27.00" y="293.52" font-size="21" fill="#192f48">Customer ID</text>
+    <text x="271.00" y="245.16" font-size="20" fill="#086858" font-weight="bold">Python variable</text>
+    <text x="271.00" y="293.52" font-size="21" fill="#192f48">customer_id</text>
+    <text x="515.00" y="245.16" font-size="20" fill="#086858" font-weight="bold">Placeholder</text>
+    <text x="515.00" y="293.52" font-size="21" fill="#192f48">$m</text>
+    <text x="298.57" y="143.08" font-size="17" fill="#244eaa" font-weight="bold">hasManifestation</text>
+  </g>
+</svg>

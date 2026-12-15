@@ -14,6 +14,10 @@ The family connects the meanings an enterprise uses with the use cases,
 stories and artifacts that put them to work. Its vocabularies also describe
 governance, publication and lifecycles.
 
+[Understanding concepts](concepts.md) follows a customer identifier from a
+form to two query templates. See how the same meaning can have several names
+and how two stories can use it differently.
+
 ## Browse the family
 
 Open **Ontology family** in the navigation to browse the overview and the

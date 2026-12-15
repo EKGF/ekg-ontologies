@@ -19,7 +19,7 @@ not produce a combined PDF, so the PDF edition is a separate target. Its
 
 The [website](https://ekgf.github.io/ekg-ontologies/) uses the shared EKGF header,
 footer, typography and theme controls, as other EKGF websites do. Its authored
-introduction and usage page live in [`publication/site/`](../publication/site/).
+introduction, concept guide and usage page live in [`publication/site/`](../publication/site/).
 The site's primary navigation places **Ontology family** and **PDF** in the
 second bar beside the site name. The top bar carries shared EKGF navigation.
 These links are relative to the website root, so the deployment location
@@ -37,12 +37,33 @@ contains the complete reference as a book. The reference's
 [documentation graph](https://ekgf.github.io/ekg-ontologies/spec/main/documentation.nq)
 is available as a restorable RDF archive.
 
-## Build locally
+## Concept Ontology figures
 
-Install the GraphArch release pinned in the workflow, then run from this repository's root:
+The [introductory guide](../publication/site/concepts.md) and the HTML and PDF
+chapters share [four SVGs](../publication/site/figures/). GraphArch reads the
+website images from Markdown. The family build discovers
+[the ordered figures and captions](../publication/concept-figures.ttl) as RDF.
+Keep this file excluded from the website's data discovery because the
+website renderer does not support family image collectors.
+
+To change a figure, edit its [Typst source](../publication/diagrams/) or the
+shared `style.typ`. With Typst 0.15.1, Fletcher 0.6.0 and Arial available,
+run these commands from the repository root.
 
 ```sh
-python3 -B scripts/build_grapharch_pages.py
+python3 -B publication/diagrams/render.py
+python3 -B publication/diagrams/render.py --check
+```
+
+Keep the SVGs with the sources. They preserve native text labels and let
+the normal site build run without a separate Typst installation.
+
+## Build locally
+
+Install the latest GraphArch release used by the workflow, then run from this repository's root.
+
+```sh
+python3 -B scripts/build_grapharch_pages.py --edition default
 ```
 
 Use `--grapharch /path/to/grapharch` if the executable is not on `PATH`.
@@ -96,23 +117,13 @@ the next run. Do not commit generated output.
 
 ## Build in GitHub Actions
 
-The **Publish ontology reference** workflow runs when ontology, registry,
-documentation or publication sources change. Pull requests build and check the
-reference; successful builds on `main` deploy it to GitHub Pages. You can also
-run the workflow manually. The site root serves the EKGF website, and the
-family reference retains its canonical `spec/main/` URL.
-
-The workflow pins the GraphArch action to the full commit SHA of a release,
-with the release version as a comment. The action installs the binary of that
-same release and verifies its checksum and source commit against the pinned
-action commit. [Dependabot](../.github/dependabot.yml) checks GitHub Actions
-daily and opens a pull request when a newer GraphArch release exists. That pull
-request builds the reference with the new release before it is merged.
-It builds directly from `actions/checkout`, running the same build script as
-the local command. A failed renderer or invalid report stops packaging and deployment.
-It downloads and verifies the release binary; no Rust installation or compilation
-is required. Generated HTML, PDF and the restorable KG archive are included in
-the Pages artifact. The workflow uploads only the assembled static tree.
+The [GraphArch workflow](../.github/workflows/grapharch.yml) builds the site
+for pull requests, pushes to `main`, scheduled runs and manual runs. It uses
+the GraphArch action at `latest` to install the binary, then runs the same
+build script as the local command against the checkout. Pull requests use
+the preview edition and skip deployment. Successful builds on `main` deploy
+the assembled static tree, including the family reference, PDF and graphs,
+to GitHub Pages.
 
 Update the publication date and version URLs in the Turtle configuration when
 preparing a new publication. Authority labels, family members, descriptions and
