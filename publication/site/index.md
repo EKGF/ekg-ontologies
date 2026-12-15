@@ -14,9 +14,12 @@ The family connects the meanings an enterprise uses with the use cases,
 stories and artifacts that put them to work. Its vocabularies also describe
 governance, publication and lifecycles.
 
-[Understanding concepts](concepts.md) follows a customer identifier from a
-form to two query templates. See how the same meaning can have several names
-and how two stories can use it differently.
+## Explore the illustrated guides
+
+[Choose a question](guides/index.md) to explore an ontology through a
+worked example. Follow a [customer identifier](concepts.md) from a form
+into code, see [what a story promises](guides/story.md), or trace
+[an approval to a specific release](guides/artifact-publication.md).
 
 ## Browse the family
 
