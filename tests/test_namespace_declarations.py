@@ -6,6 +6,7 @@ from pyshacl import validate
 from rdflib import BNode, Graph, Literal, Namespace, RDF, URIRef
 from rdflib.namespace import OWL, XSD
 
+from turtle_sources import turtle_sources
 from test_governance_registry import EX, ROOT
 
 
@@ -16,7 +17,7 @@ class NamespaceDeclarationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.ontologies = []
-        for path in sorted(ROOT.rglob("*.ttl")):
+        for path in turtle_sources(ROOT):
             graph = Graph(bind_namespaces="none").parse(path, format="turtle")
             for ontology in graph.subjects(RDF.type, OWL.Ontology):
                 cls.ontologies.append((path, graph, ontology))
