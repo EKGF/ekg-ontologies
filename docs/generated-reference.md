@@ -17,7 +17,7 @@ not produce a combined PDF, so the PDF edition is a separate target. Its
 `ga:TypstRenderer` renders the whole family as one document,
 `pdf/ekgf-spec-ekg-ontologies.pdf`.
 
-The [website](https://ekgf.github.io/ekg-ontologies/) uses the shared EKGF header,
+The [website](https://ekgf.org/ekg-ontologies/) uses the shared EKGF header,
 footer, typography and theme controls, as other EKGF websites do. Its authored
 introduction and usage page live in [`publication/site/`](../publication/site/).
 The site's primary navigation places **Ontology family** and **PDF** in the
@@ -27,14 +27,14 @@ comes from the hosting profile rather than the definitions. Links between
 publications, such as the reference's download links, name the target IRI and
 GraphArch resolves its published location.
 
-The [family reference](https://ekgf.github.io/ekg-ontologies/spec/main/)
+The [family reference](https://ekgf.org/ekg-ontologies/spec/main/)
 uses the same `ga:SpecificationPagesRenderer` as GraphArch's Commons showcase:
 a family overview, one reference page per ontology, links between terms, and
 shared search. The registered family explicitly selects `ga:collectionTerm
 "family"`. It retains its own name, EKGF publishing authority and namespaces.
-The [PDF edition](https://ekgf.github.io/ekg-ontologies/pdf/ekgf-spec-ekg-ontologies.pdf)
+The [PDF edition](https://ekgf.org/ekg-ontologies/pdf/ekgf-spec-ekg-ontologies.pdf)
 contains the complete reference as a book. The reference's
-[documentation graph](https://ekgf.github.io/ekg-ontologies/spec/main/documentation.nq)
+[documentation graph](https://ekgf.org/ekg-ontologies/spec/main/documentation.nq)
 is available as a restorable RDF archive.
 
 ## Build locally
