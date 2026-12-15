@@ -16,6 +16,13 @@ AUTHORITY = URIRef("urn:uuid:6c1408aa-039c-42f9-8dee-9c3f0009d61a")
 
 
 class GraphArchPublicationTests(unittest.TestCase):
+    def test_publication_canonical_urls_use_the_deployed_site(self):
+        settings = Graph().parse(ROOT / "publication/grapharch.ttl")
+        root = "https://ekgf.org/ekg-ontologies/"
+        self.assertEqual(settings.value(DOC.website, GA.thisVersion), URIRef(root))
+        self.assertEqual(settings.value(DOC.specification, GA.publicationUrl),
+                         URIRef(root + "spec/main/"))
+
     def test_publication_links_use_the_site_navigation_bar(self):
         settings = Graph().parse(ROOT / "publication/grapharch.ttl")
         self.assertFalse(list(settings.objects(DOC.websiteProfile, GA.headerLink)))
@@ -50,7 +57,7 @@ class GraphArchPublicationTests(unittest.TestCase):
         for target, public, entry in ((DOC.specification, "spec/main", ""),
                                       (DOC.pdf, "pdf", "ekgf-spec-ekg-ontologies.pdf")):
             self.assertEqual(str(settings.value(target, GA.destination)), f"site/{public}")
-            url = URIRef(f"https://ekgf.github.io/ekg-ontologies/{public}/{entry}")
+            url = URIRef(f"https://ekgf.org/ekg-ontologies/{public}/{entry}")
             for field in (GA.thisVersion, GA.latestVersion):
                 self.assertIn((target, field, url), settings)
         for target in (DOC.website, DOC.specification):
