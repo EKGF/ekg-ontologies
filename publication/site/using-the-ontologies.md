@@ -36,6 +36,6 @@ explain how to run the offline test suite.
 
 The family reference and PDF edition each provide `documentation.nq`, a
 restorable documentation graph with source and revision provenance. The home
-site has its own [documentation graph](https://ekgf.github.io/ekg-ontologies/documentation.nq).
+site has its own [documentation graph](https://ekgf.org/ekg-ontologies/documentation.nq).
 GraphArch reads this checkout directly and does not fetch ontology imports or
 establish the semantic correctness of the model.
