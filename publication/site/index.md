@@ -32,7 +32,7 @@ publication does not imply approval of an ontology release.
 ## Use the ontologies
 
 Start with [Using the ontologies](using-the-ontologies.md) for namespaces,
-source files and validation. The [EKG Method](https://method.ekgf.org/)
+source files and validation. The [EKG Method](https://ekgf.org/method/)
 explains the use case tree and the concepts behind its stories and outcomes.
 
 The [source repository](https://github.com/EKGF/ekg-ontologies) contains the

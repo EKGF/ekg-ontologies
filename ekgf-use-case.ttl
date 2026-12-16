@@ -386,7 +386,7 @@ relationship when recording a contribution.
 """@en .
 
 use-case:ownsConceptSet annotation:markdownDescription """
-Under the [Use Case Tree Method](https://method.ekgf.org/concept/concept/concept-vocabulary/#ontology),
+Under the [Use Case Tree Method](https://ekgf.org/method/concept/concept/concept-vocabulary/#ontology),
 each concept vocabulary is owned by exactly one use case; a use case can own
 several vocabularies. The vocabulary is represented here by
 `ekg-concept:ConceptSet`, with concepts linked by `ekg-concept:inConceptSet`.
