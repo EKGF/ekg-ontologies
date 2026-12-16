@@ -298,7 +298,7 @@ classes and predicates cause validation errors, including when canonical
 assertions are also present.
 
 Concept vocabulary ownership and reuse follow the
-[Method's Story/Concept Relationship](https://method.ekgf.org/concept/concept/story-concept-relationship/#ontology)
-and [concept-vocabulary guidance](https://method.ekgf.org/concept/concept/concept-vocabulary/#ontology):
+[Method's Story/Concept Relationship](https://ekgf.org/method/concept/concept/story-concept-relationship/#ontology)
+and [concept-vocabulary guidance](https://ekgf.org/method/concept/concept/concept-vocabulary/#ontology):
 the story uses shared concepts, and its use case supplies access to its own
 and ancestor vocabularies.

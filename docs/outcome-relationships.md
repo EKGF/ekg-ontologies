@@ -5,7 +5,7 @@
 The [Outcome Ontology](../ekgf-outcome.ttl) models an
 `outcome:OutcomeRelationship` as an identified contribution from one Use Case
 to one shared Outcome. The source is the Method's
-[Outcome Relationship](https://method.ekgf.org/concept/outcome/outcome-relationship/#ontology)
+[Outcome Relationship](https://ekgf.org/method/concept/outcome/outcome-relationship/#ontology)
 and its endpoint cardinalities. The relationship and its endpoints have
 separate identities.
 

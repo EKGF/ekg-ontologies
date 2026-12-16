@@ -905,7 +905,7 @@ such as Customer and Identifier. This ontology extends that scope to compound
 data constructs. That broader scope does not claim formal equivalence to the
 ISO model.
 
-The [EKG/Method](https://method.ekgf.org/concept/concept/) explains how
+The [EKG/Method](https://ekgf.org/method/concept/concept/) explains how
 data elements, vocabularies and stories fit into the Use Case Tree Method.
 
 ## Vocabulary class labels
@@ -1017,7 +1017,7 @@ links, and occurrence references. Do not infer its language from the `$`
 prefix. `LegacyTemplateManifestationShape` rejects the retired classification
 even when the current type and a language are also present.
 
-See the [Method's concept-vocabulary documentation](https://method.ekgf.org/concept/concept/concept-vocabulary/#ontology).
+See the [Method's concept-vocabulary documentation](https://ekgf.org/method/concept/concept/concept-vocabulary/#ontology).
 """@en .
 
 :occursWithin annotation:markdownDescription """

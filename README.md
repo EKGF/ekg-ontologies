@@ -4,7 +4,7 @@ Ontologies and registry datasets for Enterprise Knowledge Graphs (EKGs),
 maintained by the Enterprise Knowledge Graph Forum (EKGF).
 
 The ontologies describe use cases and stories based on the
-[EKG/Method](https://method.ekgf.org), the artifacts used to implement
+[EKG/Method](https://ekgf.org/method/), the artifacts used to implement
 an EKG, and their governance, publication and lifecycles.
 
 ## Using the ontologies

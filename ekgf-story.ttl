@@ -878,8 +878,8 @@ in the validation command above. See the repository's
 [concept-usage guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/story-concept-usages.md)
 for a complete executable example.
 
-See the [Method's Story/Concept Relationship](https://method.ekgf.org/concept/concept/story-concept-relationship/#ontology),
-its [concept-vocabulary ownership rules](https://method.ekgf.org/concept/concept/concept-vocabulary/#ontology),
+See the [Method's Story/Concept Relationship](https://ekgf.org/method/concept/concept/story-concept-relationship/#ontology),
+its [concept-vocabulary ownership rules](https://ekgf.org/method/concept/concept/concept-vocabulary/#ontology),
 and [SHACL default-value semantics](https://www.w3.org/TR/shacl/#defaultValue).
 """@en .
 
