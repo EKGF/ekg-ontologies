@@ -29,9 +29,9 @@ The Data Product Ontology is maintained in the separate
 
 ## Documentation
 
-- [EKGF Ontologies website](https://ekgf.github.io/ekg-ontologies/):
+- [EKGF Ontologies website](https://ekgf.org/ekg-ontologies/):
   the EKGF home for this ontology family.
-- [Ontology family reference](https://ekgf.github.io/ekg-ontologies/spec/main/):
+- [Ontology family reference](https://ekgf.org/ekg-ontologies/spec/main/):
   an overview, one page per ontology, shared search, a PDF and documentation graphs.
 - [Generate the website and family reference](docs/generated-reference.md):
   build directly from this checkout with GraphArch.
@@ -144,7 +144,7 @@ The [Publish ontology reference](.github/workflows/grapharch.yml)
 workflow builds the EKGF website, multipage family reference, PDF and documentation graphs
 when ontology, registry, documentation or publication sources change. Pull
 requests build the reference for review; successful builds on `main` deploy it
-to [GitHub Pages](https://ekgf.github.io/ekg-ontologies/). It can also
+to [GitHub Pages](https://ekgf.org/ekg-ontologies/). It can also
 be started manually from the Actions tab.
 
 The workflow installs the GraphArch release of its pinned action commit.
