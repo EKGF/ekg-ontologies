@@ -651,6 +651,14 @@
     rdfs:comment "The text of the key column the capture step was explicitly configured to identify the row by, within its view. The row's identifier is derived from this key rather than from its position, so it survives reordering; viewRowNumber still records the position."@en ;
     rdfs:isDefinedBy : .
 
+:rowDigest
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :Row ;
+    rdfs:range xsd:string ;
+    rdfs:label "Row digest"@en ;
+    rdfs:comment "The SHA-256, as 64 lowercase hexadecimal characters, of the row's captured content in a canonical form, so that two captures of the same row content yield the same digest regardless of the file's byte layout (quoting, whitespace between fields, line endings, encoding). The canonical form (version 1) is the UTF-8 encoding of the concatenation, in ascending column number, of one line per value occurrence of the row: the column number in decimal without leading zeros, a tab (U+0009), then either the value's literalValue in canonical N-Triples literal syntax (the lexical form between double quotes, with backspace, tab, line feed, form feed, carriage return, quotation mark and backslash written as \\b, \\t, \\n, \\f, \\r, \\\" and \\\\, the other characters U+0000 to U+001F and U+007F written as \\u followed by four uppercase hexadecimal digits, and every other character written as itself, followed by ^^<datatype IRI>, or by @language for a language-tagged string; xsd:string is written with its explicit ^^<http://www.w3.org/2001/XMLSchema#string>) or the word null for a NullValue, then a line feed (U+000A). A value that has members (a composite value) contributes its class IRI in angle brackets in place of a literal; its members are not part of version 1. Cells without a value occurrence contribute nothing, and header cells are not occurrences. Comparing the digests of rows with the same rowKey in two captures detects changed rows without comparing values."@en ;
+    rdfs:isDefinedBy : .
+
 #################################################################
 #    S3 objects
 #################################################################
@@ -1211,6 +1219,17 @@
     ] ;
     rdfs:label "Normalized Value Shape"@en ;
     rdfs:comment "Validates that a normalized value is one string beside the captured text literalValue it was derived from."@en ;
+    rdfs:isDefinedBy : .
+
+:RowDigestShape a sh:NodeShape ;
+    sh:targetSubjectsOf :rowDigest ;
+    sh:property [
+        sh:path :rowDigest ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:pattern "^[0-9a-f]{64}$" ;
+        sh:message "rowDigest is one lowercase hexadecimal SHA-256."@en
+    ] ;
+    rdfs:label "Row Digest Shape"@en ;
+    rdfs:comment "Validates that a row has at most one row digest, a lowercase hexadecimal SHA-256."@en ;
     rdfs:isDefinedBy : .
 
 :RowKeyShape a sh:NodeShape ;

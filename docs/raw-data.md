@@ -294,6 +294,79 @@ Every row of the dataset's view names the part it was read from with
 `fromPart`. `PartitionedDatasetShape`, `PartShape`, `HivePartitionShape` and
 `FromPartShape` validate these.
 
+## Row digests
+
+A capture step may state `rowDigest` on each data row: the SHA-256, as 64
+lowercase hexadecimal characters, of the row's captured content in a canonical
+form. Two captures of the same row content give the same digest whatever the
+file's byte layout: quoting, whitespace between fields, line endings and
+encoding do not matter, because the digest is computed over the captured
+literals, not over the source bytes. `RowDigestShape` validates it.
+
+The canonical form (version 1) is the UTF-8 encoding of one line per value
+occurrence of the row, in ascending `columnNumber`:
+
+```text
+<column-number> TAB <literal-or-null> LF
+```
+
+- `<column-number>` is the decimal column number, without leading zeros.
+- `<literal-or-null>` is the occurrence's `literalValue` in canonical
+  N-Triples literal syntax: the lexical form between double quotes, with
+  backspace, tab, line feed, form feed, carriage return, `"` and `\` written
+  as `\b`, `\t`, `\n`, `\f`, `\r`, `\"` and `\\`, the other characters
+  U+0000 to U+001F and U+007F as `\u` with four uppercase hexadecimal digits,
+  and every other character as itself; then `^^<datatype IRI>`, or `@language`
+  for a language-tagged string. `xsd:string` is written explicitly. For a
+  `NullValue` it is the word `null`.
+- A value with members (a composite value) contributes its class IRI in angle
+  brackets; its members are not part of version 1.
+- A cell without a value occurrence contributes nothing. Header cells are not
+  occurrences.
+
+For example, a row with `"Ada"` in column 1, no cell in column 2 and a
+`NullValue` in column 3 is digested over these bytes:
+
+```text
+1<TAB>"Ada"^^<http://www.w3.org/2001/XMLSchema#string><LF>
+3<TAB>null<LF>
+```
+
+where `<TAB>` is U+0009 and `<LF>` is U+000A, giving the digest
+`907bc0dfa2eca8072e675dadfb74f1bd208ae410d564dba2c5230678af793d77`.
+
+Digests are compared, not interpreted. With two captures of one source loaded
+as named graphs into one store, keyed rows (rows with `rowKey`, whose
+identifier is derived from the key and so is the same in both captures) can be
+compared in SPARQL. Replace `<urn:capture:old>` and `<urn:capture:new>` with
+the names of the two graphs. They are written as constants because a variable
+bound outside the `UNION` is not bound inside `FILTER NOT EXISTS` of a branch:
+
+```text
+PREFIX raw: <https://ekgf.org/ontology/raw#>
+SELECT ?change ?key ?row WHERE {
+  {
+    GRAPH <urn:capture:new> { ?row raw:rowKey ?key }
+    FILTER NOT EXISTS { GRAPH <urn:capture:old> { ?row raw:rowKey ?key } }
+    BIND ("added" AS ?change)
+  } UNION {
+    GRAPH <urn:capture:old> { ?row raw:rowKey ?key }
+    FILTER NOT EXISTS { GRAPH <urn:capture:new> { ?row raw:rowKey ?key } }
+    BIND ("removed" AS ?change)
+  } UNION {
+    GRAPH <urn:capture:old> { ?row raw:rowKey ?key ; raw:rowDigest ?before }
+    GRAPH <urn:capture:new> { ?row raw:rowKey ?key ; raw:rowDigest ?after }
+    FILTER (?before != ?after)
+    BIND ("changed" AS ?change)
+  }
+}
+ORDER BY ?key
+```
+
+Rows without a key have positional identifiers that differ between captures of
+different content, so their digests detect identical rows but not which row
+changed.
+
 ## Remaining model work
 
 Content and row/column location are validated. The following work is still open:
