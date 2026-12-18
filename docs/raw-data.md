@@ -10,7 +10,7 @@ source row and one physical column in the same view.
 ## Captured content
 
 Each `raw:Value` must have exactly one `raw:literalValue`, or be explicitly
-classified as `raw:NullValue` without a literal value. Occurrences can be IRIs
+classified as `raw:NullValue` or `raw:CompositeValue` without a literal value. Occurrences can be IRIs
 or blank nodes. A literal retains its RDF datatype or language; there is no
 requirement to convert native source values to strings.
 
@@ -33,8 +33,24 @@ retaining the source or additional format-specific metadata.
 | An empty string or whitespace | A string literal retaining that content. |
 | Zero or false | A numeric or boolean literal; neither denotes missing content. |
 | Explicit source null | `a raw:NullValue`, with no `literalValue`. Optional `sourceText` can retain the source null marker. |
+| A list, struct or record, or map | `a raw:ListValue`, `raw:StructValue` or `raw:MapValue` (each a `raw:CompositeValue`), with no `literalValue`; see below. |
 | Content metadata missing | Invalid. Missing triples do not imply a source null. |
 | Source field absent | Do not invent a value or null occurrence. Source-structure rules are separate from this content contract. |
+
+Nested source values keep their structure. A composite value's members are
+ordinary values, possibly composite themselves, that point at it with
+`raw:isMemberOf` and share its `raw:valueOf` row and `raw:forColumn` column. A
+list member has a 0-based `raw:memberIndex`; a struct member has its field
+name as `raw:memberKey`, a string; a map member has its key as `raw:memberKey`,
+a literal with the key's datatype. Positions and keys are unique within their
+composite. An empty list or struct is a composite without members, which is
+content, unlike a null.
+
+```text
+<v> a raw:ListValue ; raw:valueOf <row> ; raw:forColumn <tags> .
+<v/0> raw:isMemberOf <v> ; raw:memberIndex 0 ; raw:literalValue "red" ;
+      raw:valueOf <row> ; raw:forColumn <tags> .
+```
 
 A string such as `"NULL"` remains a string unless the source format or an
 explicit capture policy identifies it as a null marker. The distinction between

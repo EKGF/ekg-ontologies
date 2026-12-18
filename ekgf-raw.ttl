@@ -349,6 +349,7 @@
         a owl:Class ;
         owl:unionOf (
             :NullValue
+            :CompositeValue
             [ a owl:Restriction ; owl:onProperty :literalValue ; owl:minCardinality 1 ]
         )
     ] , [
@@ -367,6 +368,63 @@
     ] ;
     rdfs:label "Null value"@en ;
     rdfs:comment "A captured value occurrence whose source explicitly reports null. It has no literalValue. Missing content metadata and empty strings do not imply this classification; the source reader must identify the null according to the source format or an explicit capture policy."@en ;
+    rdfs:isDefinedBy : .
+
+:CompositeValue
+    a owl:Class ;
+    rdfs:subClassOf :Value , [
+        a owl:Restriction ; owl:onProperty :literalValue ; owl:maxCardinality 0
+    ] ;
+    owl:disjointWith :NullValue ;
+    rdfs:label "Composite value"@en ;
+    rdfs:comment "A captured value occurrence that the source structures as other values, such as a list, a record or struct, or a map. It has no literalValue; its members are values that are member of it (isMemberOf). A composite without members, such as an empty list, is content, unlike a NullValue. Every member shares the composite's row and column."@en ;
+    rdfs:isDefinedBy : .
+
+:ListValue
+    a owl:Class ;
+    rdfs:subClassOf :CompositeValue ;
+    owl:disjointWith :StructValue , :MapValue ;
+    rdfs:label "List value"@en ;
+    rdfs:comment "A composite value whose members are ordered by their memberIndex, such as a Parquet or Avro list or a JSON array."@en ;
+    rdfs:isDefinedBy : .
+
+:StructValue
+    a owl:Class ;
+    rdfs:subClassOf :CompositeValue ;
+    owl:disjointWith :MapValue ;
+    rdfs:label "Struct value"@en ;
+    rdfs:comment "A composite value whose members are named fields, identified by their memberKey as a string, such as a Parquet, Avro or ORC struct or record, or a JSON object."@en ;
+    rdfs:isDefinedBy : .
+
+:MapValue
+    a owl:Class ;
+    rdfs:subClassOf :CompositeValue ;
+    rdfs:label "Map value"@en ;
+    rdfs:comment "A composite value whose members are entries, each identified by its key as memberKey, a literal that keeps the key's datatype, such as a Parquet or Avro map."@en ;
+    rdfs:isDefinedBy : .
+
+:isMemberOf
+    a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain :Value ;
+    rdfs:range :CompositeValue ;
+    rdfs:label "Is member of"@en ;
+    rdfs:comment "The composite value that this value is a member of. A member is itself a captured value, possibly composite, with the same valueOf row and forColumn column as the composite."@en ;
+    rdfs:isDefinedBy : .
+
+:memberIndex
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :Value ;
+    rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "Member index"@en ;
+    rdfs:comment "The 0-based position of a member of a ListValue."@en ;
+    rdfs:isDefinedBy : .
+
+:memberKey
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :Value ;
+    rdfs:range rdfs:Literal ;
+    rdfs:label "Member key"@en ;
+    rdfs:comment "The field name of a member of a StructValue, as a string, or the key of a member of a MapValue, as a literal with the key's datatype."@en ;
     rdfs:isDefinedBy : .
 
 ###  https://ekgf.org/ontology/raw#View
@@ -957,19 +1015,78 @@
         ]
         [
             sh:not [ sh:class :NullValue ] ;
+            sh:not [ sh:class :CompositeValue ] ;
             sh:property [
                 sh:path :literalValue ;
                 sh:minCount 1 ; sh:maxCount 1 ;
                 sh:nodeKind sh:Literal
             ]
         ]
+        [
+            sh:class :CompositeValue ;
+            sh:property [ sh:path :literalValue ; sh:maxCount 0 ]
+        ]
     ) ;
     sh:property [
         sh:path :sourceText ; sh:maxCount 1 ; sh:datatype xsd:string
     ] ;
-    sh:message "A captured value must have exactly one literalValue or be explicitly typed NullValue without a literalValue. Source text alone does not supply the content."@en ;
+    sh:message "A captured value must have exactly one literalValue, or be explicitly typed NullValue or CompositeValue without a literalValue. Source text alone does not supply the content."@en ;
     rdfs:label "Value Content Shape"@en ;
     rdfs:comment "Validates the content of raw value occurrences, including subclasses and untyped resources using capture properties. Accepts typed and language-tagged literals and empty strings, distinguishes explicit source nulls, and checks optional original source text. Location constraints are enforced separately by ValueLocationShape, RowLocationShape, and ColumnLocationShape."@en ;
+    rdfs:isDefinedBy : .
+
+:MemberShape a sh:NodeShape ;
+    sh:targetSubjectsOf :isMemberOf , :memberIndex , :memberKey ;
+    sh:property [
+        sh:path :isMemberOf ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class :CompositeValue ;
+        sh:message "A member is member of exactly one composite value."@en
+    ] ;
+    sh:xone (
+        [
+            sh:property [ sh:path :isMemberOf ; sh:class :ListValue ] ;
+            sh:property [ sh:path :memberIndex ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:nonNegativeInteger ] ;
+            sh:property [ sh:path :memberKey ; sh:maxCount 0 ]
+        ]
+        [
+            sh:property [ sh:path :isMemberOf ; sh:class :StructValue ] ;
+            sh:property [ sh:path :memberKey ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+            sh:property [ sh:path :memberIndex ; sh:maxCount 0 ]
+        ]
+        [
+            sh:property [ sh:path :isMemberOf ; sh:class :MapValue ] ;
+            sh:property [ sh:path :memberKey ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:Literal ] ;
+            sh:property [ sh:path :memberIndex ; sh:maxCount 0 ]
+        ]
+    ) ;
+    sh:sparql [
+        sh:message "A member shares its composite's row and column."@en ;
+        sh:select """
+            SELECT $this WHERE {
+                $this <https://ekgf.org/ontology/raw#isMemberOf> ?parent .
+                {
+                    $this <https://ekgf.org/ontology/raw#valueOf> ?a . ?parent <https://ekgf.org/ontology/raw#valueOf> ?b .
+                } UNION {
+                    $this <https://ekgf.org/ontology/raw#forColumn> ?a . ?parent <https://ekgf.org/ontology/raw#forColumn> ?b .
+                }
+                FILTER (?a != ?b)
+            }
+        """
+    ] , [
+        sh:message "No two members of a composite share an index or key."@en ;
+        sh:select """
+            SELECT $this WHERE {
+                $this <https://ekgf.org/ontology/raw#isMemberOf> ?parent ;
+                      (<https://ekgf.org/ontology/raw#memberIndex>|<https://ekgf.org/ontology/raw#memberKey>) ?k .
+                ?other <https://ekgf.org/ontology/raw#isMemberOf> ?parent ;
+                       (<https://ekgf.org/ontology/raw#memberIndex>|<https://ekgf.org/ontology/raw#memberKey>) ?k .
+                FILTER ($this != ?other)
+            }
+        """
+    ] ;
+    sh:message "A list member has one memberIndex; a struct member one string memberKey; a map member one literal memberKey."@en ;
+    rdfs:label "Member Shape"@en ;
+    rdfs:comment "Validates members of composite values: one composite, the position or key its kind requires, a unique position or key, and the composite's row and column."@en ;
     rdfs:isDefinedBy : .
 
 :ValueLocationShape a sh:NodeShape ;
