@@ -4,12 +4,14 @@ import re
 import unittest
 
 from pyshacl import validate
-from rdflib import BNode, Graph, Literal, Namespace, RDF
+from rdflib import BNode, Graph, Literal, Namespace, RDF, RDFS
+from rdflib.namespace import XSD
 
 from test_governance_registry import EX, ROOT, turtle
 
 
 USE_CASE = Namespace("https://ekgf.org/ontology/use-case#")
+STORY = Namespace("https://ekgf.org/ontology/story#")
 SH = Namespace("http://www.w3.org/ns/shacl#")
 AREA, DOMAIN, OTHER = EX.CapabilityArea, EX.CapabilityDomain, EX.OtherStereoType
 
@@ -19,7 +21,8 @@ class UseCaseStereotypeTests(unittest.TestCase):
     def setUpClass(cls):
         cls.ontology = turtle("ekgf-use-case.ttl")
         guide = (ROOT / "docs/use-case-stereotypes.md").read_text()
-        cls.example, cls.builtin = (
+        cls.story = turtle("ekgf-story.ttl")
+        cls.example, cls.root_data, cls.stories, cls.builtin = (
             Graph().parse(data=example, format="turtle")
             for example in re.findall(r"```turtle\n(.*?)```", guide, re.DOTALL))
 
@@ -36,8 +39,9 @@ class UseCaseStereotypeTests(unittest.TestCase):
             data.add(limit)
         return data
 
-    def failures(self, data, **options):
-        _, report, _ = validate(data, shacl_graph=self.ontology, do_owl_imports=False, **options)
+    def failures(self, data, shapes=None, **options):
+        _, report, _ = validate(data, shacl_graph=shapes or self.ontology, do_owl_imports=False,
+                                **options)
         return {(report.value(result, SH.focusNode), report.value(result, SH.sourceShape))
                 for result in report.subjects(RDF.type, SH.ValidationResult)}
 
@@ -93,8 +97,99 @@ class UseCaseStereotypeTests(unittest.TestCase):
                                      {(AREA, USE_CASE.UseCaseStereoTypeValidLimitShape)})
 
     def test_built_in_stereotypes_have_no_limits(self):
-        for predicate in (USE_CASE.allowedChildStereoType, USE_CASE.allowedParentStereoType):
-            self.assertEqual(list(self.ontology.subject_objects(predicate)), [])
+        for predicate in (USE_CASE.allowedChildStereoType, USE_CASE.allowedParentStereoType,
+                          USE_CASE.canBeRoot, STORY.canHaveStories):
+            self.assertEqual(list((self.ontology + self.story).subject_objects(predicate)), [])
+
+    def roots(self, *permissions):
+        data = Graph()
+        for node, kind in ((EX.area, AREA), (EX.other, OTHER), (EX.plain, None)):
+            data.add((node, RDF.type, USE_CASE.UseCase))
+            if kind is not None:
+                data.add((kind, RDF.type, USE_CASE.UseCaseStereoType))
+                data.add((node, USE_CASE.hasStereoType, kind))
+        for kind, value in permissions:
+            data.add((kind, USE_CASE.canBeRoot, value))
+        return data
+
+    def rejected_roots(self, data):
+        results = self.failures(data)
+        self.assertLessEqual({shape for _, shape in results}, {USE_CASE.UseCaseAllowedRootShape})
+        return {node for node, _ in results}
+
+    def test_any_use_case_can_be_a_root_by_default(self):
+        self.assertEqual(self.rejected_roots(self.roots()), set())
+
+    def test_one_permission_rejects_every_other_root(self):
+        for value in (Literal(True), Literal("1", datatype=XSD.boolean)):
+            with self.subTest(value=value):
+                self.assertEqual(self.rejected_roots(self.roots((AREA, value))),
+                                 {EX.other, EX.plain})
+        both = self.roots((AREA, Literal(True)), (OTHER, Literal(True)))
+        self.assertEqual(self.rejected_roots(both), {EX.plain})
+
+    def test_a_refusal_rejects_only_that_stereotype(self):
+        self.assertEqual(self.rejected_roots(self.roots((AREA, Literal(False)))), {EX.area})
+        mixed = self.roots((AREA, Literal(True)), (OTHER, Literal(False)))
+        self.assertEqual(self.rejected_roots(mixed), {EX.other, EX.plain})
+
+    def test_a_parent_satisfies_the_root_rule(self):
+        data = self.roots((AREA, Literal(True)))
+        for node in (EX.other, EX.plain):
+            data.add((node, USE_CASE.partOf, EX.area))
+        self.assertEqual(self.rejected_roots(data), set())
+
+    def story_in(self, kind, *values):
+        data = Graph()
+        data.add((EX.story, RDF.type, STORY.Story))
+        data.add((EX.story, STORY.partOfUseCase, EX.useCase))
+        data.add((EX.useCase, RDF.type, USE_CASE.UseCase))
+        if kind is not None:
+            data.add((EX.useCase, USE_CASE.hasStereoType, kind))
+        data.add((AREA, RDF.type, USE_CASE.UseCaseStereoType))
+        for value in values:
+            data.add((AREA, STORY.canHaveStories, value))
+        return data
+
+    def test_stories_are_allowed_unless_the_stereotype_opts_out(self):
+        rejected = {(EX.story, STORY.StoryAllowedUseCaseShape)}
+        for kind, values, expected in (
+            (AREA, (), set()), (None, (), set()), (OTHER, (Literal(False),), set()),
+            (AREA, (Literal(True),), set()), (AREA, (Literal(False),), rejected),
+            (AREA, (Literal("0", datatype=XSD.boolean),), rejected),
+        ):
+            with self.subTest(kind=kind, values=values):
+                self.assertEqual(self.failures(self.story_in(kind, *values), self.story),
+                                 expected)
+        shape = STORY.UseCaseStereoTypeValidStorySupportShape
+        self.assertEqual(self.story.value(shape, SH.defaultValue), Literal(True))
+
+    def test_stereotype_options_are_a_single_boolean(self):
+        for predicate, shapes, shape in (
+            (USE_CASE.canBeRoot, self.ontology, USE_CASE.UseCaseStereoTypeValidRootShape),
+            (STORY.canHaveStories, self.story, STORY.UseCaseStereoTypeValidStorySupportShape),
+        ):
+            for values in ((Literal("no"),), (EX.no,), (Literal(True), Literal(False))):
+                with self.subTest(predicate=predicate, values=values):
+                    data = Graph()
+                    for value in values:
+                        data.add((AREA, predicate, value))
+                    self.assertEqual(self.failures(data, shapes), {(AREA, shape)})
+
+    def test_documented_root_and_story_options(self):
+        data = self.roots() + self.root_data
+        data.add((EX.company, RDF.type, USE_CASE.UseCase))
+        data.add((EX.company, USE_CASE.hasStereoType, USE_CASE.UseCaseStereoTypeEnterprise))
+        self.assertEqual({node for node, _ in self.failures(data, ont_graph=self.ontology)},
+                         {EX.area, EX.other, EX.plain})
+        story = self.story_in(AREA) + self.stories
+        self.assertEqual(self.failures(story, self.story),
+                         {(EX.story, STORY.StoryAllowedUseCaseShape)})
+
+    def test_the_use_case_ontology_does_not_know_stories(self):
+        self.assertEqual(self.story.value(STORY.canHaveStories, RDFS.domain),
+                         USE_CASE.UseCaseStereoType)
+        self.assertNotIn((STORY.canHaveStories, None, None), self.ontology)
 
     def test_documented_examples(self):
         self.assertEqual(self.failures(self.example), set())
