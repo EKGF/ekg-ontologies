@@ -15,7 +15,7 @@ STORY = Namespace("https://ekgf.org/ontology/story#")
 USE_CASE = Namespace("https://ekgf.org/ontology/use-case#")
 SH = Namespace("http://www.w3.org/ns/shacl#")
 ANNOTATION = Namespace("https://ekgf.org/ontology/annotation#")
-SHAPES = {STORY.StoryInUseCaseShape, STORY.StorySingleUseCaseShape,
+SHAPES = {STORY.StoryPartOfUseCaseShape, STORY.StorySingleUseCaseShape,
           STORY.StoryValidUseCaseShape}
 
 
@@ -45,11 +45,11 @@ class StoryUseCaseTests(unittest.TestCase):
     def test_a_story_needs_a_use_case(self):
         data = self.data()
         self.assertEqual([shape for shape, _ in self.results(data)],
-                         [STORY.StoryInUseCaseShape])
+                         [STORY.StoryPartOfUseCaseShape])
         data.add((EX.useCase, RDF.type, USE_CASE.UseCase))
         data.add((EX.story, USE_CASE.usedIn, EX.useCase))
         self.assertEqual([shape for shape, _ in self.results(data)],
-                         [STORY.StoryInUseCaseShape])
+                         [STORY.StoryPartOfUseCaseShape])
 
     def test_a_second_use_case_is_reported_once_and_names_both(self):
         (shape, message), = self.results(self.data(EX.first, EX.second))

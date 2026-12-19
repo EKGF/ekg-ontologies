@@ -383,12 +383,12 @@ concept:GraphPatternPosition a owl:NamedIndividual ;
 #    Story validation
 #################################################################
 
-:StoryInUseCaseShape a sh:PropertyShape ;
+:StoryPartOfUseCaseShape a sh:PropertyShape ;
     sh:targetClass :Story ;
     sh:path :partOfUseCase ;
     sh:minCount 1 ;
     sh:message "A story must be part of a use case. State it with partOfUseCase."@en ;
-    rdfs:label "Story In Use Case Shape"@en ;
+    rdfs:label "Story Part Of Use Case Shape"@en ;
     rdfs:comment "A story must be part of a use case."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
@@ -830,7 +830,7 @@ give it two use cases. Create a new use case around it and use that in both. See
 `ekg-use-case:partOf`, which links use cases to each other: a story is not a use
 case. Replace `ekg-use-case:usedIn` on existing stories with `partOfUseCase`.
 
-Three shapes check this. `StoryInUseCaseShape` finds a story without a use case,
+Three shapes check this. `StoryPartOfUseCaseShape` finds a story without a use case,
 `StorySingleUseCaseShape` a story with more than one, and
 `StoryValidUseCaseShape` a link to something that is not a use case. Validate all
 datasets that describe the same stories together, because a dataset on its own
