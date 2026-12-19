@@ -84,6 +84,6 @@ depends on your deployment.
 | --- | --- |
 | `UseCaseInvolvementIriShape` | An involvement must have an IRI. |
 | `UseCaseInvolvementSinglePersonaShape` | It must have a single persona. |
-| `UseCaseInvolvementSingleUseCaseShape` | It must have a single use case, counted in both directions. |
+| `UseCaseInvolvementSingleUseCaseShape` | It must have a single use case. |
 
 `tests/test_persona_involvement.py` runs the examples on this page.
