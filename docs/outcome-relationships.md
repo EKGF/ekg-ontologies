@@ -15,7 +15,6 @@ separate identities.
 | --- | --- |
 | `outcome:OutcomeRelationship` | One independently identified contribution. |
 | `outcome:useCase` | Exactly one source Use Case. |
-| `outcome:outcomeLink` | Inverse navigation from the source Use Case to its relationships. |
 | `outcome:targetOutcome` | Exactly one shared Outcome. |
 | `outcome:contributionDescription` | Optional nonblank plain or language-tagged text describing this contribution. |
 | `outcome:hasOutcome` | An outcome of any resource. For a use case, OWL derives it from the relationship path. |
@@ -50,11 +49,11 @@ ex:shorterHandlingTime a outcome:Outcome ;
     rdfs:comment "Reduce elapsed time from case intake to a completed review."@en .
 
 ex:caseReview a use-case:UseCase ;
-    rdfs:label "Case review"@en ;
-    outcome:outcomeLink <urn:uuid:fa48a552-6f45-4f01-872e-0146622295d6> .
+    rdfs:label "Case review"@en .
 
 <urn:uuid:fa48a552-6f45-4f01-872e-0146622295d6>
     a outcome:OutcomeRelationship ;
+    outcome:useCase ex:caseReview ;
     outcome:targetOutcome ex:shorterHandlingTime ;
     outcome:contributionDescription
         "Reduce the time reviewers spend assembling the information for a decision."@en .
@@ -71,23 +70,20 @@ ex:caseIntake a use-case:UseCase ;
         "Collect the required information at intake to reduce later clarification."@en .
 ```
 
-The example deliberately uses opposite source directions. Both identify one
-source per relationship. Asserting both directions for the same source is also
-valid and counts once. Multiple contribution descriptions are allowed,
+Each relationship identifies one source. Multiple contribution descriptions are allowed,
 including translations. An absent description is valid; every supplied value
 must be nonblank text.
 
 ## Query contributions
 
-This query counts either source direction without relying on materialized
-inverse or summary triples:
+This query does not rely on materialized summary triples:
 
 ```sparql
 PREFIX outcome: <https://ekgf.org/ontology/outcome#>
 PREFIX use-case: <https://ekgf.org/ontology/use-case#>
 
 SELECT DISTINCT ?useCase ?relationship ?outcome ?contribution WHERE {
-    ?relationship (outcome:useCase|^outcome:outcomeLink) ?useCase ;
+    ?relationship outcome:useCase ?useCase ;
         outcome:targetOutcome ?outcome .
     OPTIONAL {
         ?relationship outcome:contributionDescription ?contribution .
@@ -95,13 +91,12 @@ SELECT DISTINCT ?useCase ?relationship ?outcome ?contribution WHERE {
 }
 ```
 
-The example returns two contribution records targeting one outcome. `DISTINCT`
-prevents duplicate rows from repeating a source in both directions; translations
-can produce additional rows.
+The example returns two contribution records targeting one outcome. Translations
+of a contribution can produce additional rows.
 
-With both ontology modules loaded, OWL infers inverse links and the summary
+With both ontology modules loaded, OWL infers the summary
 `outcome:hasOutcome` through the property chain
-`outcome:outcomeLink / outcome:targetOutcome`. RDFS inference alone does not
+`^outcome:useCase / outcome:targetOutcome`. RDFS inference alone does not
 execute that chain. A direct summary assertion supplies no relationship identity
 or contribution metadata and does not create a relationship object.
 Any resource can carry `outcome:hasOutcome`. It and `story:contributesTo` refer
@@ -123,10 +118,10 @@ to the validator with RDFS inference. The Outcome module imports the Use Case
 module, which does not refer back to Outcome. No network import loading is
 required.
 
-`OutcomeRelationshipShape` validates instances and subclasses, subjects of
-relationship properties, and objects of `outcome:outcomeLink`. Missing explicit
+`OutcomeRelationshipShape` validates instances and subclasses, and subjects of
+relationship properties. Missing explicit
 relationship types therefore cannot hide incomplete contribution records.
-It checks UUID URNs, both source directions, one target, IRI endpoints, endpoint
+It checks UUID URNs, one source, one target, IRI endpoints, endpoint
 classes, separation of relationship and endpoint roles, and supplied text.
 
 The validator and its nested shapes belong to the Outcome Ontology's shapes
@@ -144,8 +139,8 @@ not automatically isolate snapshots once their triples are combined.
 
 Contribution does not establish outcome ownership. The Method describes local
 and ancestor outcomes, but it does not give a property that distinguishes
-ownership from contribution. Neither `outcomeLink` nor the derived `hasOutcome`
-assigns an owner. `outcome:useCase` is a subproperty of `use-case:attachedTo`, so the
+ownership from contribution. The derived `hasOutcome` assigns no
+owner. `outcome:useCase` is a subproperty of `use-case:attachedTo`, so the
 relationship is found among the things
 [attached to the use case](attaching-to-use-cases.md). The shared outcome is not.
 

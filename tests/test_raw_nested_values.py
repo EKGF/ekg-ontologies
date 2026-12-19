@@ -41,7 +41,7 @@ class NestedValueTests(unittest.TestCase):
         for row in (EX.row, EX.row2):
             g.add((row, RAW.isRowInView, EX.view))
         for col in (EX.col, EX.col2):
-            g.add((col, RAW.isColumnInView, EX.view))
+            g.add((EX.view, RAW.hasColumn, col))
         g.add((EX.v, RDF.type, kind))
         self.located(g, EX.v)
         return g

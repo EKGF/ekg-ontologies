@@ -216,13 +216,10 @@ class UndeclaredConceptUsageTests(unittest.TestCase):
         return sorted((focus, value, message) for focus, value, _, message in rows)
 
     def implemented_story(self, data=None, story=EX.story, implementation=EX.implementation,
-              declared=(), owner_link=STORY.implementedBy):
+              declared=()):
         data = Graph() if data is None else data
         data.add((story, RDF.type, STORY.Story))
-        if owner_link == STORY.implementedBy:
-            data.add((story, STORY.implementedBy, implementation))
-        else:
-            data.add((implementation, STORY.implementationOf, story))
+        data.add((story, STORY.implementedBy, implementation))
         for concept, role in declared:
             usage = BNode()
             data.add((story, ROLE_LINKS[role], usage))
@@ -232,14 +229,11 @@ class UndeclaredConceptUsageTests(unittest.TestCase):
         return data
 
     def sight(self, data, concept, positions, implementation=EX.implementation,
-              node=None, inverse=False):
+              node=None):
         node = BNode() if node is None else node
         manifestation = URIRef(f"{concept}-variable")
         data.add((concept, RDF.type, CONCEPT.DataElementConcept))
-        if inverse:
-            data.add((manifestation, CONCEPT.concept, concept))
-        else:
-            data.add((concept, CONCEPT.hasManifestation, manifestation))
+        data.add((concept, CONCEPT.hasManifestation, manifestation))
         data.add((manifestation, RDF.type, CONCEPT.SPARQLVariableManifestation))
         data.add((node, CONCEPT.occurrenceOf, manifestation))
         data.add((node, CONCEPT.foundIn, implementation))
@@ -362,12 +356,6 @@ class UndeclaredConceptUsageTests(unittest.TestCase):
         self.assertEqual(self.warnings(data), [])
         data.add((dataset_sighting, CONCEPT.foundIn, EX.implementation))
         self.assertEqual(len(self.warnings(data)), 1)
-
-    def test_ownership_and_manifestation_links_count_in_either_direction(self):
-        data = self.implemented_story(owner_link=STORY.implementationOf)
-        self.sight(data, EX.category, (CONCEPT.ParameterPosition,), inverse=True)
-        self.assertEqual([(focus, value) for focus, value, _ in self.warnings(data)],
-                         [(EX.implementation, EX.category)])
 
     def test_preferred_manifestation_links_count_with_rdfs_inference(self):
         data = self.implemented_story()

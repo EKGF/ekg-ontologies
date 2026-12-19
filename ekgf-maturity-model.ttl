@@ -54,24 +54,6 @@
   rdfs:label "hasCapability"@en .
 
 
-###  https://ekgf.org/ontology/ekgf-maturity-model#hasLevel
-:hasLevel
-  rdf:type owl:ObjectProperty ;
-  owl:inverseOf :levelInModel ;
-  rdfs:domain :Model ;
-  rdfs:range :Level ;
-  rdfs:label "hasLevel"@en .
-
-
-###  https://ekgf.org/ontology/ekgf-maturity-model#hasPillar
-:hasPillar
-  rdf:type owl:ObjectProperty ;
-  owl:inverseOf :pillarInModel ;
-  rdfs:domain :Model ;
-  rdfs:range :Pillar ;
-  rdfs:label "hasPillar"@en .
-
-
 ###  https://ekgf.org/ontology/ekgf-maturity-model#inArea
 :inArea
   rdf:type owl:ObjectProperty ;
@@ -180,6 +162,7 @@
 ###  https://ekgf.org/ontology/ekgf-maturity-model#BusinessPillar
 :BusinessPillar
   rdf:type owl:NamedIndividual, :Pillar ;
+  :pillarInModel :EKGFMaturityModel ;
   :inModel :EKGFMaturityModel ;
   rdfs:label "Business Pillar"@en ;
   :iriLocalName "business" .
@@ -188,6 +171,7 @@
 ###  https://ekgf.org/ontology/ekgf-maturity-model#DataPillar
 :DataPillar
   rdf:type owl:NamedIndividual, :Pillar ;
+  :pillarInModel :EKGFMaturityModel ;
   rdfs:label "Data Pillar"@en ;
   :iriLocalName "data" .
 
@@ -195,8 +179,6 @@
 ###  https://ekgf.org/ontology/ekgf-maturity-model#EKGFMaturityModel
 :EKGFMaturityModel
   rdf:type owl:NamedIndividual, :Model ;
-  :hasLevel :Level1, :Level2, :Level3, :Level4, :Level5 ;
-  :hasPillar :BusinessPillar, :DataPillar, :OrganizationPillar, :TechnologyPillar ;
   rdfs:label "Test EKG/MM"@en ;
   :iriLocalName "ekg-mm" .
 
@@ -204,36 +186,42 @@
 ###  https://ekgf.org/ontology/ekgf-maturity-model#Level1
 :Level1
   rdf:type owl:NamedIndividual, :Level ;
+  :levelInModel :EKGFMaturityModel ;
   :iriLocalName "1" .
 
 
 ###  https://ekgf.org/ontology/ekgf-maturity-model#Level2
 :Level2
   rdf:type owl:NamedIndividual, :Level ;
+  :levelInModel :EKGFMaturityModel ;
   :iriLocalName "2" .
 
 
 ###  https://ekgf.org/ontology/ekgf-maturity-model#Level3
 :Level3
   rdf:type owl:NamedIndividual, :Level ;
+  :levelInModel :EKGFMaturityModel ;
   :iriLocalName "3" .
 
 
 ###  https://ekgf.org/ontology/ekgf-maturity-model#Level4
 :Level4
   rdf:type owl:NamedIndividual, :Level ;
+  :levelInModel :EKGFMaturityModel ;
   :iriLocalName "4" .
 
 
 ###  https://ekgf.org/ontology/ekgf-maturity-model#Level5
 :Level5
   rdf:type owl:NamedIndividual, :Level ;
+  :levelInModel :EKGFMaturityModel ;
   :iriLocalName "5" .
 
 
 ###  https://ekgf.org/ontology/ekgf-maturity-model#OrganizationPillar
 :OrganizationPillar
   rdf:type owl:NamedIndividual, :Pillar ;
+  :pillarInModel :EKGFMaturityModel ;
   rdfs:label "Organization Pillar"@en ;
   :iriLocalName "organization" .
 
@@ -241,6 +229,7 @@
 ###  https://ekgf.org/ontology/ekgf-maturity-model#TechnologyPillar
 :TechnologyPillar
   rdf:type owl:NamedIndividual, :Pillar ;
+  :pillarInModel :EKGFMaturityModel ;
   rdfs:label "Technology Pillar"@en ;
   :iriLocalName "technology" .
 
@@ -384,14 +373,6 @@
 
 <https://ekgf.org/ontology/ekgf-maturity-model#hasCapability>
     rdfs:comment "Associates a pillar or capability area with a capability it includes."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/ekgf-maturity-model> .
-
-<https://ekgf.org/ontology/ekgf-maturity-model#hasLevel>
-    rdfs:comment "Associates a maturity model with a level defined in that model; it is the inverse of levelInModel."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/ekgf-maturity-model> .
-
-<https://ekgf.org/ontology/ekgf-maturity-model#hasPillar>
-    rdfs:comment "Associates a maturity model with one of its pillars; it is the inverse of pillarInModel."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/ekgf-maturity-model> .
 
 <https://ekgf.org/ontology/ekgf-maturity-model#inArea>

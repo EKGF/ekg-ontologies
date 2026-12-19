@@ -25,17 +25,13 @@ class PredicateNamingTests(unittest.TestCase):
         exceptions, = re.findall(r"Do not add to this list:\n\n(.*?)\n\n", guide, re.DOTALL)
         self.assertEqual(found, set(re.findall(r"`(is\w+)`", exceptions)))
 
-    def test_no_inverse_pairs_except_the_documented_ones(self):
-        found = []
+    def test_every_link_is_defined_in_one_direction(self):
+        pairs = set()
         for path in ROOT.glob("ekgf-*.ttl"):
             graph = Graph().parse(path, format="turtle")
-            for pair in graph.subject_objects(OWL.inverseOf):
-                if all(isinstance(term, URIRef) for term in pair):
-                    found.append(tuple(sorted(str(term).rpartition("#")[2] for term in pair)))
-        guide = (ROOT / "docs/naming.md").read_text()
-        table, = re.findall(r"Do not add to this table:\n\n(.*?)\n\n", guide, re.DOTALL)
-        rows = re.findall(r"\| `(\w+)` \| `(\w+)` \|", table)
-        self.assertEqual(sorted(found), sorted(tuple(sorted(row)) for row in rows))
+            pairs |= {pair for pair in graph.subject_objects(OWL.inverseOf)
+                      if all(isinstance(term, URIRef) for term in pair)}
+        self.assertEqual(pairs, set())
 
 
 if __name__ == "__main__":

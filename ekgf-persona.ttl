@@ -56,23 +56,12 @@ persona: rdf:type owl:Ontology ;
 ###  https://ekgf.org/ontology/persona#involvedInUseCase
 :involvedInUseCase rdf:type owl:ObjectProperty ;
                 rdfs:subPropertyOf use-case:attachedTo ;
+                owl:propertyChainAxiom ( [ owl:inverseOf :involvedPersona ] :useCase ) ;
                 rdfs:domain :Persona ;
                 rdfs:range use-case:UseCase ;
                 rdfs:label "involved in use case"@en ;
                 rdfs:comment "This persona is involved in the given use case"@en ;
                 <http://purl.org/dc/elements/1.1/date> "2020-04-08T00:01:05Z"^^xsd:dateTime ;
-                rdfs:isDefinedBy <https://ekgf.org/ontology/persona#> .
-
-
-###  https://ekgf.org/ontology/persona#involvesPersona
-:involvesPersona rdf:type owl:ObjectProperty ;
-                owl:inverseOf :involvedInUseCase ;
-                owl:propertyChainAxiom ( :hasInvolvement :involvedPersona ) ;
-                rdfs:domain use-case:UseCase ;
-                rdfs:range :Persona ;
-                rdfs:label "Involves persona"@en ;
-                rdfs:comment "The given persona is involved in the current use case"@en ;
-                <http://purl.org/dc/elements/1.1/date> "2020-06-20T14:13:55Z"^^xsd:dateTime ;
                 rdfs:isDefinedBy <https://ekgf.org/ontology/persona#> .
 
 
@@ -101,17 +90,7 @@ persona: rdf:type owl:Ontology ;
     rdfs:domain :UseCaseInvolvement ;
     rdfs:range use-case:UseCase ;
     rdfs:label "use case"@en ;
-    rdfs:comment "The one use case in which the persona is involved. The inverse is hasInvolvement."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/persona#> .
-
-
-###  https://ekgf.org/ontology/persona#hasInvolvement
-:hasInvolvement rdf:type owl:ObjectProperty ;
-    owl:inverseOf :useCase ;
-    rdfs:domain use-case:UseCase ;
-    rdfs:range :UseCaseInvolvement ;
-    rdfs:label "has involvement"@en ;
-    rdfs:comment "Links a use case to an identified involvement of a persona in it."@en ;
+    rdfs:comment "The one use case in which the persona is involved."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/persona#> .
 
 
@@ -244,7 +223,6 @@ persona: rdf:type owl:Ontology ;
 :UseCaseInvolvementIriShape a sh:NodeShape ;
     sh:targetClass :UseCaseInvolvement ;
     sh:targetSubjectsOf :useCase , :involvedPersona ;
-    sh:targetObjectsOf :hasInvolvement ;
     sh:nodeKind sh:IRI ;
     sh:message "The involvement of a persona in a use case must have an IRI, so that other datasets can refer to it."@en ;
     rdfs:label "Use Case Involvement IRI Shape"@en ;
@@ -254,7 +232,6 @@ persona: rdf:type owl:Ontology ;
 :UseCaseInvolvementSinglePersonaShape a sh:PropertyShape ;
     sh:targetClass :UseCaseInvolvement ;
     sh:targetSubjectsOf :useCase , :involvedPersona ;
-    sh:targetObjectsOf :hasInvolvement ;
     sh:path :involvedPersona ;
     sh:minCount 1 ; sh:maxCount 1 ;
     sh:nodeKind sh:IRI ; sh:class :Persona ;
@@ -266,13 +243,12 @@ persona: rdf:type owl:Ontology ;
 :UseCaseInvolvementSingleUseCaseShape a sh:PropertyShape ;
     sh:targetClass :UseCaseInvolvement ;
     sh:targetSubjectsOf :useCase , :involvedPersona ;
-    sh:targetObjectsOf :hasInvolvement ;
-    sh:path [ sh:alternativePath ( :useCase [ sh:inversePath :hasInvolvement ] ) ] ;
+    sh:path :useCase ;
     sh:minCount 1 ; sh:maxCount 1 ;
     sh:nodeKind sh:IRI ; sh:class use-case:UseCase ;
-    sh:message "An involvement must have a single use case, given as the IRI of a UseCase and counted over useCase and hasInvolvement together."@en ;
+    sh:message "An involvement must have a single use case, given as the IRI of a UseCase."@en ;
     rdfs:label "Use Case Involvement Single Use Case Shape"@en ;
-    rdfs:comment "An involvement must have a single use case, counted in both directions."@en ;
+    rdfs:comment "An involvement must have a single use case."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/persona#> .
 
 #################################################################
@@ -297,9 +273,9 @@ Highly reusable, generic personas bubble up the tree this way.
 
 :UseCaseInvolvement annotation:markdownDescription """
 Use an involvement when something must be said about one persona in one use case.
-The links `involvedInUseCase` and `involvesPersona` only say that the persona is
-involved, and have no place for more. A reasoner derives them from the
-involvement; it never derives an involvement from them.
+The link `involvedInUseCase` only says that the persona is involved, and has no
+place for more. A reasoner derives it from the involvement; it never derives an
+involvement from it.
 
 An involvement has an IRI because other datasets refer to it. Security roles are
 the main example. The role a persona has in a use case depends on the deployment,

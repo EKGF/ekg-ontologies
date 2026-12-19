@@ -39,15 +39,6 @@ dc:date rdf:type owl:AnnotationProperty .
 #    Object Properties
 #################################################################
 
-###  https://ekgf.org/ontology/story-service#hasParameter
-:hasParameter rdf:type owl:ObjectProperty ;
-    owl:inverseOf :parameterFor ;
-    rdf:type owl:InverseFunctionalProperty ;
-    rdfs:domain :Statement ;
-    rdfs:range :Parameter ;
-    dc:date "2020-04-01T18:16:18Z"^^xsd:dateTime .
-
-
 ###  https://ekgf.org/ontology/story-service#on
 :on rdf:type owl:ObjectProperty ;
     rdfs:range story:Story ;
@@ -277,11 +268,6 @@ dc:date rdf:type owl:AnnotationProperty .
 
 <https://ekgf.org/ontology/story-service#StoryService>
     rdfs:comment "A logical service that exposes story implementations through executable APIs and supplies the execution context for their statements and parameters."@en .
-
-<https://ekgf.org/ontology/story-service#hasParameter>
-    rdfs:label "Has Parameter"@en ;
-    rdfs:comment "Associates a statement with one of its parameters; it is the inverse of parameterFor."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/story-service#> .
 
 <https://ekgf.org/ontology/story-service#isServiceParameter>
     rdfs:label "Is Service Parameter"@en ;

@@ -28,13 +28,12 @@ class OutcomeRelationshipTests(unittest.TestCase):
         cls.use_case = Graph().parse(ROOT / "ekgf-use-case.ttl", format="turtle")
         cls.ontology = cls.outcome + cls.use_case
 
-    def fixture(self, forward=False):
+    def fixture(self):
         data = Graph()
         data.add((RELATIONSHIP, RDF.type, OUTCOME.OutcomeRelationship))
         data.add((EX.useCase, RDF.type, USE_CASE.UseCase))
         data.add((EX.outcome, RDF.type, OUTCOME.Outcome))
-        data.add((EX.useCase, OUTCOME.outcomeLink, RELATIONSHIP) if forward else
-                 (RELATIONSHIP, OUTCOME.useCase, EX.useCase))
+        data.add((RELATIONSHIP, OUTCOME.useCase, EX.useCase))
         data.add((RELATIONSHIP, OUTCOME.targetOutcome, EX.outcome))
         return data
 
@@ -63,32 +62,20 @@ class OutcomeRelationshipTests(unittest.TestCase):
                     for node in restrictions
                 ))
 
-    def test_either_direction_infers_inverse_types_and_summary(self):
-        for forward in (False, True):
-            with self.subTest(forward=forward):
-                data = self.fixture(forward)
-                data.remove((None, RDF.type, None))
-                graph = self.reason(data)
-                for triple in (
-                    (RELATIONSHIP, RDF.type, OUTCOME.OutcomeRelationship),
-                    (EX.useCase, RDF.type, USE_CASE.UseCase),
-                    (EX.outcome, RDF.type, OUTCOME.Outcome),
-                    (RELATIONSHIP, OUTCOME.useCase, EX.useCase),
-                    (EX.useCase, OUTCOME.outcomeLink, RELATIONSHIP),
-                    (EX.useCase, OUTCOME.hasOutcome, EX.outcome),
-                ):
-                    self.assertIn(triple, graph)
-                self.assertFalse(list(graph.objects(None, ERROR)))
-                self.assert_valid(data)
-
-    def test_sources_are_counted_in_both_directions_without_inference(self):
-        for forward in (False, True):
-            with self.subTest(forward=forward):
-                data = self.fixture(forward)
-                self.assert_valid(data, inference="none")
-                data.add((EX.useCase, OUTCOME.outcomeLink, RELATIONSHIP))
-                data.add((RELATIONSHIP, OUTCOME.useCase, EX.useCase))
-                self.assert_valid(data, inference="none")
+    def test_reasoning_infers_endpoint_types_and_summary(self):
+        data = self.fixture()
+        self.assert_valid(data, inference="none")
+        data.remove((None, RDF.type, None))
+        graph = self.reason(data)
+        for triple in (
+            (RELATIONSHIP, RDF.type, OUTCOME.OutcomeRelationship),
+            (EX.useCase, RDF.type, USE_CASE.UseCase),
+            (EX.outcome, RDF.type, OUTCOME.Outcome),
+            (EX.useCase, OUTCOME.hasOutcome, EX.outcome),
+        ):
+            self.assertIn(triple, graph)
+        self.assertFalse(list(graph.objects(None, ERROR)))
+        self.assert_valid(data)
 
     def test_missing_endpoints_fail_for_instances_subclasses_and_predicate_targets(self):
         for kind in (OUTCOME.OutcomeRelationship, EX.SpecialContribution):
@@ -109,20 +96,12 @@ class OutcomeRelationshipTests(unittest.TestCase):
                 data = Graph()
                 data.add((RELATIONSHIP, predicate, obj))
                 self.assert_valid(data, False, inference="none")
-        data = Graph()
-        data.add((EX.useCase, OUTCOME.outcomeLink, RELATIONSHIP))
-        self.assert_valid(data, False, inference="none")
 
-    def test_multiple_source_terms_fail_even_when_directions_are_mixed(self):
-        for first_forward, second_forward in ((False, False), (True, True),
-                                              (False, True)):
-            with self.subTest(directions=(first_forward, second_forward)):
-                data = self.fixture(first_forward)
-                data.add((EX.otherUseCase, RDF.type, USE_CASE.UseCase))
-                data.add((EX.otherUseCase, OUTCOME.outcomeLink, RELATIONSHIP)
-                         if second_forward else
-                         (RELATIONSHIP, OUTCOME.useCase, EX.otherUseCase))
-                self.assert_valid(data, False, inference="none")
+    def test_multiple_source_terms_fail(self):
+        data = self.fixture()
+        data.add((EX.otherUseCase, RDF.type, USE_CASE.UseCase))
+        data.add((RELATIONSHIP, OUTCOME.useCase, EX.otherUseCase))
+        self.assert_valid(data, False, inference="none")
 
     def test_multiple_target_terms_fail_before_identity_reasoning(self):
         data = self.fixture()
@@ -147,10 +126,6 @@ class OutcomeRelationshipTests(unittest.TestCase):
                     data = self.fixture()
                     data.set((RELATIONSHIP, predicate, node))
                     self.assert_valid(data, False, inference="none")
-        data = self.fixture(forward=True)
-        data.remove((EX.useCase, OUTCOME.outcomeLink, RELATIONSHIP))
-        data.add((Literal("use case"), OUTCOME.outcomeLink, RELATIONSHIP))
-        self.assert_valid(data, False)
 
     def test_relationship_is_disjoint_from_source_and_target_roles(self):
         for kind in (OUTCOME.Outcome, USE_CASE.UseCase):
@@ -221,7 +196,7 @@ class OutcomeRelationshipTests(unittest.TestCase):
         data.add((EX.reused, USE_CASE.usedIn, EX.useCase))
         graph = self.reason(data)
         for node in (EX.child, EX.reused):
-            self.assertEqual(list(graph.objects(node, OUTCOME.outcomeLink)), [])
+            self.assertEqual(list(graph.subjects(OUTCOME.useCase, node)), [])
             self.assertEqual(list(graph.objects(node, OUTCOME.hasOutcome)), [])
         self.assertEqual(set(graph.subject_objects(USE_CASE.attachedTo)),
                          {(RELATIONSHIP, EX.useCase), (EX.child, EX.useCase),
@@ -260,7 +235,7 @@ class OutcomeRelationshipTests(unittest.TestCase):
         for term in (URIRef(str(OUTCOME)), OUTCOME.OutcomeRelationship,
                      OUTCOME.useCase, OUTCOME.targetOutcome,
                      OUTCOME.contributionDescription, OUTCOME.OutcomeRelationshipShape,
-                     OUTCOME.outcomeLink, OUTCOME.hasOutcome):
+                     OUTCOME.hasOutcome):
             with self.subTest(term=term):
                 self.assertTrue(any(
                     isinstance(value, Literal) and value.language == "en"

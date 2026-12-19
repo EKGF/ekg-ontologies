@@ -64,15 +64,6 @@
     rdfs:comment "Links a story to a concept-usage object owned by that story. Different stories use separate usage objects when referencing the same reusable concept."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 # 
-# https://ekgf.org/ontology/story#implementationOf
-
-:implementationOf a owl:ObjectProperty , owl:FunctionalProperty ;
-	owl:inverseOf :implementedBy ;
-	rdfs:domain :StoryImplementation ;
-	rdfs:range :Story ;
-	<http://purl.org/dc/elements/1.1/date> "2026-02-23T00:00:00Z"^^xsd:dateTime ;
-	rdfs:label "implementation of"@en .
-# 
 # https://ekgf.org/ontology/story#hasInputConcept
 
 :hasInputConcept a owl:ObjectProperty ;
@@ -253,7 +244,7 @@ persona:Persona a owl:Class .
 :StoryImplementation a owl:Class ;
 	rdfs:subClassOf [
 		a owl:Restriction ;
-		owl:onProperty :implementationOf ;
+		owl:onProperty [ owl:inverseOf :implementedBy ] ;
 		owl:cardinality "1"^^xsd:nonNegativeInteger
 	] ;
 	rdfs:comment "An executable implementation artifact belonging to exactly one Story. A Story can have zero or more implementations."@en ;
@@ -303,11 +294,11 @@ persona:Persona a owl:Class .
 #
 # https://ekgf.org/ontology/story#implementedBy
 
-:implementedBy a owl:ObjectProperty ;
+:implementedBy a owl:ObjectProperty , owl:InverseFunctionalProperty ;
 	rdfs:domain :Story ;
 	rdfs:range :StoryImplementation ;
 	rdfs:label "implemented by"@en ;
-	rdfs:comment "Links a story to one of its implementations; inverse of implementationOf. A story can have zero or more implementations, and each implementation belongs to exactly one story. Execution selection is a Story Service responsibility."@en .
+	rdfs:comment "Links a story to one of its implementations. A story can have zero or more implementations, and each implementation belongs to exactly one story. Execution selection is a Story Service responsibility."@en .
 # 
 # https://ekgf.org/ontology/story#providedBy
 
@@ -620,24 +611,19 @@ concept:GraphPatternPosition a owl:NamedIndividual ;
 
 :StoryImplementationShape a sh:NodeShape ;
     sh:targetClass :StoryImplementation ;
-    sh:targetSubjectsOf :implementationOf , :implementationType ;
+    sh:targetSubjectsOf :implementationType ;
     sh:targetObjectsOf :implementedBy ;
     sh:nodeKind sh:BlankNodeOrIRI ;
     sh:property [
-        sh:path [
-            sh:alternativePath (
-                :implementationOf
-                [ sh:inversePath :implementedBy ]
-            )
-        ] ;
+        sh:path [ sh:inversePath :implementedBy ] ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:nodeKind sh:BlankNodeOrIRI ;
         sh:class :Story ;
-        sh:message "A story implementation must belong to exactly one story, counting both implementationOf and inverse implementedBy links."@en
+        sh:message "A story implementation must belong to exactly one story through implementedBy."@en
     ] ;
     rdfs:label "Story Implementation Shape"@en ;
-    rdfs:comment "Validates exactly one owning story per implementation in the supplied version context. Counts both directions without requiring OWL inverse inference, including untyped relationship endpoints and implementation metadata."@en ;
+    rdfs:comment "Validates exactly one owning story per implementation in the supplied version context. Includes untyped relationship endpoints and implementation metadata."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
 :StatementPositionUsageRoleShape a sh:NodeShape ;
@@ -655,7 +641,6 @@ concept:GraphPatternPosition a owl:NamedIndividual ;
 
 :UndeclaredConceptUsageShape a sh:NodeShape ;
     sh:targetClass :StoryImplementation ;
-    sh:targetSubjectsOf :implementationOf ;
     sh:targetObjectsOf :implementedBy ;
     sh:severity sh:Warning ;
     sh:sparql [
@@ -664,10 +649,10 @@ concept:GraphPatternPosition a owl:NamedIndividual ;
             PREFIX concept: <https://ekgf.org/ontology/concept#>
             PREFIX story: <https://ekgf.org/ontology/story#>
             SELECT DISTINCT $this ?value ?role WHERE {
-                $this story:implementationOf|^story:implementedBy ?story .
+                $this ^story:implementedBy ?story .
                 ?sighting concept:foundIn $this ;
                     concept:statementPosition/story:expectedUsageRole ?role ;
-                    concept:occurrenceOf/(^concept:hasManifestation|concept:concept) ?value .
+                    concept:occurrenceOf/^concept:hasManifestation ?value .
                 FILTER (?role IN (story:StoryInput, story:StoryOutput))
                 FILTER NOT EXISTS {
                     ?story story:hasConceptUsage|story:hasInputConcept|story:hasOutputConcept|story:hasDependentConcept ?usage .
@@ -684,15 +669,15 @@ concept:GraphPatternPosition a owl:NamedIndividual ;
             PREFIX concept: <https://ekgf.org/ontology/concept#>
             PREFIX story: <https://ekgf.org/ontology/story#>
             SELECT DISTINCT $this ?value ?role WHERE {
-                $this story:implementationOf|^story:implementedBy ?story .
+                $this ^story:implementedBy ?story .
                 ?sighting concept:foundIn $this ;
                     concept:statementPosition/story:expectedUsageRole story:StoryDependent ;
-                    concept:occurrenceOf/(^concept:hasManifestation|concept:concept) ?value .
+                    concept:occurrenceOf/^concept:hasManifestation ?value .
                 BIND (story:StoryDependent AS ?role)
                 FILTER NOT EXISTS {
                     ?evidence concept:foundIn $this ;
                         concept:statementPosition/story:expectedUsageRole ?evidenceRole ;
-                        concept:occurrenceOf/(^concept:hasManifestation|concept:concept) ?value .
+                        concept:occurrenceOf/^concept:hasManifestation ?value .
                     FILTER (?evidenceRole != story:StoryDependent)
                 }
                 FILTER NOT EXISTS {
@@ -711,10 +696,10 @@ concept:GraphPatternPosition a owl:NamedIndividual ;
     sh:property [
         sh:path :hasImplementation ;
         sh:maxCount 0 ;
-        sh:message "hasImplementation was removed. Use implementedBy or its inverse implementationOf."@en
+        sh:message "hasImplementation was removed. Use implementedBy."@en
     ] ;
     rdfs:label "Legacy Implementation Shape"@en ;
-    rdfs:comment "Rejects the retired hasImplementation predicate. Story implementation links use implementedBy and its inverse implementationOf."@en ;
+    rdfs:comment "Rejects the retired hasImplementation predicate. Story implementation links use implementedBy."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
 
@@ -778,10 +763,6 @@ concept:GraphPatternPosition a owl:NamedIndividual ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
 <https://ekgf.org/ontology/story#hasOutputConcept>
-    rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
-
-<https://ekgf.org/ontology/story#implementationOf>
-    rdfs:comment "Identifies the single story implemented by a story implementation; it is the functional inverse of implementedBy."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
 <https://ekgf.org/ontology/story#implementationType>
@@ -911,16 +892,13 @@ has an example.
 
 ## Implementations and ownership
 
-`implementedBy` links a story to its implementations. Its inverse,
-`implementationOf`, identifies the single story an implementation belongs to.
-A story can have zero or more implementations. Each implementation belongs to
-exactly one story.
+`implementedBy` links a story to its implementations. A story can have zero or
+more implementations. Each implementation belongs to exactly one story.
 
-The OWL class restriction records exactly one owner, and `implementationOf`
-is functional. OWL can equate different owner names when their distinctness
+The OWL class restriction records exactly one owner, and `implementedBy`
+is inverse-functional. OWL can equate different owner names when their distinctness
 has not been asserted. `StoryImplementationShape` validates the supplied data
-and rejects missing or multiple owner terms, counting both link directions.
-An owner asserted in both directions is counted once. The shape also covers
+and rejects missing or multiple owner terms. The shape also covers
 implementation subclasses and relationship endpoints whose types are inferred.
 
 The number of implementations does not select which one executes. A Story
@@ -929,11 +907,10 @@ context and rejects invocation when that selection is absent or ambiguous.
 
 ### Migration and validation
 
-Replace every `hasImplementation` assertion with `implementedBy`, or use
-`implementationOf` in the other direction. `LegacyImplementationShape`
+Replace every `hasImplementation` assertion with `implementedBy`.
+`LegacyImplementationShape`
 rejects the removed predicate, including when a canonical link is also present.
-Replace previously loaded ontology graphs so the old declaration and inverse
-axiom are removed.
+Replace previously loaded ontology graphs so the old declaration is removed.
 
 For a Turtle data file, validate with the Story Ontology as both the shapes
 graph and the ontology graph. RDFS inference supplies endpoint types and
@@ -943,15 +920,13 @@ subclass relationships:
 pyshacl -s ekgf-story.ttl -e ekgf-story.ttl -i rdfs implementation-data.ttl
 ```
 
-Either direction can be supplied:
+For example:
 
 ```turtle
 @prefix ekg-story: <https://ekgf.org/ontology/story#> .
 @prefix ex: <https://example.org/> .
 
 ex:findCustomer ekg-story:implementedBy ex:findCustomerSPARQL .
-# Equivalently:
-# ex:findCustomerSPARQL ekg-story:implementationOf ex:findCustomer .
 ```
 
 Validate the graph or deliberately selected graph set representing one
@@ -1137,9 +1112,9 @@ Compares sightings in a story implementation with the concept usages that its
 story declares, and reports gaps as **warnings**: quality findings for review,
 not structural violations. A sighting is in scope when it is `foundIn` the
 implementation and has a statement position. The implementation's story is
-found through `implementationOf` or inverse `implementedBy`. The sighted concept
-is found from the occurrence's manifestation, through `concept:hasManifestation`
-or `concept:concept`. With RDFS inference, preferred-manifestation links count
+found by following `implementedBy` backwards. The sighted concept is found from
+the occurrence's manifestation, by following `concept:hasManifestation`
+backwards. With RDFS inference, preferred-manifestation links count
 as `hasManifestation`.
 
 For each implementation and concept:
@@ -1207,13 +1182,13 @@ contains examples, validation, and migration guidance.
 """@en .
 
 :StoryImplementation annotation:markdownDescription """
-Each implementation belongs to exactly one story through `implementationOf`.
-The inverse `implementedBy` lets a story refer to zero or more implementations.
+Each implementation belongs to exactly one story. `implementedBy` links a story
+to zero or more implementations.
 An implementation can evolve independently of its story and coexist with other
 implementations of that story.
 
 The OWL cardinality restriction expresses ownership. SHACL validates actual
-owner assertions in either direction, rejecting missing owners and multiple
+owner assertions, rejecting missing owners and multiple
 owner terms. This validation is required because OWL's open-world semantics
 does not report a missing assertion as a data error, and functionality can
 equate owner names.
@@ -1224,24 +1199,16 @@ story-version IRIs count as different owner terms when their graphs are
 combined; historical snapshots must be validated in their intended contexts.
 
 The ontology's Markdown description includes the validation command and
-migration from `hasImplementation` to the canonical inverse pair.
+migration from `hasImplementation` to `implementedBy`.
 """@en .
 
 :implementedBy annotation:markdownDescription """
-Links a story to each of its implementations. Its inverse is
-`implementationOf`; asserting either direction lets an OWL reasoner derive
-the other. Several implementations can belong to the same story.
+Links a story to each of its implementations. Several implementations can
+belong to the same story.
 
 Execution selection belongs to the Story Service's execution context. This
 relationship records ownership of implementations. The retired
 `hasImplementation` predicate must be migrated to this predicate.
-"""@en .
-
-:implementationOf annotation:markdownDescription """
-Identifies the one story implemented by this resource. It is functional and
-the inverse of `implementedBy`. `StoryImplementationShape` counts owners
-from both directions, so duplicating an assertion in its inverse form still
-identifies one owner, while conflicting links are rejected.
 """@en .
 
 #################################################################

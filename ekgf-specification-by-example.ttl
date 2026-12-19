@@ -29,7 +29,6 @@ sbe:conceptValue rdf:type owl:ObjectProperty ;
 
 ###  https://ekgf.org/ontology/specification-by-example#dataset
 sbe:dataset rdf:type owl:ObjectProperty ;
-    owl:inverseOf sbe:isDependedOnInState ;
     rdfs:domain sbe:State ;
     rdfs:range <http://www.w3.org/ns/dcat#Dataset> .
 
@@ -74,14 +73,12 @@ sbe:follows rdf:type owl:ObjectProperty ;
         unrun. A scenario without `follows` is a chain of one."""@en .
 
 sbe:given rdf:type owl:ObjectProperty ;
-    owl:inverseOf sbe:isGivenStateOf ;
     rdfs:domain sbe:Scenario ;
     rdfs:range sbe:State .
 
 
 ###  https://ekgf.org/ontology/specification-by-example#hasDataset
 sbe:hasDataset rdf:type owl:ObjectProperty ;
-    owl:inverseOf sbe:isUsedInGraph ;
     rdfs:domain sbe:Graph ;
     rdfs:range <http://www.w3.org/ns/dcat#Dataset> ;
     rdfs:comment
@@ -92,7 +89,6 @@ sbe:hasDataset rdf:type owl:ObjectProperty ;
 
 ###  https://ekgf.org/ontology/specification-by-example#hasGraph
 sbe:hasGraph rdf:type owl:ObjectProperty ;
-    owl:inverseOf sbe:isGraphInState ;
     rdfs:domain sbe:State ;
     rdfs:range sbe:Graph ;
     rdfs:comment "Any Scenario State can have one or more Graphs"@en ;
@@ -100,61 +96,15 @@ sbe:hasGraph rdf:type owl:ObjectProperty ;
 
 
 ###  https://ekgf.org/ontology/specification-by-example#hasScenario
-sbe:hasScenario rdf:type owl:ObjectProperty ;
-    owl:inverseOf sbe:validates ;
+sbe:hasScenario rdf:type owl:ObjectProperty , owl:InverseFunctionalProperty ;
     rdfs:domain <https://ekgf.org/ontology/story#Story> ;
     rdfs:range sbe:Scenario .
-
-
-###  https://ekgf.org/ontology/specification-by-example#isDependedOnInState
-sbe:isDependedOnInState rdf:type owl:ObjectProperty ;
-    rdfs:domain <http://www.w3.org/ns/dcat#Dataset> ;
-    rdfs:range sbe:State ;
-    rdfs:comment "Usually inferred from the inverse `sbe:dataset`"@en ;
-    rdfs:label "is depended on in state"@en .
-
-
-###  https://ekgf.org/ontology/specification-by-example#isGivenStateOf
-sbe:isGivenStateOf rdf:type owl:ObjectProperty ;
-    rdfs:domain sbe:State ;
-    rdfs:range sbe:Scenario ;
-    rdfs:comment "Usually inferred from inverse `sbe:given`"@en .
-
-
-###  https://ekgf.org/ontology/specification-by-example#isGraphInState
-sbe:isGraphInState rdf:type owl:ObjectProperty ;
-    rdfs:domain sbe:Graph ;
-    rdfs:range sbe:State ;
-    rdfs:comment "Usually inferred, a Graph can be part of one or more States"@en ;
-    rdfs:label "is Graph in State"@en .
-
-
-###  https://ekgf.org/ontology/specification-by-example#isUsedInGraph
-sbe:isUsedInGraph rdf:type owl:ObjectProperty ;
-    rdfs:domain <http://www.w3.org/ns/dcat#Dataset> ;
-    rdfs:range sbe:Graph .
-
-
-###  https://ekgf.org/ontology/specification-by-example#storyParametersForScenario
-sbe:storyParametersForScenario rdf:type owl:ObjectProperty ;
-    owl:inverseOf sbe:when ;
-    rdfs:domain sbe:State ;
-    rdfs:range sbe:Scenario ;
-    rdfs:comment "Usually inferred from inverse `sbe:when`"@en .
 
 
 ###  https://ekgf.org/ontology/specification-by-example#then
 sbe:then rdf:type owl:ObjectProperty ;
     rdfs:domain sbe:Scenario ;
     rdfs:range sbe:State .
-
-
-###  https://ekgf.org/ontology/specification-by-example#validates
-sbe:validates rdf:type
-        owl:ObjectProperty,
-        owl:FunctionalProperty ;
-    rdfs:domain sbe:Scenario ;
-    rdfs:range <https://ekgf.org/ontology/story#Story> .
 
 
 ###  https://ekgf.org/ontology/specification-by-example#when
@@ -267,7 +217,7 @@ sbe:StoryRequest rdf:type owl:Class ;
 
 <https://ekgf.org/ontology/specification-by-example#dataset>
     rdfs:label "Dataset"@en ;
-    rdfs:comment "Identifies a dataset on which a scenario state depends; it is the inverse of isDependedOnInState."@en ;
+    rdfs:comment "Identifies a dataset on which a scenario state depends."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/specification-by-example#> .
 
 <https://ekgf.org/ontology/specification-by-example#follows>
@@ -286,25 +236,10 @@ sbe:StoryRequest rdf:type owl:Class ;
 
 <https://ekgf.org/ontology/specification-by-example#hasScenario>
     rdfs:label "Has Scenario"@en ;
-    rdfs:comment "Relates a story to an example scenario that validates its behavior; it is the inverse of validates."@en ;
+    rdfs:comment "Relates a story to an example scenario that validates its behavior. The inverse-functional-property axiom assigns at most one story to a scenario."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/specification-by-example#> .
 
 <https://ekgf.org/ontology/specification-by-example#ignore>
-    rdfs:isDefinedBy <https://ekgf.org/ontology/specification-by-example#> .
-
-<https://ekgf.org/ontology/specification-by-example#isDependedOnInState>
-    rdfs:isDefinedBy <https://ekgf.org/ontology/specification-by-example#> .
-
-<https://ekgf.org/ontology/specification-by-example#isGivenStateOf>
-    rdfs:label "Is Given State Of"@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/specification-by-example#> .
-
-<https://ekgf.org/ontology/specification-by-example#isGraphInState>
-    rdfs:isDefinedBy <https://ekgf.org/ontology/specification-by-example#> .
-
-<https://ekgf.org/ontology/specification-by-example#isUsedInGraph>
-    rdfs:label "Is Used In Graph"@en ;
-    rdfs:comment "Relates a dataset to a scenario graph that uses it; it is the inverse of hasDataset."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/specification-by-example#> .
 
 <https://ekgf.org/ontology/specification-by-example#namedGraph>
@@ -312,18 +247,9 @@ sbe:StoryRequest rdf:type owl:Class ;
     rdfs:comment "Records the IRI naming a graph in a scenario state as an xsd:anyURI literal."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/specification-by-example#> .
 
-<https://ekgf.org/ontology/specification-by-example#storyParametersForScenario>
-    rdfs:label "Story Parameters For Scenario"@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/specification-by-example#> .
-
 <https://ekgf.org/ontology/specification-by-example#then>
     rdfs:label "Then"@en ;
     rdfs:comment "Relates a scenario to the state or results expected after its story request is executed."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/specification-by-example#> .
-
-<https://ekgf.org/ontology/specification-by-example#validates>
-    rdfs:label "Validates"@en ;
-    rdfs:comment "Identifies the story whose behavior a scenario validates. The functional-property axiom assigns at most one story to a scenario."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/specification-by-example#> .
 
 <https://ekgf.org/ontology/specification-by-example#value>

@@ -62,9 +62,9 @@ class DataElementConceptTests(unittest.TestCase):
             (EX.output, (usages[1], CONCEPT.hasConcept, EX.output)),
             (EX.dependency, (usages[2], CONCEPT.hasConcept, EX.dependency)),
             (EX.parameterConcept, (EX.parameter, CONCEPT.hasConcept, EX.parameterConcept)),
-            (EX.used, (EX.useCase, CONCEPT.usesConcept, EX.used)),
+            (EX.used, (EX.used, CONCEPT.usedInUseCase, EX.useCase)),
             (EX.member, (EX.member, CONCEPT.inConceptSet, EX.conceptSet)),
-            (EX.manifested, (EX.manifestation, CONCEPT.concept, EX.manifested)),
+            (EX.manifested, (EX.manifested, CONCEPT.hasManifestation, EX.manifestation)),
         )
         for _, triple in links:
             data.add(triple)
@@ -73,15 +73,15 @@ class DataElementConceptTests(unittest.TestCase):
             with self.subTest(concept=concept):
                 self.assertIn((concept, RDF.type, CONCEPT.DataElementConcept), graph)
         self.assertIn((EX.conceptSet, RDF.type, CONCEPT.ConceptSet), graph)
-        self.assertIn((EX.manifested, CONCEPT.hasManifestation, EX.manifestation), graph)
+        self.assertIn((EX.manifestation, RDF.type, CONCEPT.ConceptManifestation), graph)
         for usage in usages:
             self.assertNotIn((usage, RDF.type, CONCEPT.DataElementConcept), graph)
         self.assertFalse(list(graph.objects(None, ERROR)))
 
     def test_reused_concept_is_not_a_skos_concept_or_its_manifestations(self):
         data = Graph()
-        data.add((EX.firstUseCase, CONCEPT.usesConcept, EX.customer))
-        data.add((EX.secondUseCase, CONCEPT.usesConcept, EX.customer))
+        data.add((EX.customer, CONCEPT.usedInUseCase, EX.firstUseCase))
+        data.add((EX.customer, CONCEPT.usedInUseCase, EX.secondUseCase))
         data.add((EX.customer, CONCEPT.preferredBusinessTerm, EX.customerTerm))
         data.add((EX.customerTerm, RDF.type, CONCEPT.BusinessTerm))
         data.add((EX.customerTerm, RDFS.label, Literal("Customer", lang="en")))
@@ -102,7 +102,7 @@ class DataElementConceptTests(unittest.TestCase):
         self.assertIn((EX.customer, CONCEPT.hasManifestation, EX.customerTerm), graph)
         for manifestation, _, resource, resource_type in manifestations:
             with self.subTest(manifestation=manifestation):
-                self.assertIn((manifestation, CONCEPT.concept, EX.customer), graph)
+                self.assertIn((manifestation, RDF.type, CONCEPT.ConceptManifestation), graph)
                 self.assertIn((resource, RDF.type, resource_type), graph)
                 self.assertNotIn((EX.customer, RDF.type, resource_type), graph)
                 self.assertNotIn((resource, RDF.type, CONCEPT.DataElementConcept), graph)

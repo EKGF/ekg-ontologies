@@ -5,8 +5,7 @@ import unittest
 
 from owlrl import DeductiveClosure, OWLRL_Semantics
 from pyshacl import validate
-from rdflib import Graph, Namespace, RDF, URIRef
-from rdflib.namespace import OWL
+from rdflib import Graph, Namespace, RDF
 
 from test_governance_registry import ERROR, EX, ROOT, turtle
 
@@ -43,7 +42,6 @@ class PersonaStoryTests(unittest.TestCase):
         data.add((EX.story, STORY.partOfUseCase, EX.useCase))
         graph = self.reason(data)
         self.assertIn((EX.persona, PERSONA.involvedInUseCase, EX.useCase), graph)
-        self.assertIn((EX.useCase, PERSONA.involvesPersona, EX.persona), graph)
         self.assertNotIn((EX.persona, PERSONA.partOfUseCase, EX.useCase), graph)
         self.assertEqual(list(graph.subjects(RDF.type, PERSONA.UseCaseInvolvement)), [])
         self.assertFalse(list(graph.objects(None, ERROR)))
@@ -52,10 +50,6 @@ class PersonaStoryTests(unittest.TestCase):
         data = Graph()
         data.add((EX.persona, PERSONA.involvedInUseCase, EX.useCase))
         self.assertEqual(list(self.reason(data).subjects(STORY.playedBy, EX.persona)), [])
-
-    def test_the_story_states_its_persona_in_one_direction_only(self):
-        self.assertEqual([term for term in self.story.subjects(OWL.inverseOf, STORY.playedBy)
-                          if isinstance(term, URIRef)], [])
 
     def test_a_story_uses_an_owned_or_inherited_persona(self):
         self.assertEqual(self.failures(self.example), set())

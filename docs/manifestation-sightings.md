@@ -187,7 +187,7 @@ SELECT DISTINCT ?dataset ?how ?position WHERE {
     ?sighting concept:occurrenceOf ?manifestation ;
         concept:foundIn ?dataset .
     ?dataset a dcat:Dataset .
-    ?manifestation (^concept:hasManifestation|concept:concept) ex:productCategory ;
+    ?manifestation ^concept:hasManifestation ex:productCategory ;
         a ?how .
     OPTIONAL { ?sighting concept:statementPosition ?position }
 }
@@ -234,5 +234,5 @@ source text. Harvesters are responsible for those observations.
 [`tests/test_manifestation_sightings.py`](../tests/test_manifestation_sightings.py)
 validates and queries this example. It also covers artifact and position
 constraints, the position mappings, each expected role, per-implementation
-scoping, either ownership direction, missing mappings, and independence of
+scoping, missing mappings, and independence of
 sightings from Story declarations.
