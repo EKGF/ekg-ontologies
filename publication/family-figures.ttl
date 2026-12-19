@@ -1,0 +1,226 @@
+@prefix ga: <https://ekgf.org/ontology/grapharch#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix doc: <urn:ekgf-ontologies:documentation:> .
+
+# Chapter figures use the same SVGs as the website guides. Only the family
+# renderer consumes these image collectors. Paths start at publication/.
+
+# Annotation
+<https://ekgf.org/ontology/annotation#> ga:figure doc:annotation-overview .
+doc:project ga:collector doc:annotation-overview-image .
+doc:annotation-overview a ga:Figure ; ga:order 1 ; ga:asset doc:annotation-overview-asset ;
+    dct:title "An ontology can have a full English label and a shorter English title for use under a family heading. A slug supplies a readable URL segment. A sort key controls where a resource appears among its siblings." .
+doc:annotation-overview-image a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/annotation-overview.svg" ; ga:sourcePath "site/figures/annotation-overview.svg" ;
+    ga:asset doc:annotation-overview-asset .
+
+# Artifact Dependency
+<https://ekgf.org/ontology/artifact-dependency#> ga:figure doc:dependency-evidence, doc:dependency-resolution .
+doc:project ga:collector doc:dependency-evidence-image, doc:dependency-resolution-image .
+doc:dependency-evidence a ga:Figure ; ga:order 1 ; ga:asset doc:dependency-evidence-asset ;
+    dct:title "The Story Ontology has an explicit dependency on the Concept Ontology. Its import statement supplies the evidence." .
+doc:dependency-evidence-image a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/dependency-evidence.svg" ; ga:sourcePath "site/figures/dependency-evidence.svg" ;
+    ga:asset doc:dependency-evidence-asset .
+doc:dependency-resolution a ga:Figure ; ga:order 2 ; ga:asset doc:dependency-resolution-asset ;
+    dct:title "The same dependency is loaded in one example workspace and known but unloaded in another." .
+doc:dependency-resolution-image a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/dependency-resolution.svg" ; ga:sourcePath "site/figures/dependency-resolution.svg" ;
+    ga:asset doc:dependency-resolution-asset .
+
+# Artifact Governance
+<https://ekgf.org/ontology/artifact-governance#> ga:figure doc:artifact-governance-overview .
+doc:project ga:collector doc:artifact-governance-overview-image .
+doc:artifact-governance-overview a ga:Figure ; ga:order 1 ; ga:asset doc:artifact-governance-overview-asset ;
+    dct:title "The registered reference points to the Concept Ontology and identifies its membership in EKGF Ontologies. The Concept reference points to the EKGF authority. The Enterprise Knowledge Graph Forum plays that role, and EDM Association is its legal owner." .
+doc:artifact-governance-overview-image a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/artifact-governance-overview.svg" ; ga:sourcePath "site/figures/artifact-governance-overview.svg" ;
+    ga:asset doc:artifact-governance-overview-asset .
+
+# Artifact Publication
+<https://ekgf.org/ontology/artifact-publication#> ga:figure doc:artifact-publication-overview, doc:publication-approval .
+doc:project ga:collector doc:artifact-publication-overview-image, doc:publication-approval-image .
+doc:artifact-publication-overview a ga:Figure ; ga:order 1 ; ga:asset doc:artifact-publication-overview-asset ;
+    dct:title "A profile can select a family or select individual artifact references. A standalone ontology can be published on its own. An example run uses the handbook profile and produces a PDF. The run records how that output was generated." .
+doc:artifact-publication-overview-image a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/artifact-publication-overview.svg" ; ga:sourcePath "site/figures/artifact-publication-overview.svg" ;
+    ga:asset doc:artifact-publication-overview-asset .
+doc:publication-approval a ga:Figure ; ga:order 2 ; ga:asset doc:publication-approval-asset ;
+    dct:title "An illustrative approval links one authority to release 1.0. A later release needs its own decision." .
+doc:publication-approval-image a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/publication-approval.svg" ; ga:sourcePath "site/figures/publication-approval.svg" ;
+    ga:asset doc:publication-approval-asset .
+
+# Authorization
+<https://ekgf.org/ontology/authorization#> ga:figure doc:authorization-overview .
+doc:project ga:collector doc:authorization-overview-image .
+doc:authorization-overview a ga:Figure ; ga:order 1 ; ga:asset doc:authorization-overview-asset ;
+    dct:title "One illustrative rule relates the Review team group to the Case reviewer persona. Separate rules for the East and West teams both refer to the Case reviewer persona." .
+doc:authorization-overview-image a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/authorization-overview.svg" ; ga:sourcePath "site/figures/authorization-overview.svg" ;
+    ga:asset doc:authorization-overview-asset .
+
+# Capability
+<https://ekgf.org/ontology/capability#> ga:figure doc:capability-overview .
+doc:project ga:collector doc:capability-overview-image .
+doc:capability-overview a ga:Figure ; ga:order 1 ; ga:asset doc:capability-overview-asset ;
+    dct:title "Data sharing and marketplace is a Capability. Designing and managing data products is a SubCapability. A capability describes an ability. A domain describes a subject area. The vocabulary supplies no link assigning the ability to a domain." .
+doc:capability-overview-image a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/capability-overview.svg" ; ga:sourcePath "site/figures/capability-overview.svg" ;
+    ga:asset doc:capability-overview-asset .
+
+# Communication
+<https://ekgf.org/ontology/communication#> ga:figure doc:communication-overview, doc:communication-delivery .
+doc:project ga:collector doc:communication-overview-image, doc:communication-delivery-image .
+doc:communication-overview a ga:Figure ; ga:order 1 ; ga:asset doc:communication-overview-asset ;
+    dct:title "The recipient represents a person and has an email endpoint. The address belongs to the endpoint. A newsletter membership links a particular recipient to a collection. Consent evidence can refer to that membership." .
+doc:communication-overview-image a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/communication-overview.svg" ; ga:sourcePath "site/figures/communication-overview.svg" ;
+    ga:asset doc:communication-overview-asset .
+doc:communication-delivery a ga:Figure ; ga:order 2 ; ga:asset doc:communication-delivery-asset ;
+    dct:title "The attempt used an email endpoint. A delivery event records the provider’s reported status for that attempt." .
+doc:communication-delivery-image a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/communication-delivery.svg" ; ga:sourcePath "site/figures/communication-delivery.svg" ;
+    ga:asset doc:communication-delivery-asset .
+
+# DataOps
+<https://ekgf.org/ontology/dataops#> ga:figure doc:dataops-overview .
+doc:project ga:collector doc:dataops-overview-image .
+doc:dataops-overview a ga:Figure ; ga:order 1 ; ga:asset doc:dataops-overview-asset ;
+    dct:title "The load request identifies the source RDF file and the graph that should receive its data. The staging dataset points to its load request. The request belongs to the nightly pipeline." .
+doc:dataops-overview-image a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/dataops-overview.svg" ; ga:sourcePath "site/figures/dataops-overview.svg" ;
+    ga:asset doc:dataops-overview-asset .
+
+# File System
+<https://ekgf.org/ontology/file-system#> ga:figure doc:file-system-overview, doc:file-versions .
+doc:project ga:collector doc:file-system-overview-image, doc:file-versions-image .
+doc:file-system-overview a ga:Figure ; ga:order 1 ; ga:asset doc:file-system-overview-asset ;
+    dct:title "The directory entry puts the name report.pdf in Reviews and points to the report’s file series. One attachment pins the reviewed file version. Another follows the series as its current version changes." .
+doc:file-system-overview-image a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/file-system-overview.svg" ; ga:sourcePath "site/figures/file-system-overview.svg" ;
+    ga:asset doc:file-system-overview-asset .
+doc:file-versions a ga:Figure ; ga:order 2 ; ga:asset doc:file-versions-asset ;
+    dct:title "The series retains a link to the reviewed revision and selects the revised file as current in the branch being read." .
+doc:file-versions-image a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/file-versions.svg" ; ga:sourcePath "site/figures/file-versions.svg" ;
+    ga:asset doc:file-versions-asset .
+
+# Lifecycle
+<https://ekgf.org/ontology/lifecycle#> ga:figure doc:lifecycle-transition, doc:lifecycle-history .
+doc:project ga:collector doc:lifecycle-transition-image, doc:lifecycle-history-image .
+doc:lifecycle-transition a ga:Figure ; ga:order 1 ; ga:asset doc:lifecycle-transition-asset ;
+    dct:title "The execution lifecycle permits a transition from Queued to Running. The same rule can apply to many tasks." .
+doc:lifecycle-transition-image a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/lifecycle-transition.svg" ; ga:sourcePath "site/figures/lifecycle-transition.svg" ;
+    ga:asset doc:lifecycle-transition-asset .
+doc:lifecycle-history a ga:Figure ; ga:order 2 ; ga:asset doc:lifecycle-history-asset ;
+    dct:title "The task points to its latest state record. That record identifies Running and links back to the earlier record for Queued." .
+doc:lifecycle-history-image a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/lifecycle-history.svg" ; ga:sourcePath "site/figures/lifecycle-history.svg" ;
+    ga:asset doc:lifecycle-history-asset .
+
+# Maturity Model
+<https://ekgf.org/ontology/ekgf-maturity-model> ga:figure doc:maturity-model-overview .
+doc:project ga:collector doc:maturity-model-overview-image .
+doc:maturity-model-overview a ga:Figure ; ga:order 1 ; ga:asset doc:maturity-model-overview-asset ;
+    dct:title "The EKGF example model has four pillars and five numbered levels. A pillar describes the area of assessment and a level belongs to the scale. In this illustrative assessment, the Cataloguing area sits in the Data pillar and includes a capability for recording provenance." .
+doc:maturity-model-overview-image a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/maturity-model-overview.svg" ; ga:sourcePath "site/figures/maturity-model-overview.svg" ;
+    ga:asset doc:maturity-model-overview-asset .
+
+# Metering
+<https://ekgf.org/ontology/metering#> ga:figure doc:metering-tabs, doc:metering-totals .
+doc:project ga:collector doc:metering-tabs-image, doc:metering-totals-image .
+doc:metering-tabs a ga:Figure ; ga:order 1 ; ga:asset doc:metering-tabs-asset ;
+    dct:title "One caller session has two tabs with the same provider, one for retrieval and one for compute." .
+doc:metering-tabs-image a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/metering-tabs.svg" ; ga:sourcePath "site/figures/metering-tabs.svg" ;
+    ga:asset doc:metering-tabs-asset .
+doc:metering-totals a ga:Figure ; ga:order 2 ; ga:asset doc:metering-totals-asset ;
+    dct:title "The second signed total supersedes the first. The caller now owes 12 units in total, including the earlier 8." .
+doc:metering-totals-image a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/metering-totals.svg" ; ga:sourcePath "site/figures/metering-totals.svg" ;
+    ga:asset doc:metering-totals-asset .
+
+# Outcome
+<https://ekgf.org/ontology/outcome#> ga:figure doc:outcome-overview .
+doc:project ga:collector doc:outcome-overview-image .
+doc:outcome-overview a ga:Figure ; ga:order 1 ; ga:asset doc:outcome-overview-asset ;
+    dct:title "One contribution connects Case intake to the shared outcome. Its description explains why collecting details early helps. Two distinct contributions point to the same outcome. A summary can list the outcome without the explanations." .
+doc:outcome-overview-image a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/outcome-overview.svg" ; ga:sourcePath "site/figures/outcome-overview.svg" ;
+    ga:asset doc:outcome-overview-asset .
+
+# Persona
+<https://ekgf.org/ontology/persona#> ga:figure doc:persona-overview .
+doc:project ga:collector doc:persona-overview-image .
+doc:persona-overview a ga:Figure ; ga:order 1 ; ga:asset doc:persona-overview-asset ;
+    dct:title "The case reviewer plays the Check evidence story and carries responsibility for evidence quality. A senior reviewer is a more specific case reviewer. The example assigns escalation review to that specialist." .
+doc:persona-overview-image a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/persona-overview.svg" ; ga:sourcePath "site/figures/persona-overview.svg" ;
+    ga:asset doc:persona-overview-asset .
+
+# Raw Data
+<https://ekgf.org/ontology/raw#> ga:figure doc:raw-overview, doc:raw-parts .
+doc:project ga:collector doc:raw-overview-image, doc:raw-parts-image .
+doc:raw-overview a ga:Figure ; ga:order 1 ; ga:asset doc:raw-overview-asset ;
+    dct:title "A captured value points to one row and one physical column. Both belong to the same worksheet view. A typed integer has the literal value 7 and can retain the original text 0007. A text identifier can keep all its leading zeros in the literal itself." .
+doc:raw-overview-image a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/raw-overview.svg" ; ga:sourcePath "site/figures/raw-overview.svg" ;
+    ga:asset doc:raw-overview-asset .
+doc:raw-parts a ga:Figure ; ga:order 2 ; ga:asset doc:raw-parts-asset ;
+    dct:title "A row points to the part file it came from. The partitioned dataset also identifies that file as one of its parts." .
+doc:raw-parts-image a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/raw-parts.svg" ; ga:sourcePath "site/figures/raw-parts.svg" ;
+    ga:asset doc:raw-parts-asset .
+
+# Specification by Example
+<https://ekgf.org/ontology/specification-by-example#> ga:figure doc:specification-by-example-overview .
+doc:project ga:collector doc:specification-by-example-overview-image .
+doc:specification-by-example-overview a ga:Figure ; ga:order 1 ; ga:asset doc:specification-by-example-overview-asset ;
+    dct:title "The scenario starts with customer 42 on file, calls the lookup and expects customer 42 in the result. The lookup scenario follows the creation scenario. Each validates a different story on the same branch." .
+doc:specification-by-example-overview-image a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/specification-by-example-overview.svg" ; ga:sourcePath "site/figures/specification-by-example-overview.svg" ;
+    ga:asset doc:specification-by-example-overview-asset .
+
+# SPARQL Story Implementation
+<https://ekgf.org/ontology/story-impl-sparql#> ga:figure doc:story-impl-sparql-overview .
+doc:project ga:collector doc:story-impl-sparql-overview-image .
+doc:story-impl-sparql-overview a ga:Figure ; ga:order 1 ; ga:asset doc:story-impl-sparql-overview-asset ;
+    dct:title "The lookup implementation selects both a statement template and a renderer for that template. The template declares Python string.Template syntax. The selected renderer must support that same language profile." .
+doc:story-impl-sparql-overview-image a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/story-impl-sparql-overview.svg" ; ga:sourcePath "site/figures/story-impl-sparql-overview.svg" ;
+    ga:asset doc:story-impl-sparql-overview-asset .
+
+# Story Service
+<https://ekgf.org/ontology/story-service#> ga:figure doc:story-service-overview .
+doc:project ga:collector doc:story-service-overview-image .
+doc:story-service-overview a ga:Figure ; ga:order 1 ; ga:asset doc:story-service-overview-asset ;
+    dct:title "Find customer points to its service. A SPARQL result description points back to the story that produces the rows. The customerId parameter belongs to the lookup statement and also identifies the Find customer story." .
+doc:story-service-overview-image a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/story-service-overview.svg" ; ga:sourcePath "site/figures/story-service-overview.svg" ;
+    ga:asset doc:story-service-overview-asset .
+
+# Story
+<https://ekgf.org/ontology/story#> ga:figure doc:story-roles, doc:story-implementations .
+doc:project ga:collector doc:story-roles-image, doc:story-implementations-image .
+doc:story-roles a ga:Figure ; ga:order 1 ; ga:asset doc:story-roles-asset ;
+    dct:title "Find customer owns an input and an output. Each usage refers to the concept that gives it meaning." .
+doc:story-roles-image a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/story-roles.svg" ; ga:sourcePath "site/figures/story-roles.svg" ;
+    ga:asset doc:story-roles-asset .
+doc:story-implementations a ga:Figure ; ga:order 2 ; ga:asset doc:story-implementations-asset ;
+    dct:title "A query and an API proxy can implement the same Find customer story. Each implementation belongs to one story." .
+doc:story-implementations-image a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/story-implementations.svg" ; ga:sourcePath "site/figures/story-implementations.svg" ;
+    ga:asset doc:story-implementations-asset .
+
+# Use Case
+<https://ekgf.org/ontology/use-case#> ga:figure doc:use-case-overview .
+doc:project ga:collector doc:use-case-overview-image .
+doc:use-case-overview a ga:Figure ; ga:order 1 ; ga:asset doc:use-case-overview-asset ;
+    dct:title "Case intake belongs to Case review. Appeal review also uses Case intake without becoming its parent. Case review owns the vocabulary. Case intake can use the customer identifier from that vocabulary." .
+doc:use-case-overview-image a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
+    ga:source "site/figures/use-case-overview.svg" ; ga:sourcePath "site/figures/use-case-overview.svg" ;
+    ga:asset doc:use-case-overview-asset .

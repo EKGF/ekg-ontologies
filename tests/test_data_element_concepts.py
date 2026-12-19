@@ -6,6 +6,7 @@ from owlrl import DeductiveClosure, OWLRL_Semantics
 from rdflib import Graph, Literal, Namespace, RDF, RDFS, URIRef
 from rdflib.namespace import OWL, SKOS
 
+from turtle_sources import turtle_sources
 from test_governance_registry import ERROR, EX, ROOT, turtle
 
 
@@ -41,7 +42,7 @@ class DataElementConceptTests(unittest.TestCase):
         )
 
     def test_retired_class_is_absent_from_all_rdf_sources(self):
-        for path in sorted(ROOT.rglob("*.ttl")):
+        for path in turtle_sources(ROOT):
             with self.subTest(path=path.relative_to(ROOT)):
                 graph = Graph().parse(path, format="turtle")
                 references = [triple for triple in graph if CONCEPT.Concept in triple]
