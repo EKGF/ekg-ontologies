@@ -10,6 +10,9 @@ important link between the two. It goes through the story:
 | What does the persona do, and where? | `story:playedBy` a persona, and `story:partOfUseCase` a use case |
 | Where is the persona defined? | `persona:partOfUseCase`, see [Own and inherit personas](persona-ownership.md) |
 
+If the persona is an agent, the agent sees these stories as the
+[tools it can use](#stories-are-the-tools-of-an-agent).
+
 ## Example
 
 ```turtle
@@ -62,6 +65,13 @@ SELECT DISTINCT ?story ?useCase WHERE {
         story:partOfUseCase ?useCase .
 }
 ```
+
+## Stories are the tools of an agent
+
+If the persona is an agent, such as an AI agent, the query above returns its list
+of tools. The definition of a story describes the tool, its input concepts are the
+parameters, and its output concepts are the result. There is no separate list of
+tools to maintain, and an agent sees only the stories that its persona can play.
 
 ## Involvement follows from stories
 
