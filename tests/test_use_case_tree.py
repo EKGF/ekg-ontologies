@@ -119,7 +119,10 @@ class UseCaseTreeTests(unittest.TestCase):
         self.assertEqual(shapes, {USE_CASE.UseCaseSingleParentShape,
                                   USE_CASE.UseCaseAcyclicShape,
                                   USE_CASE.UseCaseHorizontalUseShape,
-                                  USE_CASE.UseCaseValidParentShape})
+                                  USE_CASE.UseCaseValidParentShape,
+                                  USE_CASE.UseCaseAllowedChildShape,
+                                  USE_CASE.UseCaseAllowedParentShape,
+                                  USE_CASE.UseCaseStereoTypeValidLimitShape})
         for shape in shapes:
             for predicate in (RDFS.label, RDFS.comment):
                 with self.subTest(shape=shape, predicate=predicate):

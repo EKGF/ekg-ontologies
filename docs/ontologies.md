@@ -106,7 +106,8 @@ the ontology IRI without `#`; its declared term namespace retains `#`.
   has one parent (`partOf`) and can be a shared component of others
   (`usedIn`). Four shapes validate the tree: `UseCaseSingleParentShape`,
   `UseCaseAcyclicShape`, `UseCaseValidParentShape` and
-  `UseCaseHorizontalUseShape`. Everything else
+  `UseCaseHorizontalUseShape`. A stereotype can limit the
+  [stereotypes above and below it](use-case-stereotypes.md). Everything else
   attaches to a use case from its own ontology; see
   [attaching your own things](attaching-to-use-cases.md).
 - [Story](../ekgf-story.ttl), `ekg-story`: stories, their inputs and
@@ -145,7 +146,8 @@ the ontology IRI without `#`; its declared term namespace retains `#`.
   how it is used within a statement; see
   [manifestation sightings](manifestation-sightings.md).
 - [Persona](../ekgf-persona.ttl), `ekg-persona`: personas that play
-  stories.
+  stories, and their identified
+  [involvement in use cases](persona-involvement.md).
 - [Outcome](../ekgf-outcome.ttl), `ekg-outcome`: outcomes that use cases
   and stories contribute to, and identified use-case contribution relationships.
   [Outcome relationships](outcome-relationships.md) have one source use case,

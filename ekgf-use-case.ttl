@@ -65,6 +65,20 @@ use-case:usedIn rdf:type owl:ObjectProperty ,
     rdfs:comment "A use case in which something is used without being exclusive to it, such as a shared use case or a concept. It has no domain, so anything can be used in any number of use cases."@en ;
     dc:date "2020-04-08T00:02:11Z"^^xsd:dateTime .
 
+use-case:allowedChildStereoType rdf:type owl:ObjectProperty ;
+    rdfs:domain use-case:UseCaseStereoType ;
+    rdfs:range use-case:UseCaseStereoType ;
+    rdfs:label "allowed child stereotype"@en ;
+    rdfs:comment "A stereotype that direct children of use cases with this stereotype can have. With one or more values, no other stereotype is allowed. Without a value, there is no limit."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:allowedParentStereoType rdf:type owl:ObjectProperty ;
+    rdfs:domain use-case:UseCaseStereoType ;
+    rdfs:range use-case:UseCaseStereoType ;
+    rdfs:label "allowed parent stereotype"@en ;
+    rdfs:comment "A stereotype that the parent of a use case with this stereotype can have. With one or more values, no other stereotype is allowed. Without a value, there is no limit."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
 use-case:hasColor rdf:type owl:ObjectProperty ;
     rdfs:label "has color"@en-us ,
                "has colour"@en .
@@ -276,6 +290,58 @@ use-case:UseCaseValidParentShape a sh:PropertyShape ;
     rdfs:comment "The parent of a use case must be a UseCase with an IRI. This also finds a parent that was deleted or never described."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
 
+use-case:UseCaseAllowedChildShape a sh:NodeShape ;
+    sh:targetSubjectsOf use-case:partOf ;
+    sh:sparql [
+        sh:message "The stereotype {?parentStereoType} of the parent {?parent} does not allow this use case as a direct child."@en ;
+        sh:select """
+            PREFIX use-case: <https://ekgf.org/ontology/use-case#>
+            SELECT DISTINCT $this ?parent ?parentStereoType WHERE {
+                $this use-case:partOf ?parent .
+                ?parent use-case:hasStereoType ?parentStereoType .
+                ?parentStereoType use-case:allowedChildStereoType ?any .
+                FILTER NOT EXISTS {
+                    $this use-case:hasStereoType ?stereoType .
+                    ?parentStereoType use-case:allowedChildStereoType ?stereoType .
+                }
+            }
+        """
+    ] ;
+    rdfs:label "Use Case Allowed Child Shape"@en ;
+    rdfs:comment "A use case must have a stereotype that its parent's stereotype allows as a child."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:UseCaseAllowedParentShape a sh:NodeShape ;
+    sh:targetSubjectsOf use-case:partOf ;
+    sh:sparql [
+        sh:message "The stereotype {?stereoType} of this use case does not allow {?parent} as its parent."@en ;
+        sh:select """
+            PREFIX use-case: <https://ekgf.org/ontology/use-case#>
+            SELECT DISTINCT $this ?parent ?stereoType WHERE {
+                $this use-case:partOf ?parent ;
+                    use-case:hasStereoType ?stereoType .
+                ?stereoType use-case:allowedParentStereoType ?any .
+                FILTER NOT EXISTS {
+                    ?parent use-case:hasStereoType ?parentStereoType .
+                    ?stereoType use-case:allowedParentStereoType ?parentStereoType .
+                }
+            }
+        """
+    ] ;
+    rdfs:label "Use Case Allowed Parent Shape"@en ;
+    rdfs:comment "A use case must have a parent whose stereotype its own stereotype allows. A root has no parent, so it passes."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:UseCaseStereoTypeValidLimitShape a sh:PropertyShape ;
+    sh:targetSubjectsOf use-case:allowedChildStereoType , use-case:allowedParentStereoType ;
+    sh:path [ sh:alternativePath ( use-case:allowedChildStereoType use-case:allowedParentStereoType ) ] ;
+    sh:nodeKind sh:IRI ;
+    sh:class use-case:UseCaseStereoType ;
+    sh:message "A limit of a stereotype must name a UseCaseStereoType with an IRI."@en ;
+    rdfs:label "Use Case Stereotype Valid Limit Shape"@en ;
+    rdfs:comment "A limit of a stereotype must name a UseCaseStereoType with an IRI."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
 #################################################################
 #    Markdown explanations
 #################################################################
@@ -391,4 +457,22 @@ one. Being used in its own descendant, or in itself, is equally meaningless.
 
 Use between different branches is valid at any level of the tree. Stories,
 concepts and other things that are not in the tree always pass.
+"""@en .
+
+use-case:UseCaseStereoType annotation:markdownDescription """
+A stereotype says what kind of node a use case is in the tree. You can define
+your own, next to the ones in this ontology.
+
+A stereotype can limit which use cases go directly below it, with
+`allowedChildStereoType`, and directly above it, with `allowedParentStereoType`.
+For example, a capability area that allows only capability domains below it:
+
+```turtle
+ex:CapabilityArea a use-case:UseCaseStereoType ;
+    use-case:allowedChildStereoType ex:CapabilityDomain .
+```
+
+The stereotypes in this ontology have no limits, because organizations arrange
+their trees differently. Set limits on them in your own dataset. See the
+[guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/use-case-stereotypes.md).
 """@en .
