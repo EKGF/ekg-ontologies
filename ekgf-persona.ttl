@@ -193,7 +193,7 @@ persona: rdf:type owl:Ontology ;
 :PersonaSingleUseCaseShape a sh:NodeShape ;
     sh:targetSubjectsOf :partOfUseCase ;
     sh:sparql [
-        sh:message "A persona must be part of a single use case, but this one is part of both {?useCase} and {?other}. Consider a use case above both as its owner."@en ;
+        sh:message "A persona must be part of a single use case, but this one is part of both {?useCase} and {?other}. Consider making it part of a use case above both."@en ;
         sh:select """
             PREFIX persona: <https://ekgf.org/ontology/persona#>
             SELECT $this ?useCase ?other WHERE {
@@ -290,8 +290,9 @@ hierarchy is put together by a query up the tree and is not stored. The
 [guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/persona-ownership.md)
 has an example and the queries.
 
-When two branches of the tree need the same persona, do not copy it and do not
-give it two owners. Move it up to a use case that both branches are part of.
+To make a persona available to sibling use cases and their descendants, make it
+part of the parent use case instead. Do not copy it and do not give it two owners.
+Highly reusable, generic personas bubble up the tree this way.
 """@en .
 
 :UseCaseInvolvement annotation:markdownDescription """

@@ -101,10 +101,15 @@ SELECT DISTINCT ?persona ?broader WHERE {
 }
 ```
 
-## Share a persona across branches
+## Reusable personas bubble up
 
-Do not copy a persona to another branch, and do not give it two owners. Move it up
-to a use case that both branches are part of.
+A persona is available in the use case that owns it and in everything below, but
+not in its siblings. To make it available to sibling use cases and their
+descendants, make it part of the parent use case instead.
+
+Do not copy the persona, and do not give it two owners. Highly reusable, generic
+personas bubble up the tree this way, and specific ones stay close to where they
+are used.
 
 ## Validation
 
