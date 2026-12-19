@@ -59,6 +59,10 @@ The Data Product Ontology is maintained in the separate
   links got their names.
 - [Attaching your own things to use cases](docs/attaching-to-use-cases.md):
   how a project, business process or product links to a use case.
+- [Limits on use case stereotypes](docs/use-case-stereotypes.md): which kinds of
+  use case go directly below and above each other.
+- [Personas in use cases](docs/persona-involvement.md): identified involvements
+  that deployment details, such as security roles, can refer to.
 - [Outcome relationships](docs/outcome-relationships.md): identified use-case
   contributions to shared outcomes, endpoint validation and summary inference.
 - [Raw data capture](docs/raw-data.md): captured literals, original source text,
