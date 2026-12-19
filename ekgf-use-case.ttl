@@ -47,7 +47,7 @@ use-case:isPartOf rdf:type owl:ObjectProperty ,
     rdfs:domain use-case:UseCase ;
     rdfs:range use-case:UseCase ;
     rdfs:label "is part of"@en ;
-    rdfs:comment "The parent of the use case in the use case tree. A use case without a parent is a root."@en ;
+    rdfs:comment "The one parent of the use case in the use case tree. The use case is an exclusive part of its parent. A use case without a parent is a root."@en ;
     dc:date "2020-06-20T12:36:22Z"^^xsd:dateTime .
 
 use-case:isUsedIn rdf:type owl:ObjectProperty ,
@@ -55,7 +55,7 @@ use-case:isUsedIn rdf:type owl:ObjectProperty ,
     rdfs:domain use-case:UseCase ;
     rdfs:range use-case:UseCase ;
     rdfs:label "is used in"@en ;
-    rdfs:comment "Another use case in which this use case is used."@en .
+    rdfs:comment "Another use case in which this use case is a shared component. It is not exclusive to that use case and can be used in any number of them."@en .
 
 use-case:usedIn rdf:type owl:ObjectProperty ;
     rdfs:range use-case:UseCase ;
@@ -216,6 +216,40 @@ use-case:UseCaseStereoTypeApplication rdf:type owl:NamedIndividual ,
     rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
 
 #################################################################
+#    Use case tree validation
+#################################################################
+
+<https://ekgf.org/ontology/use-case#> a sh:ShapesGraph .
+
+use-case:UseCaseTreeShape a sh:NodeShape ;
+    sh:targetSubjectsOf use-case:isPartOf ;
+    sh:property [
+        sh:path use-case:isPartOf ;
+        sh:nodeKind sh:IRI ;
+        sh:class use-case:UseCase ;
+        sh:message "The parent of a use case must be the IRI of a UseCase."@en
+    ] ;
+    sh:sparql [
+        sh:message "A use case has one parent, but this one is part of both {?parent} and {?other}. Keep one and record other uses with isUsedIn."@en ;
+        sh:select """
+            PREFIX use-case: <https://ekgf.org/ontology/use-case#>
+            SELECT $this ?parent ?other WHERE {
+                $this use-case:isPartOf ?parent , ?other .
+                FILTER (STR(?parent) < STR(?other))
+            }
+        """
+    ] , [
+        sh:message "A use case cannot be part of itself, directly or through its parents."@en ;
+        sh:select """
+            PREFIX use-case: <https://ekgf.org/ontology/use-case#>
+            SELECT $this WHERE { $this use-case:isPartOf+ $this . }
+        """
+    ] ;
+    rdfs:label "Use Case Tree Shape"@en ;
+    rdfs:comment "Validates that a use case has at most one parent, that the parent is a UseCase IRI, and that the tree has no cycles."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+#################################################################
 #    Markdown explanations
 #################################################################
 
@@ -274,4 +308,46 @@ derives `usedIn` from the specific link. Without a reasoner, a query can follow
 A link that is not declared a subproperty is not found this way. `usedIn` says
 that something is attached to the use case, not that the use case owns it.
 `isUsedIn` is different: it relates one use case to another.
+"""@en .
+
+use-case:isPartOf annotation:markdownDescription """
+Places a use case in the tree. It is an exclusive whole/part relationship: a use
+case has one parent, which is its home. It inherits the concept vocabularies of
+its parent and the parent's ancestors. When the parent is deleted, its parts are
+deleted too, unless they move to another parent first. Applications carry out
+the deletion; neither OWL nor SHACL does.
+
+A use case that is also a component of other use cases keeps its one parent and
+records the others with `isUsedIn`:
+
+```turtle
+ex:identityCheck use-case:isPartOf ex:customerManagement ;
+    use-case:isUsedIn ex:accountOpening , ex:loanApplication .
+```
+
+Two datasets can each be valid and still name different parents for the same use
+case. `UseCaseTreeShape` reports this when they are validated together, not when
+they are validated one by one.
+
+The property is not declared functional. A reasoner would then conclude that two
+conflicting parents are the same use case, which hides the conflict.
+"""@en .
+
+use-case:isUsedIn annotation:markdownDescription """
+Records that a use case is a shared component of another use case. It can be used
+in any number of them. Its home stays its one parent, given by `isPartOf`.
+
+Being used in another use case does not change who owns the component, and it
+does not give access to that use case's concept vocabularies. When that use case
+is deleted, the component stays. Do not delete the home of a component that is
+still used elsewhere; move the component to another home first.
+"""@en .
+
+use-case:UseCaseTreeShape annotation:markdownDescription """
+Validate all datasets that describe the same use cases together. A dataset on its
+own cannot show that another one gives a different parent.
+
+A second parent is reported with both parents named, so you can decide which one
+to keep. The shape does not choose one. A use case without a parent is valid: it
+is the root of a tree. `isUsedIn` is not limited.
 """@en .

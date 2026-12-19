@@ -96,7 +96,9 @@ the ontology IRI without `#`; its declared term namespace retains `#`.
 
 - [Use case](../ekgf-use-case.ttl), `ekg-use-case`: the use case tree
   and the stereotype of each use case. The root stereotype is `Enterprise`
-  (`UseCaseStereoTypeEnterprise`, slug `enterprise`). Everything else
+  (`UseCaseStereoTypeEnterprise`, slug `enterprise`). A use case
+  has one parent (`isPartOf`) and can be a shared component of others
+  (`isUsedIn`); `UseCaseTreeShape` validates the tree. Everything else
   attaches to a use case from its own ontology; see
   [attaching your own things](attaching-to-use-cases.md).
 - [Story](../ekgf-story.ttl), `ekg-story`: stories, their inputs and
