@@ -110,7 +110,8 @@ the ontology IRI without `#`; its declared term namespace retains `#`.
   attaches to a use case from its own ontology; see
   [attaching your own things](attaching-to-use-cases.md).
 - [Story](../ekgf-story.ttl), `ekg-story`: stories, their inputs and
-  outputs, and their implementations. Optional
+  outputs, and their implementations. A story is part of exactly one use case
+  (`partOfUseCase`). Optional
   [story stereotypes](story-stereotypes.md) classify primary purpose through an
   extensible vocabulary. Typed story-owned usages reference
   shared concepts; see [concept usages and migration](story-concept-usages.md).

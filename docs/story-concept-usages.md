@@ -88,8 +88,13 @@ input, so its effective application values are false.
 @prefix concept: <https://ekgf.org/ontology/concept#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix sparql: <https://ekgf.org/ontology/story-impl-sparql#> .
+@prefix use-case: <https://ekgf.org/ontology/use-case#> .
+
+ex:customerManagement a use-case:UseCase ;
+    rdfs:label "Customer management"@en .
 
 ex:findCustomer a story:Story ;
+    story:partOfUseCase ex:customerManagement ;
     story:hasInputConcept [
         concept:hasConcept ex:customerIdentifier ;
         story:isMandatory true
@@ -103,6 +108,7 @@ ex:findCustomer a story:Story ;
     story:implementedBy ex:findCustomerSPARQL .
 
 ex:updateCustomer a story:Story ;
+    story:partOfUseCase ex:customerManagement ;
     story:hasInputConcept [ concept:hasConcept ex:customerIdentifier ] ;
     story:implementedBy ex:updateCustomerSPARQL .
 

@@ -9,6 +9,8 @@ from owlrl import DeductiveClosure, OWLRL_Semantics
 from pyshacl import validate
 from rdflib import BNode, Graph, Literal, Namespace, OWL, RDF, RDFS, URIRef
 
+from story_data import in_use_case
+
 
 ROOT = Path(__file__).resolve().parents[1]
 CONCEPT = Namespace("https://ekgf.org/ontology/concept#")
@@ -195,7 +197,7 @@ class UndeclaredConceptUsageTests(unittest.TestCase):
 
     def results(self, data, inference="rdfs", ontology=None):
         conforms, report, text = validate(
-            data, shacl_graph=self.story,
+            in_use_case(data), shacl_graph=self.story,
             ont_graph=self.ontology if ontology is None else ontology,
             inference=inference, do_owl_imports=False,
         )

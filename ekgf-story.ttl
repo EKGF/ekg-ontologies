@@ -281,6 +281,16 @@ persona:Persona a owl:Class .
 	rdfs:label "contributes to"@en ;
 	rdfs:comment "The business outcome this story contributes to."@en .
 # 
+# https://ekgf.org/ontology/story#partOfUseCase
+
+:partOfUseCase a owl:ObjectProperty ;
+	rdfs:subPropertyOf use-case:attachedTo ;
+	rdfs:domain :Story ;
+	rdfs:range use-case:UseCase ;
+	rdfs:label "part of use case"@en ;
+	rdfs:comment "The one use case this story belongs to. The story is an exclusive part of it and is deleted with it."@en ;
+	rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
+#
 # https://ekgf.org/ontology/story#implementedBy
 
 :implementedBy a owl:ObjectProperty ;
@@ -372,6 +382,41 @@ concept:GraphPatternPosition a owl:NamedIndividual ;
 #################################################################
 #    Story validation
 #################################################################
+
+:StoryInUseCaseShape a sh:PropertyShape ;
+    sh:targetClass :Story ;
+    sh:path :partOfUseCase ;
+    sh:minCount 1 ;
+    sh:message "A story must be part of a use case. State it with partOfUseCase."@en ;
+    rdfs:label "Story In Use Case Shape"@en ;
+    rdfs:comment "A story must be part of a use case."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
+
+:StorySingleUseCaseShape a sh:NodeShape ;
+    sh:targetSubjectsOf :partOfUseCase ;
+    sh:sparql [
+        sh:message "A story must be part of a single use case, but this one is part of both {?useCase} and {?other}."@en ;
+        sh:select """
+            PREFIX story: <https://ekgf.org/ontology/story#>
+            SELECT $this ?useCase ?other WHERE {
+                $this story:partOfUseCase ?useCase , ?other .
+                FILTER (STR(?useCase) < STR(?other))
+            }
+        """
+    ] ;
+    rdfs:label "Story Single Use Case Shape"@en ;
+    rdfs:comment "A story must be part of a single use case."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
+
+:StoryValidUseCaseShape a sh:PropertyShape ;
+    sh:targetSubjectsOf :partOfUseCase ;
+    sh:path :partOfUseCase ;
+    sh:nodeKind sh:IRI ;
+    sh:class use-case:UseCase ;
+    sh:message "The use case of a story must be a UseCase with an IRI."@en ;
+    rdfs:label "Story Valid Use Case Shape"@en ;
+    rdfs:comment "The use case of a story must be a UseCase with an IRI. This also finds a use case that was deleted or never described."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
 :StoryClassificationShape a sh:NodeShape ;
     sh:targetClass :Story ;
@@ -724,6 +769,24 @@ these as **input concepts**, **output concepts**, and **dependent concepts**.
 An input concept is part of the business requirement; its technical
 manifestations can include API names, query variables, or source-code
 identifiers.
+
+## The use case of a story
+
+`partOfUseCase` links a story to the one use case it belongs to. The story is an
+exclusive part of that use case: it is not shared with other use cases, and it is
+deleted with its use case. Applications carry out the deletion. To share an
+interaction, put it in a use case of its own and record where that use case is
+used with `ekg-use-case:usedIn`.
+
+`partOfUseCase` is a subproperty of `ekg-use-case:attachedTo`. It is separate from
+`ekg-use-case:partOf`, which links use cases to each other: a story is not a use
+case. Replace `ekg-use-case:usedIn` on existing stories with `partOfUseCase`.
+
+Three shapes check this. `StoryInUseCaseShape` finds a story without a use case,
+`StorySingleUseCaseShape` a story with more than one, and
+`StoryValidUseCaseShape` a link to something that is not a use case. Validate all
+datasets that describe the same stories together, because a dataset on its own
+cannot show that another one names a different use case.
 
 ## Implementations and ownership
 

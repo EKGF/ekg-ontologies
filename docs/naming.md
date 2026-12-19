@@ -32,6 +32,7 @@ IRIs, so each needs its own decision. Do not add to this list:
 | --- | --- | --- | --- |
 | `use-case:attachedTo` | any link to a use case | depends on the specific link | |
 | `use-case:partOf` | exclusive part; one parent | the part goes too | vertical |
+| `story:partOfUseCase` | a story as an exclusive part; one use case | the story goes too | listed with the use case |
 | `use-case:usedIn` | shared; any number | the thing used stays | horizontal, across branches |
 
 - **`partOf` and `usedIn` are siblings.** If `partOf` were a subproperty of
@@ -43,6 +44,9 @@ IRIs, so each needs its own decision. Do not add to this list:
 - **`usedIn` serves use cases and other things alike.** The type of the subject
   says which it is. Separate `usedIn` and `isUsedIn` predicates were easy to
   confuse.
+- **`story:partOfUseCase` is not `partOf`.** `partOf` links use cases to each
+  other. If the story link were a subproperty of it, a reasoner would conclude
+  that every story is a use case.
 - **`partOf` decides where a use case is drawn.** A use case is drawn once, under
   its parent. `usedIn` adds a link between branches and moves nothing.
   `UseCaseHorizontalUseShape` rejects a use case that is used in its own

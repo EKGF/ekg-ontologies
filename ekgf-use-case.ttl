@@ -62,7 +62,7 @@ use-case:usedIn rdf:type owl:ObjectProperty ,
     rdfs:subPropertyOf use-case:attachedTo ;
     rdfs:range use-case:UseCase ;
     rdfs:label "used in"@en ;
-    rdfs:comment "A use case in which something is used without being exclusive to it, such as a shared use case, a story or a concept. It has no domain, so anything can be used in any number of use cases."@en ;
+    rdfs:comment "A use case in which something is used without being exclusive to it, such as a shared use case or a concept. It has no domain, so anything can be used in any number of use cases."@en ;
     dc:date "2020-04-08T00:02:11Z"^^xsd:dateTime .
 
 use-case:hasColor rdf:type owl:ObjectProperty ;

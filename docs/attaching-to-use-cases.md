@@ -13,7 +13,7 @@ Ontology never imports a satellite or mentions its terms.
 
 | Satellite | Link to the use case | Link from the use case |
 | --- | --- | --- |
-| [Story](../ekgf-story.ttl) | `use-case:usedIn` | |
+| [Story](../ekgf-story.ttl) | `story:partOfUseCase` | |
 | [Outcome](../ekgf-outcome.ttl) | `outcome:useCase`, on the outcome relationship | `outcome:outcomeLink` |
 | [Persona](../ekgf-persona.ttl) | `persona:involvedInUseCase` | `persona:involvesPersona` |
 | [Concept](../ekgf-concept.ttl) | `concept:usedInUseCase` | `concept:usesConcept` |

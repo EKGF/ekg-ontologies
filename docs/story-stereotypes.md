@@ -54,18 +54,27 @@ classifications. Story and StoryImplementation are declared disjoint.
 
 ```turtle
 @prefix story: <https://ekgf.org/ontology/story#> .
+@prefix use-case: <https://ekgf.org/ontology/use-case#> .
 @prefix ex: <https://example.test/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
-ex:findRecords story:hasStereoType story:StoryStereoTypeQuery .
-ex:applyChange story:hasStereoType story:StoryStereoTypeUpdate .
-ex:deriveAmount story:hasStereoType story:StoryStereoTypeTransformationRule .
-ex:assessRecord story:hasStereoType story:StoryStereoTypeValidationRule .
+ex:recordKeeping a use-case:UseCase ;
+    rdfs:label "Record keeping"@en .
+
+ex:findRecords story:partOfUseCase ex:recordKeeping ;
+    story:hasStereoType story:StoryStereoTypeQuery .
+ex:applyChange story:partOfUseCase ex:recordKeeping ;
+    story:hasStereoType story:StoryStereoTypeUpdate .
+ex:deriveAmount story:partOfUseCase ex:recordKeeping ;
+    story:hasStereoType story:StoryStereoTypeTransformationRule .
+ex:assessRecord story:partOfUseCase ex:recordKeeping ;
+    story:hasStereoType story:StoryStereoTypeValidationRule .
 
 ex:Reconciliation a story:StoryStereoType ;
     rdfs:label "Reconciliation"@en ;
     rdfs:comment "Identifies and explains differences between source records."@en .
-ex:reconcileRecords story:hasStereoType ex:Reconciliation .
+ex:reconcileRecords story:partOfUseCase ex:recordKeeping ;
+    story:hasStereoType ex:Reconciliation .
 ```
 
 The property's domain infers that the five subjects are Stories. Its range

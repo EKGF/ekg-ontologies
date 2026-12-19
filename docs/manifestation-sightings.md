@@ -98,6 +98,7 @@ Save this as `sightings.ttl`:
 @prefix dcat: <http://www.w3.org/ns/dcat#> .
 @prefix story: <https://ekgf.org/ontology/story#> .
 @prefix sparql: <https://ekgf.org/ontology/story-impl-sparql#> .
+@prefix use-case: <https://ekgf.org/ontology/use-case#> .
 @prefix ex: <https://example.test/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
@@ -133,7 +134,11 @@ ex:catalogExtract a dcat:Dataset ;
 ex:storyDefinitions a dcat:Dataset ;
     rdfs:label "Story definitions"@en .
 
+ex:productCatalog a use-case:UseCase ;
+    rdfs:label "Product catalog"@en .
+
 ex:listProducts a story:Story ;
+    story:partOfUseCase ex:productCatalog ;
     story:hasOutputConcept [ concept:hasConcept ex:product ] ;
     story:implementedBy ex:listProductsImplementation .
 

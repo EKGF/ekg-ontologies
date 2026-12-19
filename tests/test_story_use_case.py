@@ -1,0 +1,91 @@
+"""A story is an exclusive part of exactly one use case."""
+
+import unittest
+
+from owlrl import DeductiveClosure, OWLRL_Semantics
+from pyshacl import validate
+from rdflib import BNode, Graph, Literal, Namespace, RDF, RDFS
+from rdflib.namespace import OWL
+
+from test_governance_registry import ERROR, EX, turtle
+
+
+STORY = Namespace("https://ekgf.org/ontology/story#")
+USE_CASE = Namespace("https://ekgf.org/ontology/use-case#")
+SH = Namespace("http://www.w3.org/ns/shacl#")
+SHAPES = {STORY.StoryInUseCaseShape, STORY.StorySingleUseCaseShape,
+          STORY.StoryValidUseCaseShape}
+
+
+class StoryUseCaseTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.story = turtle("ekgf-story.ttl")
+        cls.use_case = turtle("ekgf-use-case.ttl")
+
+    def data(self, *use_cases):
+        data = Graph()
+        data.add((EX.story, RDF.type, STORY.Story))
+        for use_case in use_cases:
+            data.add((use_case, RDF.type, USE_CASE.UseCase))
+            data.add((EX.story, STORY.partOfUseCase, use_case))
+        return data
+
+    def results(self, data):
+        _, report, _ = validate(data, shacl_graph=self.story, do_owl_imports=False)
+        return [(report.value(result, SH.sourceShape), str(report.value(result, SH.resultMessage)))
+                for result in report.subjects(RDF.type, SH.ValidationResult)
+                if report.value(result, SH.sourceShape) in SHAPES]
+
+    def test_one_use_case_is_valid(self):
+        self.assertEqual(self.results(self.data(EX.useCase)), [])
+
+    def test_a_story_needs_a_use_case(self):
+        data = self.data()
+        self.assertEqual([shape for shape, _ in self.results(data)],
+                         [STORY.StoryInUseCaseShape])
+        data.add((EX.useCase, RDF.type, USE_CASE.UseCase))
+        data.add((EX.story, USE_CASE.usedIn, EX.useCase))
+        self.assertEqual([shape for shape, _ in self.results(data)],
+                         [STORY.StoryInUseCaseShape])
+
+    def test_a_second_use_case_is_reported_once_and_names_both(self):
+        (shape, message), = self.results(self.data(EX.first, EX.second))
+        self.assertEqual(shape, STORY.StorySingleUseCaseShape)
+        self.assertIn(str(EX.first), message)
+        self.assertIn(str(EX.second), message)
+
+    def test_the_use_case_is_a_use_case_iri(self):
+        for node in (Literal("use case"), BNode(), EX.unknown):
+            with self.subTest(node=node):
+                data = self.data()
+                data.add((EX.story, STORY.partOfUseCase, node))
+                self.assertEqual({shape for shape, _ in self.results(data)},
+                                 {STORY.StoryValidUseCaseShape})
+
+    def test_a_story_is_attached_without_becoming_a_use_case(self):
+        graph = self.story + self.use_case
+        graph.add((EX.story, STORY.partOfUseCase, EX.useCase))
+        DeductiveClosure(OWLRL_Semantics).expand(graph)
+        for triple in ((EX.story, RDF.type, STORY.Story),
+                       (EX.useCase, RDF.type, USE_CASE.UseCase),
+                       (EX.story, USE_CASE.attachedTo, EX.useCase)):
+            self.assertIn(triple, graph)
+        for triple in ((EX.story, RDF.type, USE_CASE.UseCase),
+                       (EX.story, USE_CASE.partOf, EX.useCase),
+                       (EX.story, USE_CASE.usedIn, EX.useCase)):
+            self.assertNotIn(triple, graph)
+        self.assertFalse(list(graph.objects(None, ERROR)))
+
+    def test_conflicting_use_cases_are_not_merged_by_reasoning(self):
+        self.assertNotIn((STORY.partOfUseCase, RDF.type, OWL.FunctionalProperty), self.story)
+
+    def test_shapes_are_documented(self):
+        for shape in SHAPES:
+            for predicate in (RDFS.label, RDFS.comment):
+                with self.subTest(shape=shape, predicate=predicate):
+                    self.assertTrue(list(self.story.objects(shape, predicate)))
+
+
+if __name__ == "__main__":
+    unittest.main()

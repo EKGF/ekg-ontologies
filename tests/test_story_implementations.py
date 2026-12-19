@@ -8,6 +8,8 @@ from pyshacl import validate
 from rdflib import Dataset, Graph, Literal, Namespace, RDF, URIRef
 from rdflib.namespace import OWL
 
+from story_data import in_use_case
+
 
 ROOT = Path(__file__).resolve().parents[1]
 STORY = Namespace("https://ekgf.org/ontology/story#")
@@ -27,7 +29,7 @@ class StoryImplementationTests(unittest.TestCase):
 
     def assert_valid(self, data, expected=True, inference="rdfs"):
         conforms, _, report = validate(
-            data, shacl_graph=self.ontology, ont_graph=self.ontology,
+            in_use_case(data), shacl_graph=self.ontology, ont_graph=self.ontology,
             inference=inference,
         )
         self.assertEqual(conforms, expected, report)

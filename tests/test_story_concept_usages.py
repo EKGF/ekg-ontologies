@@ -10,6 +10,8 @@ from pyshacl import validate
 from rdflib import BNode, Graph, Literal, Namespace, RDF, RDFS, URIRef
 from rdflib.namespace import OWL
 
+from story_data import in_use_case
+
 
 ROOT = Path(__file__).resolve().parents[1]
 STORY = Namespace("https://ekgf.org/ontology/story#")
@@ -38,7 +40,8 @@ class StoryConceptUsageTests(unittest.TestCase):
 
     def assert_valid(self, data, expected=True, inference="rdfs", inplace=False):
         conforms, _, report = validate(
-            data, shacl_graph=self.story, ont_graph=self.ontology,
+            data if inplace else in_use_case(data),
+            shacl_graph=self.story, ont_graph=self.ontology,
             inference=inference, do_owl_imports=False, inplace=inplace,
         )
         self.assertEqual(conforms, expected, report)
@@ -200,7 +203,7 @@ class StoryConceptUsageTests(unittest.TestCase):
                 self.assert_valid(data)
 
     def test_absent_flags_validate_without_materializing_defaults(self):
-        data = self.fixture()
+        data = in_use_case(self.fixture())
         self.assert_valid(data, inplace=True)
         graph = self.reason(data)
         for flag in FLAGS:
