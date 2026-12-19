@@ -146,6 +146,13 @@
 # 
 # https://ekgf.org/ontology/story#isMandatory
 
+:canHaveStories a owl:DatatypeProperty ;
+    rdfs:domain use-case:UseCaseStereoType ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "can have stories"@en ;
+    rdfs:comment "Whether a use case with this stereotype can have stories. An absent value means true, so a stereotype opts out with false. OWL and SHACL validation do not insert a value."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
+
 :isMandatory a owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:domain :StoryInput ;
     rdfs:range xsd:boolean ;
@@ -416,6 +423,36 @@ concept:GraphPatternPosition a owl:NamedIndividual ;
     sh:message "The use case of a story must be a UseCase with an IRI."@en ;
     rdfs:label "Story Valid Use Case Shape"@en ;
     rdfs:comment "The use case of a story must be a UseCase with an IRI. This also finds a use case that was deleted or never described."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
+
+:StoryAllowedUseCaseShape a sh:NodeShape ;
+    sh:targetSubjectsOf :partOfUseCase ;
+    sh:sparql [
+        sh:message "The stereotype {?stereoType} of the use case {?useCase} does not allow stories."@en ;
+        sh:select """
+            PREFIX story: <https://ekgf.org/ontology/story#>
+            PREFIX use-case: <https://ekgf.org/ontology/use-case#>
+            SELECT DISTINCT $this ?useCase ?stereoType WHERE {
+                $this story:partOfUseCase ?useCase .
+                ?useCase use-case:hasStereoType ?stereoType .
+                ?stereoType story:canHaveStories ?allowed .
+                FILTER (?allowed = false)
+            }
+        """
+    ] ;
+    rdfs:label "Story Allowed Use Case Shape"@en ;
+    rdfs:comment "A story must be part of a use case whose stereotype allows stories. Stories are allowed unless canHaveStories is false."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
+
+:UseCaseStereoTypeValidStorySupportShape a sh:PropertyShape ;
+    sh:targetSubjectsOf :canHaveStories ;
+    sh:path :canHaveStories ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:boolean ;
+    sh:defaultValue true ;
+    sh:message "canHaveStories must be a single boolean."@en ;
+    rdfs:label "Use Case Stereotype Valid Story Support Shape"@en ;
+    rdfs:comment "The canHaveStories value of a stereotype must be a single boolean. The default is true."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
 :StoryClassificationShape a sh:NodeShape ;
@@ -835,6 +872,10 @@ Three shapes check this. `StoryPartOfUseCaseShape` finds a story without a use c
 `StoryValidUseCaseShape` a link to something that is not a use case. Validate all
 datasets that describe the same stories together, because a dataset on its own
 cannot show that another one names a different use case.
+
+A use case can have stories unless its stereotype says `canHaveStories false`,
+for example because such use cases only group others. `StoryAllowedUseCaseShape`
+finds a story in a use case that opted out.
 
 ## Implementations and ownership
 

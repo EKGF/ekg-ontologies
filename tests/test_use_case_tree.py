@@ -122,7 +122,9 @@ class UseCaseTreeTests(unittest.TestCase):
                                   USE_CASE.UseCaseValidParentShape,
                                   USE_CASE.UseCaseAllowedChildShape,
                                   USE_CASE.UseCaseAllowedParentShape,
-                                  USE_CASE.UseCaseStereoTypeValidLimitShape})
+                                  USE_CASE.UseCaseStereoTypeValidLimitShape,
+                                  USE_CASE.UseCaseAllowedRootShape,
+                                  USE_CASE.UseCaseStereoTypeValidRootShape})
         for shape in shapes:
             for predicate in (RDFS.label, RDFS.comment):
                 with self.subTest(shape=shape, predicate=predicate):

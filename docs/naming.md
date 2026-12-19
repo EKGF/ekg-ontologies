@@ -14,7 +14,8 @@ A predicate whose name starts with `is` suggests a boolean value, as in
 | `isInvolvedInUseCase` | `involvedInUseCase` | a use case |
 
 The rule works in one direction. A boolean does not need `is`:
-`file-system:supportsLinks` already reads as a yes or no question.
+`file-system:supportsLinks`, `use-case:canBeRoot` and `story:canHaveStories`
+already read as yes or no questions.
 
 These older predicates still break the rule. Renaming them changes published
 IRIs, so each needs its own decision. Do not add to this list:
