@@ -13,10 +13,19 @@ Ontology never imports a satellite or mentions its terms.
 
 | Satellite | Link to the use case | Link from the use case |
 | --- | --- | --- |
-| [Story](../ekgf-story.ttl) | `use-case:usedIn` | |
+| [Story](../ekgf-story.ttl) | `story:partOfUseCase` | |
 | [Outcome](../ekgf-outcome.ttl) | `outcome:useCase`, on the outcome relationship | `outcome:outcomeLink` |
 | [Persona](../ekgf-persona.ttl) | `persona:involvedInUseCase` | `persona:involvesPersona` |
 | [Concept](../ekgf-concept.ttl) | `concept:usedInUseCase` | `concept:usesConcept` |
+
+## Share a use case, not a story
+
+A story is part of exactly one use case. When a second use case needs the same
+story, do not clone it and do not give it two use cases. Create a new use case
+around the story and link that to both with `use-case:usedIn`. You then have a
+reusable component with clear ownership and its own outcomes. The description of
+`story:partOfUseCase` in the [Story Ontology](../ekgf-story.ttl) gives the full
+reasons and an example.
 
 ## Add your own
 

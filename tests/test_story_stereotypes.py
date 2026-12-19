@@ -9,6 +9,8 @@ from owlrl import DeductiveClosure, OWLRL_Semantics
 from pyshacl import validate
 from rdflib import BNode, Graph, Literal, Namespace, OWL, RDF, RDFS, URIRef
 
+from story_data import in_use_case
+
 
 ROOT = Path(__file__).resolve().parents[1]
 STORY = Namespace("https://ekgf.org/ontology/story#")
@@ -29,9 +31,9 @@ class StoryStereotypeTests(unittest.TestCase):
     def setUpClass(cls):
         cls.ontology = Graph().parse(ROOT / "ekgf-story.ttl", format="turtle")
 
-    def assert_valid(self, data, expected=True, **options):
+    def assert_valid(self, data, expected=True, complete=False, **options):
         conforms, _, report = validate(
-            data, shacl_graph=self.ontology, ont_graph=self.ontology,
+            data if complete else in_use_case(data), shacl_graph=self.ontology, ont_graph=self.ontology,
             inference="rdfs", do_owl_imports=False, **options,
         )
         self.assertEqual(conforms, expected, report)
@@ -199,7 +201,7 @@ class StoryStereotypeTests(unittest.TestCase):
         text = (ROOT / "docs/story-stereotypes.md").read_text()
         example, = re.findall(r"```turtle\n(.*?)```", text, re.DOTALL)
         data = Graph().parse(data=example, format="turtle")
-        self.assert_valid(data)
+        self.assert_valid(data, complete=True)
         self.assertEqual(len(set(data.subjects(STORY.hasStereoType, None))), 5)
 
 

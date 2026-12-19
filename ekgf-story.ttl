@@ -281,6 +281,16 @@ persona:Persona a owl:Class .
 	rdfs:label "contributes to"@en ;
 	rdfs:comment "The business outcome this story contributes to."@en .
 # 
+# https://ekgf.org/ontology/story#partOfUseCase
+
+:partOfUseCase a owl:ObjectProperty ;
+	rdfs:subPropertyOf use-case:attachedTo ;
+	rdfs:domain :Story ;
+	rdfs:range use-case:UseCase ;
+	rdfs:label "part of use case"@en ;
+	rdfs:comment "The one use case this story belongs to. The story is an exclusive part of it and is deleted with it."@en ;
+	rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
+#
 # https://ekgf.org/ontology/story#implementedBy
 
 :implementedBy a owl:ObjectProperty ;
@@ -372,6 +382,41 @@ concept:GraphPatternPosition a owl:NamedIndividual ;
 #################################################################
 #    Story validation
 #################################################################
+
+:StoryPartOfUseCaseShape a sh:PropertyShape ;
+    sh:targetClass :Story ;
+    sh:path :partOfUseCase ;
+    sh:minCount 1 ;
+    sh:message "A story must be part of a use case. State it with partOfUseCase."@en ;
+    rdfs:label "Story Part Of Use Case Shape"@en ;
+    rdfs:comment "A story must be part of a use case."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
+
+:StorySingleUseCaseShape a sh:NodeShape ;
+    sh:targetSubjectsOf :partOfUseCase ;
+    sh:sparql [
+        sh:message "A story must be part of a single use case, but this one is part of both {?useCase} and {?other}. Consider a new use case that contains the story and is used in both."@en ;
+        sh:select """
+            PREFIX story: <https://ekgf.org/ontology/story#>
+            SELECT $this ?useCase ?other WHERE {
+                $this story:partOfUseCase ?useCase , ?other .
+                FILTER (STR(?useCase) < STR(?other))
+            }
+        """
+    ] ;
+    rdfs:label "Story Single Use Case Shape"@en ;
+    rdfs:comment "A story must be part of a single use case."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
+
+:StoryValidUseCaseShape a sh:PropertyShape ;
+    sh:targetSubjectsOf :partOfUseCase ;
+    sh:path :partOfUseCase ;
+    sh:nodeKind sh:IRI ;
+    sh:class use-case:UseCase ;
+    sh:message "The use case of a story must be a UseCase with an IRI."@en ;
+    rdfs:label "Story Valid Use Case Shape"@en ;
+    rdfs:comment "The use case of a story must be a UseCase with an IRI. This also finds a use case that was deleted or never described."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
 :StoryClassificationShape a sh:NodeShape ;
     sh:targetClass :Story ;
@@ -716,6 +761,52 @@ concept:GraphPatternPosition a owl:NamedIndividual ;
 #    Markdown explanations
 #################################################################
 
+:partOfUseCase annotation:markdownDescription """
+Links a story to the one use case that owns it.
+
+## Why only one
+
+The rule is there to make you stop and think at the moment a second use case
+needs the same story. That need is a sign that you have found a reusable
+component. Two shortcuts hide it:
+
+- **Cloning the story** gives you two copies that drift apart. A fix in one does
+  not reach the other.
+- **Giving the story two use cases** leaves it without a clear owner. Nobody can
+  say who decides on a change, which outcomes it serves, or whether it goes when
+  one of the two use cases is deleted.
+
+## What to do instead
+
+Create a new use case around the story, and use that use case in both. It often
+turns out to hold more than one story, but a single story is enough.
+
+You then have a reusable component with one owner, its own outcomes, its own
+concept vocabulary and its own place in the tree. The next use case that needs it
+only adds a link.
+
+```turtle
+@prefix story: <https://ekgf.org/ontology/story#> .
+@prefix use-case: <https://ekgf.org/ontology/use-case#> .
+@prefix ex: <https://example.test/> .
+
+ex:customerManagement a use-case:UseCase .
+ex:accountOpening a use-case:UseCase .
+ex:loanApplication a use-case:UseCase .
+
+# The new use case has one home and is used in both.
+ex:identityCheck a use-case:UseCase ;
+    use-case:partOf ex:customerManagement ;
+    use-case:usedIn ex:accountOpening , ex:loanApplication .
+
+# The story moves into it.
+ex:verifyIdentity a story:Story ;
+    story:partOfUseCase ex:identityCheck .
+```
+
+Moving the story keeps its identity: only its `partOfUseCase` link changes.
+"""@en .
+
 <https://ekgf.org/ontology/story#>
     annotation:markdownDescription """
 A story describes an interaction within a use case, including the persona
@@ -724,6 +815,26 @@ these as **input concepts**, **output concepts**, and **dependent concepts**.
 An input concept is part of the business requirement; its technical
 manifestations can include API names, query variables, or source-code
 identifiers.
+
+## The use case of a story
+
+`partOfUseCase` links a story to the one use case it belongs to. The story is an
+exclusive part of that use case: it is not shared with other use cases, and it is
+deleted with its use case. Applications carry out the deletion.
+
+When a second use case needs the same story, do not clone the story and do not
+give it two use cases. Create a new use case around it and use that in both. See
+`partOfUseCase` for the reasons and an example.
+
+`partOfUseCase` is a subproperty of `ekg-use-case:attachedTo`. It is separate from
+`ekg-use-case:partOf`, which links use cases to each other: a story is not a use
+case. Replace `ekg-use-case:usedIn` on existing stories with `partOfUseCase`.
+
+Three shapes check this. `StoryPartOfUseCaseShape` finds a story without a use case,
+`StorySingleUseCaseShape` a story with more than one, and
+`StoryValidUseCaseShape` a link to something that is not a use case. Validate all
+datasets that describe the same stories together, because a dataset on its own
+cannot show that another one names a different use case.
 
 ## Implementations and ownership
 

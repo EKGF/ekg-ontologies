@@ -9,6 +9,8 @@ from owlrl import DeductiveClosure, OWLRL_Semantics
 from pyshacl import validate
 from rdflib import Graph, Literal, Namespace, RDF, RDFS, URIRef
 
+from story_data import in_use_case
+
 
 ROOT = Path(__file__).resolve().parents[1]
 CONCEPT = Namespace("https://ekgf.org/ontology/concept#")
@@ -24,9 +26,9 @@ class StatementTemplateTests(unittest.TestCase):
         for name in ("concept", "story", "story-impl-sparql"):
             cls.ontology.parse(ROOT / f"ekgf-{name}.ttl", format="turtle")
 
-    def assert_valid(self, data, expected=True):
+    def assert_valid(self, data, expected=True, complete=False):
         conforms, _, report = validate(
-            data, shacl_graph=self.ontology, ont_graph=self.ontology,
+            data if complete else in_use_case(data), shacl_graph=self.ontology, ont_graph=self.ontology,
             inference="rdfs", do_owl_imports=False,
         )
         self.assertEqual(conforms, expected, report)
@@ -171,7 +173,7 @@ class StatementTemplateTests(unittest.TestCase):
 
     def test_template_metadata_passes_standard_shacl_meta_validation(self):
         conforms, _, report = validate(
-            self.fixture(), shacl_graph=self.ontology, ont_graph=self.ontology,
+            in_use_case(self.fixture()), shacl_graph=self.ontology, ont_graph=self.ontology,
             inference="rdfs", meta_shacl=True, do_owl_imports=False,
         )
         self.assertTrue(conforms, report)
@@ -180,7 +182,7 @@ class StatementTemplateTests(unittest.TestCase):
         text = (ROOT / "docs/story-concept-usages.md").read_text()
         example, = re.findall(r"```turtle\n(.*?)```", text, re.DOTALL)
         data = Graph().parse(data=example, format="turtle")
-        self.assert_valid(data)
+        self.assert_valid(data, complete=True)
         self.assertEqual(len(set(data.objects(None, SPARQL.hasTemplate))), 2)
         self.assertEqual(len(set(data.objects(None, SPARQL.usesRenderer))), 1)
 

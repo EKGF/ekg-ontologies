@@ -101,7 +101,7 @@ class UseCaseSatelliteTests(unittest.TestCase):
         for forward in (False, True):
             with self.subTest(forward=forward):
                 data = Graph()
-                data.add((EX.story, USE_CASE.usedIn, EX.caseReview))
+                data.add((EX.story, STORY.partOfUseCase, EX.caseReview))
                 for node, link in ((EX.child, USE_CASE.partOf), (EX.shared, USE_CASE.usedIn)):
                     data.add((node, RDF.type, USE_CASE.UseCase))
                     data.add((node, link, EX.caseReview))
@@ -121,7 +121,7 @@ class UseCaseSatelliteTests(unittest.TestCase):
                 self.assertEqual(set(graph.subjects(USE_CASE.attachedTo, EX.caseReview)),
                                  expected | {EX.child, EX.shared})
                 self.assertEqual(set(graph.subjects(USE_CASE.usedIn, EX.caseReview)),
-                                 {EX.story, EX.customer, EX.shared})
+                                 {EX.customer, EX.shared})
                 self.assertEqual(set(graph.subjects(USE_CASE.partOf, EX.caseReview)),
                                  {EX.child})
                 self.assertIn((EX.caseReview, OUTCOME.hasOutcome, EX.outcome), graph)
