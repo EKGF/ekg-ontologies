@@ -42,25 +42,27 @@ use-case:hasStereoType rdf:type owl:ObjectProperty ,
     rdfs:range use-case:UseCaseStereoType ;
     rdfs:label "has stereotype"@en .
 
-use-case:isPartOf rdf:type owl:ObjectProperty ,
-                           owl:IrreflexiveProperty ;
+use-case:attachedTo rdf:type owl:ObjectProperty ;
+    rdfs:range use-case:UseCase ;
+    rdfs:label "attached to"@en ;
+    rdfs:comment "Any link to a use case. Every more specific link to a use case is a subproperty of it. It has no domain, so anything can be attached."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:partOf rdf:type owl:ObjectProperty ,
+                         owl:IrreflexiveProperty ;
+    rdfs:subPropertyOf use-case:attachedTo ;
     rdfs:domain use-case:UseCase ;
     rdfs:range use-case:UseCase ;
-    rdfs:label "is part of"@en ;
+    rdfs:label "part of"@en ;
     rdfs:comment "The one parent of the use case in the use case tree. The use case is an exclusive part of its parent. A use case without a parent is a root."@en ;
     dc:date "2020-06-20T12:36:22Z"^^xsd:dateTime .
 
-use-case:isUsedIn rdf:type owl:ObjectProperty ,
-                           owl:IrreflexiveProperty ;
-    rdfs:domain use-case:UseCase ;
+use-case:usedIn rdf:type owl:ObjectProperty ,
+                         owl:IrreflexiveProperty ;
+    rdfs:subPropertyOf use-case:attachedTo ;
     rdfs:range use-case:UseCase ;
-    rdfs:label "is used in"@en ;
-    rdfs:comment "Another use case in which this use case is a shared component. It is not exclusive to that use case and can be used in any number of them."@en .
-
-use-case:usedIn rdf:type owl:ObjectProperty ;
-    rdfs:range use-case:UseCase ;
-    rdfs:label "Used in"@en ;
-    rdfs:comment "The use case that something is attached to, such as a story, an outcome, a persona or a project. It has no domain, so anything can carry it. It does not express ownership."@en ;
+    rdfs:label "used in"@en ;
+    rdfs:comment "A use case in which something is used without being exclusive to it, such as a shared use case, a story or a concept. It has no domain, so anything can be used in any number of use cases."@en ;
     dc:date "2020-04-08T00:02:11Z"^^xsd:dateTime .
 
 use-case:hasColor rdf:type owl:ObjectProperty ;
@@ -203,10 +205,7 @@ use-case:UseCaseStereoTypeApplication rdf:type owl:NamedIndividual ,
 <https://ekgf.org/ontology/use-case#hexColor>
     rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
 
-<https://ekgf.org/ontology/use-case#isPartOf>
-    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
-
-<https://ekgf.org/ontology/use-case#isUsedIn>
+<https://ekgf.org/ontology/use-case#partOf>
     rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
 
 <https://ekgf.org/ontology/use-case#screenLayoutIndex>
@@ -222,13 +221,13 @@ use-case:UseCaseStereoTypeApplication rdf:type owl:NamedIndividual ,
 <https://ekgf.org/ontology/use-case#> a sh:ShapesGraph .
 
 use-case:UseCaseSingleParentShape a sh:NodeShape ;
-    sh:targetSubjectsOf use-case:isPartOf ;
+    sh:targetSubjectsOf use-case:partOf ;
     sh:sparql [
-        sh:message "A use case must have a single parent, but this one is part of both {?parent} and {?other}. Keep one and record other uses with isUsedIn."@en ;
+        sh:message "A use case must have a single parent, but this one is part of both {?parent} and {?other}. Keep one and record other uses with usedIn."@en ;
         sh:select """
             PREFIX use-case: <https://ekgf.org/ontology/use-case#>
             SELECT $this ?parent ?other WHERE {
-                $this use-case:isPartOf ?parent , ?other .
+                $this use-case:partOf ?parent , ?other .
                 FILTER (STR(?parent) < STR(?other))
             }
         """
@@ -238,21 +237,38 @@ use-case:UseCaseSingleParentShape a sh:NodeShape ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
 
 use-case:UseCaseAcyclicShape a sh:NodeShape ;
-    sh:targetSubjectsOf use-case:isPartOf ;
+    sh:targetSubjectsOf use-case:partOf ;
     sh:sparql [
         sh:message "A use case must not be part of itself, directly or through its parents."@en ;
         sh:select """
             PREFIX use-case: <https://ekgf.org/ontology/use-case#>
-            SELECT $this WHERE { $this use-case:isPartOf+ $this . }
+            SELECT $this WHERE { $this use-case:partOf+ $this . }
         """
     ] ;
     rdfs:label "Use Case Acyclic Shape"@en ;
     rdfs:comment "A use case must not be part of itself, directly or through its parents."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
 
+use-case:UseCaseHorizontalUseShape a sh:NodeShape ;
+    sh:targetSubjectsOf use-case:usedIn ;
+    sh:sparql [
+        sh:message "A use case must not be used in itself, its ancestor or its descendant, but this one is used in {?other}."@en ;
+        sh:select """
+            PREFIX use-case: <https://ekgf.org/ontology/use-case#>
+            SELECT $this ?other WHERE {
+                $this use-case:usedIn ?other .
+                FILTER (sameTerm($this, ?other) ||
+                    EXISTS { $this (use-case:partOf+|(^use-case:partOf)+) ?other })
+            }
+        """
+    ] ;
+    rdfs:label "Use Case Horizontal Use Shape"@en ;
+    rdfs:comment "A use case must not be used in itself, its ancestor or its descendant. Use is recorded between different branches of the tree."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
 use-case:UseCaseValidParentShape a sh:PropertyShape ;
-    sh:targetSubjectsOf use-case:isPartOf ;
-    sh:path use-case:isPartOf ;
+    sh:targetSubjectsOf use-case:partOf ;
+    sh:path use-case:partOf ;
     sh:nodeKind sh:IRI ;
     sh:class use-case:UseCase ;
     sh:message "The parent of a use case must be a UseCase with an IRI."@en ;
@@ -278,7 +294,7 @@ Assign it to a use case through `hasStereoType`, for example:
 ex:enterprise use-case:hasStereoType use-case:UseCaseStereoTypeEnterprise .
 ```
 
-A structural root has no parent through `isPartOf`. Several enterprise roots
+A structural root has no parent through `partOf`. Several enterprise roots
 can be represented in the same graph; the stereotype imposes no global
 single-enterprise constraint or automatic parent assignment.
 """@en .
@@ -295,63 +311,19 @@ your own, for a project, a business process or a product:
 
 1. Import this ontology.
 2. Define your class.
-3. Define a link to `UseCase` that is a subproperty of `usedIn`.
+3. Define a link to `UseCase` that is a subproperty of `attachedTo`.
 
 ```turtle
 project:supportsUseCase a owl:ObjectProperty ;
-    rdfs:subPropertyOf use-case:usedIn ;
+    rdfs:subPropertyOf use-case:attachedTo ;
     rdfs:domain project:Project ;
     rdfs:range use-case:UseCase .
 ```
 
-Asking for `usedIn` and its subproperties then finds what is attached to a use
+Asking for `attachedTo` and its subproperties then finds what is attached to a use
 case, including things this ontology has never heard of. See the
 [guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/attaching-to-use-cases.md)
 for a complete example and the query.
-"""@en .
-
-use-case:usedIn annotation:markdownDescription """
-Attaches something to a use case. Use it directly, as stories do, or define a
-more specific link and declare it a subproperty of `usedIn`. A reasoner then
-derives `usedIn` from the specific link. Without a reasoner, a query can follow
-`rdfs:subPropertyOf` from the specific link to `usedIn`.
-
-A link that is not declared a subproperty is not found this way. `usedIn` says
-that something is attached to the use case, not that the use case owns it.
-`isUsedIn` is different: it relates one use case to another.
-"""@en .
-
-use-case:isPartOf annotation:markdownDescription """
-Places a use case in the tree. It is an exclusive whole/part relationship: a use
-case has one parent, which is its home. It inherits the concept vocabularies of
-its parent and the parent's ancestors. When the parent is deleted, its parts are
-deleted too, unless they move to another parent first. Applications carry out
-the deletion; neither OWL nor SHACL does.
-
-A use case that is also a component of other use cases keeps its one parent and
-records the others with `isUsedIn`:
-
-```turtle
-ex:identityCheck use-case:isPartOf ex:customerManagement ;
-    use-case:isUsedIn ex:accountOpening , ex:loanApplication .
-```
-
-Two datasets can each be valid and still name different parents for the same use
-case. `UseCaseSingleParentShape` reports this when they are validated together, not when
-they are validated one by one.
-
-The property is not declared functional. A reasoner would then conclude that two
-conflicting parents are the same use case, which hides the conflict.
-"""@en .
-
-use-case:isUsedIn annotation:markdownDescription """
-Records that a use case is a shared component of another use case. It can be used
-in any number of them. Its home stays its one parent, given by `isPartOf`.
-
-Being used in another use case does not change who owns the component, and it
-does not give access to that use case's concept vocabularies. When that use case
-is deleted, the component stays. Do not delete the home of a component that is
-still used elsewhere; move the component to another home first.
 """@en .
 
 use-case:UseCaseSingleParentShape annotation:markdownDescription """
@@ -360,5 +332,63 @@ own cannot show that another one gives a different parent.
 
 Both parents are named in the result, so you can decide which one to keep. The
 shape does not choose one. A use case without a parent is valid: it is the root
-of a tree. `isUsedIn` is not limited.
+of a tree. `usedIn` is not limited.
+"""@en .
+
+use-case:attachedTo annotation:markdownDescription """
+Finds everything linked to a use case. Declare your own link a subproperty of
+`attachedTo`, and a reasoner derives `attachedTo` from it. Without a reasoner, a
+query can follow `rdfs:subPropertyOf` from the specific link to `attachedTo`.
+
+It claims only that there is a link. State the specific link in your data:
+`partOf`, `usedIn` or your own. A link that is not declared a subproperty is not
+found this way.
+"""@en .
+
+use-case:partOf annotation:markdownDescription """
+Places a use case in the tree. It is an exclusive whole/part relationship: a use
+case has one parent, which is its home. It is drawn vertically, and a use case is
+drawn once, under its parent.
+
+A use case inherits the concept vocabularies of its parent and the parent's
+ancestors. When the parent is deleted, its parts are deleted too, unless they
+move to another parent first. Applications carry out the deletion; neither OWL
+nor SHACL does.
+
+A use case that is also a component of other use cases keeps its one parent and
+records the others with `usedIn`:
+
+```turtle
+ex:identityCheck use-case:partOf ex:customerManagement ;
+    use-case:usedIn ex:accountOpening , ex:loanApplication .
+```
+
+Two datasets can each be valid and still name different parents for the same use
+case. `UseCaseSingleParentShape` reports this when they are validated together,
+not when they are validated one by one.
+
+The property is not declared functional. A reasoner would then conclude that two
+conflicting parents are the same use case, which hides the conflict.
+"""@en .
+
+use-case:usedIn annotation:markdownDescription """
+Records that something is used in a use case and is not exclusive to it. When the
+use case is deleted, the thing used stays.
+
+Between two use cases it records a shared component. It is drawn horizontally,
+across branches of the tree, and does not move either use case. The component
+keeps its home, given by `partOf`, and gets no access to the concept vocabularies
+of the use case that uses it. Do not delete the home of a component that is still
+used elsewhere; move the component to another home first.
+
+`usedIn` and `partOf` are siblings under `attachedTo`. Neither implies the other.
+"""@en .
+
+use-case:UseCaseHorizontalUseShape annotation:markdownDescription """
+A part already belongs to its parent and to everything above it. Recording it as
+used in one of them adds nothing, and turns a horizontal link into a vertical
+one. Being used in its own descendant, or in itself, is equally meaningless.
+
+Use between different branches is valid at any level of the tree. Stories,
+concepts and other things that are not in the tree always pass.
 """@en .

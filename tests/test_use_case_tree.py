@@ -18,7 +18,7 @@ class UseCaseTreeTests(unittest.TestCase):
     def setUpClass(cls):
         cls.ontology = turtle("ekgf-use-case.ttl")
 
-    def tree(self, *links, predicate=USE_CASE.isPartOf):
+    def tree(self, *links, predicate=USE_CASE.partOf):
         data = Graph()
         for child, parent in links:
             data.add((child, predicate, parent))
@@ -75,7 +75,7 @@ class UseCaseTreeTests(unittest.TestCase):
             with self.subTest(parent=parent):
                 data = Graph()
                 data.add((EX.child, RDF.type, USE_CASE.UseCase))
-                data.add((EX.child, USE_CASE.isPartOf, parent))
+                data.add((EX.child, USE_CASE.partOf, parent))
                 self.assertEqual(self.failures(data),
                                  {(EX.child, USE_CASE.UseCaseValidParentShape)})
 
@@ -88,19 +88,37 @@ class UseCaseTreeTests(unittest.TestCase):
     def test_a_shared_component_has_one_parent_and_many_uses(self):
         data = self.tree((EX.component, EX.home))
         data += self.tree((EX.component, EX.first), (EX.component, EX.second),
-                          predicate=USE_CASE.isUsedIn)
+                          predicate=USE_CASE.usedIn)
         for inference in ("none", "rdfs"):
             with self.subTest(inference=inference):
                 self.assertEqual(self.results(data, inference=inference), set())
 
+    def test_use_within_the_own_branch_is_not_horizontal(self):
+        branch = self.tree((EX.child, EX.parent), (EX.parent, EX.root), (EX.other, EX.root))
+        for user, target in ((EX.child, EX.parent), (EX.child, EX.root),
+                             (EX.root, EX.child), (EX.child, EX.child)):
+            with self.subTest(user=user, target=target):
+                data = branch + self.tree((user, target), predicate=USE_CASE.usedIn)
+                self.assertEqual(self.failures(data),
+                                 {(user, USE_CASE.UseCaseHorizontalUseShape)})
+        across = branch + self.tree((EX.child, EX.other), predicate=USE_CASE.usedIn)
+        self.assertEqual(self.results(across), set())
+
+    def test_part_and_use_are_siblings(self):
+        parents = {link: set(self.ontology.objects(link, RDFS.subPropertyOf))
+                   for link in (USE_CASE.partOf, USE_CASE.usedIn)}
+        self.assertEqual(set(map(frozenset, parents.values())),
+                         {frozenset({USE_CASE.attachedTo})})
+
     def test_conflicting_parents_are_not_merged_by_reasoning(self):
-        self.assertNotIn((USE_CASE.isPartOf, RDF.type, OWL.FunctionalProperty), self.ontology)
+        self.assertNotIn((USE_CASE.partOf, RDF.type, OWL.FunctionalProperty), self.ontology)
 
     def test_each_quality_has_its_own_documented_shape(self):
         shapes = {shape for kind in (SH.NodeShape, SH.PropertyShape)
                   for shape in self.ontology.subjects(RDF.type, kind)}
         self.assertEqual(shapes, {USE_CASE.UseCaseSingleParentShape,
                                   USE_CASE.UseCaseAcyclicShape,
+                                  USE_CASE.UseCaseHorizontalUseShape,
                                   USE_CASE.UseCaseValidParentShape})
         for shape in shapes:
             for predicate in (RDFS.label, RDFS.comment):

@@ -61,7 +61,7 @@ ex:caseReview a use-case:UseCase ;
 
 ex:caseIntake a use-case:UseCase ;
     rdfs:label "Case intake"@en ;
-    use-case:isPartOf ex:caseReview .
+    use-case:partOf ex:caseReview .
 
 <urn:uuid:4fabf150-e1e0-4414-91a7-11b31f92d3ad>
     a outcome:OutcomeRelationship ;
@@ -145,12 +145,12 @@ not automatically isolate snapshots once their triples are combined.
 Contribution does not establish outcome ownership. The Method describes local
 and ancestor outcomes, but it does not give a property that distinguishes
 ownership from contribution. Neither `outcomeLink` nor the derived `hasOutcome`
-assigns an owner. `outcome:useCase` is a subproperty of `use-case:usedIn`, so the
+assigns an owner. `outcome:useCase` is a subproperty of `use-case:attachedTo`, so the
 relationship is found among the things
 [attached to the use case](attaching-to-use-cases.md). The shared outcome is not.
 
 Child and reused use cases can explicitly reference the same Outcome as another
-use case. `isPartOf` and `isUsedIn` imply no inherited relationships,
+use case. `partOf` and `usedIn` imply no inherited relationships,
 descriptions, ownership or scoring. There is no requirement that a contribution
 target an ancestor's outcome; contributions can cross the use-case tree.
 

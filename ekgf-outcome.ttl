@@ -125,7 +125,7 @@ dc:date a owl:AnnotationProperty .
   rdfs:isDefinedBy <https://ekgf.org/ontology/outcome#> .
 
 :useCase a owl:ObjectProperty , owl:FunctionalProperty ;
-  rdfs:subPropertyOf use-case:usedIn ;
+  rdfs:subPropertyOf use-case:attachedTo ;
   rdfs:domain :OutcomeRelationship ;
   rdfs:range use-case:UseCase ;
   rdfs:label "use case"@en ;
@@ -473,7 +473,7 @@ create relationships for other descendants.
 :useCase annotation:markdownDescription """
 Identifies the single use case whose contribution this OutcomeRelationship
 describes. `outcomeLink` is its inverse. It is a subproperty of
-`use-case:usedIn`, so the relationship is found among the things attached to the
+`use-case:attachedTo`, so the relationship is found among the things attached to the
 use case. The outcome itself is not: several use cases can share it.
 A use case can participate in several relationship objects.
 
@@ -508,8 +508,8 @@ OutcomeRelationship or establish outcome ownership. RDFS inference alone does
 not execute OWL property chains. Queries can follow the relationship path
 directly when summary triples have not been materialized.
 
-This property has no inheritance chain through `use-case:isPartOf` or
-`use-case:isUsedIn`.
+This property has no inheritance chain through `use-case:partOf` or
+`use-case:usedIn`.
 Use cases referencing the same ancestor outcome must each state their own
 relationship when recording a contribution.
 """@en .

@@ -52,12 +52,12 @@ persona: rdf:type owl:Ontology ;
                 <http://purl.org/dc/elements/1.1/date> "2020-06-20T14:34:46Z"^^xsd:dateTime .
 
 
-###  https://ekgf.org/ontology/persona#isInvolvedInUseCase
-:isInvolvedInUseCase rdf:type owl:ObjectProperty ;
-                rdfs:subPropertyOf use-case:usedIn ;
+###  https://ekgf.org/ontology/persona#involvedInUseCase
+:involvedInUseCase rdf:type owl:ObjectProperty ;
+                rdfs:subPropertyOf use-case:attachedTo ;
                 rdfs:domain :Persona ;
                 rdfs:range use-case:UseCase ;
-                rdfs:label "Is involved in"@en ;
+                rdfs:label "involved in use case"@en ;
                 rdfs:comment "This persona is involved in the given use case"@en ;
                 <http://purl.org/dc/elements/1.1/date> "2020-04-08T00:01:05Z"^^xsd:dateTime ;
                 rdfs:isDefinedBy <https://ekgf.org/ontology/persona#> .
@@ -65,7 +65,7 @@ persona: rdf:type owl:Ontology ;
 
 ###  https://ekgf.org/ontology/persona#involvesPersona
 :involvesPersona rdf:type owl:ObjectProperty ;
-                owl:inverseOf :isInvolvedInUseCase ;
+                owl:inverseOf :involvedInUseCase ;
                 rdfs:domain use-case:UseCase ;
                 rdfs:range :Persona ;
                 rdfs:label "Involves persona"@en ;

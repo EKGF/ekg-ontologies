@@ -20,6 +20,12 @@ identified by RDF relationships such as `ekg-artgov:inFamily` and
 references. Changing a display title does not change an ontology IRI,
 namespace, family identity, or authority identity.
 
+## Predicate names
+
+A name starting with `is` is reserved for booleans. See
+[naming predicates](naming.md) for the rule and for how the use case links got
+their names.
+
 ## Markdown explanations
 
 Ontologies and individual terms can carry explanatory Markdown through
@@ -97,9 +103,10 @@ the ontology IRI without `#`; its declared term namespace retains `#`.
 - [Use case](../ekgf-use-case.ttl), `ekg-use-case`: the use case tree
   and the stereotype of each use case. The root stereotype is `Enterprise`
   (`UseCaseStereoTypeEnterprise`, slug `enterprise`). A use case
-  has one parent (`isPartOf`) and can be a shared component of others
-  (`isUsedIn`). Three shapes validate the tree: `UseCaseSingleParentShape`,
-  `UseCaseAcyclicShape` and `UseCaseValidParentShape`. Everything else
+  has one parent (`partOf`) and can be a shared component of others
+  (`usedIn`). Four shapes validate the tree: `UseCaseSingleParentShape`,
+  `UseCaseAcyclicShape`, `UseCaseValidParentShape` and
+  `UseCaseHorizontalUseShape`. Everything else
   attaches to a use case from its own ontology; see
   [attaching your own things](attaching-to-use-cases.md).
 - [Story](../ekgf-story.ttl), `ekg-story`: stories, their inputs and

@@ -22,8 +22,8 @@ RELATIONSHIP = URIRef("urn:uuid:fa48a552-6f45-4f01-872e-0146622295d6")
 SATELLITES = {"outcome": OUTCOME, "persona": PERSONA, "concept": CONCEPT, "story": STORY}
 MOVED = {
     "outcomeLink": OUTCOME, "hasOutcome": OUTCOME,
-    "involvesPersona": PERSONA, "isInvolvedInUseCase": PERSONA,
-    "usesConcept": CONCEPT, "isUsedInUseCase": CONCEPT, "ownsConceptSet": CONCEPT,
+    "involvesPersona": PERSONA, "involvedInUseCase": PERSONA,
+    "usesConcept": CONCEPT, "usedInUseCase": CONCEPT, "ownsConceptSet": CONCEPT,
 }
 
 
@@ -87,7 +87,8 @@ class UseCaseSatelliteTests(unittest.TestCase):
         graph = self.use_case + self.project + self.data
         self.assertEqual(self.attached(graph), {EX.portalRenewal})
         DeductiveClosure(RDFS_Semantics).expand(graph)
-        self.assertIn((EX.portalRenewal, USE_CASE.usedIn, EX.caseReview), graph)
+        self.assertIn((EX.portalRenewal, USE_CASE.attachedTo, EX.caseReview), graph)
+        self.assertNotIn((EX.portalRenewal, USE_CASE.usedIn, EX.caseReview), graph)
 
     def test_an_undeclared_link_is_not_found(self):
         graph = self.use_case + self.data
@@ -101,10 +102,13 @@ class UseCaseSatelliteTests(unittest.TestCase):
             with self.subTest(forward=forward):
                 data = Graph()
                 data.add((EX.story, USE_CASE.usedIn, EX.caseReview))
+                for node, link in ((EX.child, USE_CASE.partOf), (EX.shared, USE_CASE.usedIn)):
+                    data.add((node, RDF.type, USE_CASE.UseCase))
+                    data.add((node, link, EX.caseReview))
                 data.add((RELATIONSHIP, OUTCOME.targetOutcome, EX.outcome))
                 for satellite, link, inverse in (
-                    (EX.reviewer, PERSONA.isInvolvedInUseCase, PERSONA.involvesPersona),
-                    (EX.customer, CONCEPT.isUsedInUseCase, CONCEPT.usesConcept),
+                    (EX.reviewer, PERSONA.involvedInUseCase, PERSONA.involvesPersona),
+                    (EX.customer, CONCEPT.usedInUseCase, CONCEPT.usesConcept),
                     (RELATIONSHIP, OUTCOME.useCase, OUTCOME.outcomeLink),
                 ):
                     data.add((EX.caseReview, inverse, satellite) if forward
@@ -114,8 +118,12 @@ class UseCaseSatelliteTests(unittest.TestCase):
                 graph = ontologies + data
                 self.assertEqual(self.attached(graph), expected)
                 DeductiveClosure(OWLRL_Semantics).expand(graph)
+                self.assertEqual(set(graph.subjects(USE_CASE.attachedTo, EX.caseReview)),
+                                 expected | {EX.child, EX.shared})
                 self.assertEqual(set(graph.subjects(USE_CASE.usedIn, EX.caseReview)),
-                                 expected)
+                                 {EX.story, EX.customer, EX.shared})
+                self.assertEqual(set(graph.subjects(USE_CASE.partOf, EX.caseReview)),
+                                 {EX.child})
                 self.assertIn((EX.caseReview, OUTCOME.hasOutcome, EX.outcome), graph)
                 self.assertFalse(list(graph.objects(None, ERROR)))
 

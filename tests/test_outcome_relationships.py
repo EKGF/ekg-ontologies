@@ -217,14 +217,15 @@ class OutcomeRelationshipTests(unittest.TestCase):
 
     def test_parentage_and_reuse_do_not_inherit_outcomes_or_assert_ownership(self):
         data = self.fixture()
-        data.add((EX.child, USE_CASE.isPartOf, EX.useCase))
-        data.add((EX.reused, USE_CASE.isUsedIn, EX.useCase))
+        data.add((EX.child, USE_CASE.partOf, EX.useCase))
+        data.add((EX.reused, USE_CASE.usedIn, EX.useCase))
         graph = self.reason(data)
         for node in (EX.child, EX.reused):
             self.assertEqual(list(graph.objects(node, OUTCOME.outcomeLink)), [])
             self.assertEqual(list(graph.objects(node, OUTCOME.hasOutcome)), [])
-        self.assertEqual(set(graph.subject_objects(USE_CASE.usedIn)),
-                         {(RELATIONSHIP, EX.useCase)})
+        self.assertEqual(set(graph.subject_objects(USE_CASE.attachedTo)),
+                         {(RELATIONSHIP, EX.useCase), (EX.child, EX.useCase),
+                          (EX.reused, EX.useCase)})
         for predicate in (USE_CASE.ownsOutcome, OUTCOME.isOutcomeOwnedBy):
             self.assertEqual(list(graph.triples((None, predicate, None))), [])
 

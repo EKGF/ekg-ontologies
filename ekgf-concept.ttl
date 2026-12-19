@@ -160,19 +160,19 @@ a new classification model or change the types of resources carrying it.
 #    Links between concepts and use cases
 #################################################################
 
-:isUsedInUseCase
+:usedInUseCase
   rdf:type      owl:ObjectProperty ;
   rdfs:subPropertyOf use-case:usedIn ;
   rdfs:domain   :DataElementConcept ;
   rdfs:range    use-case:UseCase ;
-  rdfs:label    "Is used in use case"@en ;
+  rdfs:label    "used in use case"@en ;
   rdfs:comment  "The current data element concept is used in the given UseCase"@en ;
   <http://purl.org/dc/elements/1.1/date> "2020-06-20T12:40:56Z"^^xsd:dateTime ;
   rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
 
 :usesConcept
   rdf:type      owl:ObjectProperty ;
-  owl:inverseOf :isUsedInUseCase ;
+  owl:inverseOf :usedInUseCase ;
   rdfs:domain   use-case:UseCase ;
   rdfs:range    :DataElementConcept ;
   rdfs:label    "Uses concept"@en ;
@@ -194,7 +194,7 @@ several vocabularies. The vocabulary is represented here by
 `ConceptSet`, with concepts linked by `inConceptSet`.
 
 Stories can draw concepts from vocabularies owned by their use case and those
-inherited from any ancestor through the `ekg-use-case:isPartOf` tree. The Method gives
+inherited from any ancestor through the `ekg-use-case:partOf` tree. The Method gives
 descendants read-only access to ancestor vocabularies. Inheritance makes
 concepts available without copying them or transferring vocabulary ownership.
 
