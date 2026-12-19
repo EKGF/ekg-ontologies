@@ -55,6 +55,7 @@
       sh:prefix "ekg-capability" ;
       sh:namespace "https://ekgf.org/ontology/capability#"^^xsd:anyURI
   ] ;
+  owl:imports <https://ekgf.org/ontology/annotation#> ;
   rdfs:label "Capability Ontology"@en .
 
 <http://purl.org/dc/elements/1.1/creator> a owl:AnnotationProperty .

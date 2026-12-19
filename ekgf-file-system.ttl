@@ -15,6 +15,7 @@
       sh:prefix "ekg-file-system" ;
       sh:namespace "https://ekgf.org/ontology/file-system#"^^xsd:anyURI
   ] ;
+  owl:imports <https://ekgf.org/ontology/annotation#> ;
   rdfs:label   "File System Ontology"@en ;
   rdfs:comment """A provider-neutral filesystem vocabulary: rooted views,
 directories, named directory entries, stable file series, immutable file

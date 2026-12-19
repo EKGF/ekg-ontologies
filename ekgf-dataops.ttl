@@ -16,6 +16,7 @@
       sh:prefix "ekg-dataops" ;
       sh:namespace "https://ekgf.org/ontology/dataops#"^^xsd:anyURI
   ] ;
+  owl:imports <https://ekgf.org/ontology/annotation#> ;
                                       rdfs:label "DataOps Ontology"@en .
 
 #################################################################

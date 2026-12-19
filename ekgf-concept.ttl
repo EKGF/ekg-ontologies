@@ -6,6 +6,7 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix ekg-concept: <https://ekgf.org/ontology/concept#> .
+@prefix use-case: <https://ekgf.org/ontology/use-case#> .
 @prefix annotation: <https://ekgf.org/ontology/annotation#> .
 @base         <https://ekgf.org/ontology/concept#> .
 
@@ -15,7 +16,7 @@
       sh:prefix "ekg-concept" ;
       sh:namespace "https://ekgf.org/ontology/concept#"^^xsd:anyURI
   ] ;
-  owl:imports  rdf: ;
+  owl:imports  <https://ekgf.org/ontology/annotation#> , <https://ekgf.org/ontology/use-case#> , rdf: ;
   rdfs:label   "Concept Ontology"@en ;
   rdfs:comment
     "Data element concepts, called data elements for short, describe logical data elements with all their various forms of physical manifestations, as business and technical terms, and their sightings. The scope includes individual data elements and compound data constructs such as whole classes and shapes. ManifestationOccurrence records each sighting: the artifacts in which a manifestation was found and, within a statement, the positions in which it appears."@en .
@@ -154,6 +155,57 @@ a new classification model or change the types of resources carrying it.
   rdfs:label "template language"@en ;
   rdfs:comment "Identifies the documented template language or substitution profile of a template document or placeholder manifestation. This general metadata property imposes no domain; each resource kind constrains its own language cardinality."@en ;
   rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+
+#################################################################
+#    Links between concepts and use cases
+#################################################################
+
+:isUsedInUseCase
+  rdf:type      owl:ObjectProperty ;
+  rdfs:subPropertyOf use-case:usedIn ;
+  rdfs:domain   :DataElementConcept ;
+  rdfs:range    use-case:UseCase ;
+  rdfs:label    "Is used in use case"@en ;
+  rdfs:comment  "The current data element concept is used in the given UseCase"@en ;
+  <http://purl.org/dc/elements/1.1/date> "2020-06-20T12:40:56Z"^^xsd:dateTime ;
+  rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+
+:usesConcept
+  rdf:type      owl:ObjectProperty ;
+  owl:inverseOf :isUsedInUseCase ;
+  rdfs:domain   use-case:UseCase ;
+  rdfs:range    :DataElementConcept ;
+  rdfs:label    "Uses concept"@en ;
+  rdfs:comment  "Relates a use case to a data element concept involved in its interactions."@en ;
+  <http://purl.org/dc/elements/1.1/date> "2020-06-20T12:40:26Z"^^xsd:dateTime ;
+  rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+
+:ownsConceptSet
+  rdf:type      owl:ObjectProperty ;
+  rdfs:domain   use-case:UseCase ;
+  rdfs:range    :ConceptSet ;
+  rdfs:label    "owns concept-set"@en ;
+  rdfs:comment  "Identifies a concept set owned by a use case, separating ownership of the set from use of individual concepts."@en ;
+  rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> ;
+  annotation:markdownDescription """
+Under the [Use Case Tree Method](https://ekgf.org/method/concept/concept/concept-vocabulary/#ontology),
+each concept vocabulary is owned by exactly one use case; a use case can own
+several vocabularies. The vocabulary is represented here by
+`ConceptSet`, with concepts linked by `inConceptSet`.
+
+Stories can draw concepts from vocabularies owned by their use case and those
+inherited from any ancestor through the `ekg-use-case:isPartOf` tree. The Method gives
+descendants read-only access to ancestor vocabularies. Inheritance makes
+concepts available without copying them or transferring vocabulary ownership.
+
+The story owns the particular usage relationship, including how the concept
+is used as input, output, or dependent. Deleting a story does not delete the
+shared concept.
+
+This annotation records the Method's ownership and access policy. The current
+OWL domain and range do not enforce unique ownership, compute inherited
+availability, or grant application access.
+"""@en .
 
 #################################################################
 #    Data properties
@@ -879,7 +931,7 @@ domain, and link them to more appropriate ontology resources.
 ## Reuse across the use case tree
 
 Data elements are grouped into vocabularies, represented by `ConceptSet`.
-A use case owns its vocabularies through `ekg-use-case:ownsConceptSet`, and its
+A use case owns its vocabularies through `ownsConceptSet`, and its
 stories select data elements from those vocabularies and the ones of its
 ancestor use cases. Reuse an existing data element wherever its meaning fits,
 even when a new context needs a different name or technical form. Create a
@@ -962,7 +1014,7 @@ reusable meaning.
 ## Vocabulary membership and ownership
 
 `inConceptSet` links a concept to its vocabularies. A use case owns a concept
-set through `ekg-use-case:ownsConceptSet`. Stories select concepts from their
+set through `ownsConceptSet`. Stories select concepts from their
 use case's own vocabularies and those inherited from ancestor use cases.
 Referencing a concept does not give the story ownership of the concept.
 

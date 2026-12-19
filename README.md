@@ -55,6 +55,8 @@ The Data Product Ontology is maintained in the separate
   and dependent usages, ownership, input defaults, validation and migration.
 - [Story stereotypes](docs/story-stereotypes.md): extensible primary-purpose
   classifications, independent of implementation technology.
+- [Attaching your own things to use cases](docs/attaching-to-use-cases.md):
+  how a project, business process or product links to a use case.
 - [Outcome relationships](docs/outcome-relationships.md): identified use-case
   contributions to shared outcomes, endpoint validation and summary inference.
 - [Raw data capture](docs/raw-data.md): captured literals, original source text,

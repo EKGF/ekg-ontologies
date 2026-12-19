@@ -14,6 +14,7 @@
       sh:prefix "ekg-communication" ;
       sh:namespace "https://ekgf.org/ontology/communication#"^^xsd:anyURI
   ] ;
+  owl:imports <https://ekgf.org/ontology/annotation#> ;
   rdfs:label "Communication Ontology"@en ;
   rdfs:comment "Channel-neutral ontology for recipients, endpoints, audiences, memberships, consent and legal-basis evidence, campaign snapshots, communication attempts, and delivery outcomes."@en ;
   annotation:markdownDescription "Models communication recipients separately from people and organizations. Audiences, lists, tags, and campaign snapshots are collections with reified memberships. Consent, withdrawal, suppression, legal classification, and derivation evidence attach to memberships rather than being flattened onto recipients."@en .

@@ -18,7 +18,7 @@
       sh:prefix "ekg-story-service" ;
       sh:namespace "https://ekgf.org/ontology/story-service#"^^xsd:anyURI
   ] ;
-    owl:imports story: ;
+    owl:imports <https://ekgf.org/ontology/annotation#> , story: ;
     rdfs:comment
         "The Story Service Ontology supports the Story Service which is a program that can translate Use Case Stories to executable APIs."@en ;
     rdfs:label "Story Service Ontology"@en .

@@ -16,6 +16,24 @@
     rdfs:label "Annotation Ontology"@en ;
     rdfs:comment "Descriptive resource metadata: Markdown descriptions, subtitles, summaries, short titles, URL slugs, colors and sort keys. Text annotations apply to classes, properties and individuals; slug and sortKey are datatype properties for resource addressing and ordering."@en .
 
+#################################################################
+#    External metadata properties used by the EKGF ontologies
+#
+#    Declared here, and owned by their own vocabularies, so that every
+#    ontology importing this one is complete without fetching them.
+#################################################################
+
+<http://purl.org/dc/elements/1.1/date> rdf:type owl:AnnotationProperty .
+<http://purl.org/dc/terms/created> rdf:type owl:AnnotationProperty .
+<http://purl.org/dc/terms/creator> rdf:type owl:AnnotationProperty .
+<http://purl.org/dc/terms/issued> rdf:type owl:AnnotationProperty .
+<http://purl.org/dc/terms/license> rdf:type owl:AnnotationProperty .
+<http://purl.org/dc/terms/rightsHolder> rdf:type owl:AnnotationProperty .
+<http://www.w3.org/ns/shacl#declare> rdf:type owl:AnnotationProperty .
+<http://www.w3.org/ns/shacl#namespace> rdf:type owl:AnnotationProperty .
+<http://www.w3.org/ns/shacl#prefix> rdf:type owl:AnnotationProperty .
+<https://www.omg.org/spec/Commons/AnnotationVocabulary/copyright> rdf:type owl:AnnotationProperty .
+
 annotation:slug a owl:DatatypeProperty ;
     rdfs:range xsd:string ;
     rdfs:label "slug"@en ;

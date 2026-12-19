@@ -14,7 +14,7 @@
       sh:prefix "ekg-artdep" ;
       sh:namespace "https://ekgf.org/ontology/artifact-dependency#"^^xsd:anyURI
   ] ;
-  owl:imports <https://ekgf.org/ontology/lifecycle#> ;
+  owl:imports <https://ekgf.org/ontology/annotation#> , <https://ekgf.org/ontology/lifecycle#> ;
   rdfs:label "Artifact Dependency Ontology"@en ;
   rdfs:comment "Generic dependency vocabulary for Semantic Modelling artifacts such as OWL ontologies, SHACL shapes graphs, SKOS taxonomies, and concept sets."@en ;
   annotation:markdownDescription "Separates dependency facts, evidence, and workspace or branch resolution status for Semantic Modelling dependency management."@en .

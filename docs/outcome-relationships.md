@@ -15,10 +15,10 @@ separate identities.
 | --- | --- |
 | `outcome:OutcomeRelationship` | One independently identified contribution. |
 | `outcome:useCase` | Exactly one source Use Case. |
-| `use-case:outcomeLink` | Inverse navigation from the source Use Case to its relationships. |
+| `outcome:outcomeLink` | Inverse navigation from the source Use Case to its relationships. |
 | `outcome:targetOutcome` | Exactly one shared Outcome. |
 | `outcome:contributionDescription` | Optional nonblank plain or language-tagged text describing this contribution. |
-| `use-case:hasOutcome` | An unqualified outcome summary derived by OWL from the relationship path. |
+| `outcome:hasOutcome` | An outcome of any resource. For a use case, OWL derives it from the relationship path. |
 
 Use a stable UUID URN for each relationship. Generate a fresh random UUIDv4
 when creating a contribution record, and retain it when names or descriptions
@@ -51,7 +51,7 @@ ex:shorterHandlingTime a outcome:Outcome ;
 
 ex:caseReview a use-case:UseCase ;
     rdfs:label "Case review"@en ;
-    use-case:outcomeLink <urn:uuid:fa48a552-6f45-4f01-872e-0146622295d6> .
+    outcome:outcomeLink <urn:uuid:fa48a552-6f45-4f01-872e-0146622295d6> .
 
 <urn:uuid:fa48a552-6f45-4f01-872e-0146622295d6>
     a outcome:OutcomeRelationship ;
@@ -87,7 +87,7 @@ PREFIX outcome: <https://ekgf.org/ontology/outcome#>
 PREFIX use-case: <https://ekgf.org/ontology/use-case#>
 
 SELECT DISTINCT ?useCase ?relationship ?outcome ?contribution WHERE {
-    ?relationship (outcome:useCase|^use-case:outcomeLink) ?useCase ;
+    ?relationship (outcome:useCase|^outcome:outcomeLink) ?useCase ;
         outcome:targetOutcome ?outcome .
     OPTIONAL {
         ?relationship outcome:contributionDescription ?contribution .
@@ -100,12 +100,12 @@ prevents duplicate rows from repeating a source in both directions; translations
 can produce additional rows.
 
 With both ontology modules loaded, OWL infers inverse links and the summary
-`use-case:hasOutcome` through the property chain
-`use-case:outcomeLink / outcome:targetOutcome`. RDFS inference alone does not
+`outcome:hasOutcome` through the property chain
+`outcome:outcomeLink / outcome:targetOutcome`. RDFS inference alone does not
 execute that chain. A direct summary assertion supplies no relationship identity
 or contribution metadata and does not create a relationship object.
-The general `outcome:hasOutcome` and `story:contributesTo` properties also retain
-their direct-outcome meanings; neither is interpreted as a relationship object.
+Any resource can carry `outcome:hasOutcome`. It and `story:contributesTo` refer
+directly to an outcome; neither is interpreted as a relationship object.
 
 ## Validate before identity reasoning
 
@@ -119,12 +119,12 @@ pyshacl -s ekgf-outcome.ttl -f human outcome-data.ttl
 This command uses explicit endpoint types, as supplied in the example.
 For application data without explicit endpoint types, combine the local
 `ekgf-outcome.ttl` and `ekgf-use-case.ttl` ontology graphs and supply that graph
-to the validator with RDFS inference. The Outcome module references the Use
-Case class; it does not import the Use Case module, which already imports
-Outcome. No network import loading is required.
+to the validator with RDFS inference. The Outcome module imports the Use Case
+module, which does not refer back to Outcome. No network import loading is
+required.
 
 `OutcomeRelationshipShape` validates instances and subclasses, subjects of
-relationship properties, and objects of `use-case:outcomeLink`. Missing explicit
+relationship properties, and objects of `outcome:outcomeLink`. Missing explicit
 relationship types therefore cannot hide incomplete contribution records.
 It checks UUID URNs, both source directions, one target, IRI endpoints, endpoint
 classes, separation of relationship and endpoint roles, and supplied text.
@@ -145,8 +145,9 @@ not automatically isolate snapshots once their triples are combined.
 Contribution does not establish outcome ownership. The Method describes local
 and ancestor outcomes, but it does not give a property that distinguishes
 ownership from contribution. Neither `outcomeLink` nor the derived `hasOutcome`
-assigns an owner. The existing general-purpose `use-case:usedIn` is not inferred
-from a contribution.
+assigns an owner. `outcome:useCase` is a subproperty of `use-case:usedIn`, so the
+relationship is found among the things
+[attached to the use case](attaching-to-use-cases.md). The shared outcome is not.
 
 Child and reused use cases can explicitly reference the same Outcome as another
 use case. `isPartOf` and `isUsedIn` imply no inherited relationships,

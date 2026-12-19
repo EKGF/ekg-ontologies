@@ -88,13 +88,13 @@ invalid endpoints, retired links, and separate versus combined snapshots.
 The [Outcome Ontology](../ekgf-outcome.ttl) now models the Method's
 `OutcomeRelationship` as a separately identified contribution from one use case
 to one shared outcome. `outcome:useCase` and `outcome:targetOutcome` are
-functional endpoints with exact cardinalities. `use-case:outcomeLink` is the
+functional endpoints with exact cardinalities. `outcome:outcomeLink` is the
 inverse source relationship. Optional `contributionDescription` supports
 nonblank plain and language-tagged text, including translations.
 
 Relationship identities use UUID URNs. Neither shared endpoints nor a repeated
 source-target pair merges relationship identities. Relationship, UseCase and
-Outcome roles are separated. OWL derives `use-case:hasOutcome` through the
+Outcome roles are separated. OWL derives `outcome:hasOutcome` through the
 relationship path as an unqualified summary; direct summary assertions do not
 create contribution records. Existing story contribution links retain their
 direct-outcome meaning.
@@ -347,16 +347,21 @@ mapping-property semantics, and source-key identities remain separate improvemen
 
 ## Local import closure
 
-The following sources refer to local ontology terms without declaring the
-corresponding local import:
+Each ontology is usable with only the ontologies it imports. Every ontology
+reaches the Annotation Ontology, which declares the Dublin Core, SHACL and OMG
+Commons metadata properties that the ontology headers use. The Use Case Ontology
+imports nothing else; the ontologies of
+[things attached to a use case](attaching-to-use-cases.md) import it, and no
+imports form a cycle. `tests/test_import_closure.py` and
+`tests/test_use_case_satellites.py` check this.
 
-- `ekgf-specification-by-example.ttl`: story.
-- `ekgf-use-case.ttl`: concept.
+An import names the exact ontology IRI, including a trailing `#`:
+`https://ekgf.org/ontology/use-case#` resolves and
+`https://ekgf.org/ontology/use-case` does not. The maturity model is the
+exception: its ontology IRI is `https://ekgf.org/ontology/ekgf-maturity-model`.
 
-Cross-ontology references are legal RDF and do not automatically require imports.
-Decide whether each file is intended to work as a standalone OWL import closure
-or only within a family dataset before adding dependencies. The documentation
-pass leaves the import graph unchanged.
+The check does not cover the SHACL vocabulary used by shapes, or terms from the
+OMG Commons ontologies, which are imported but not stored here.
 
 ## Further documentation work
 
