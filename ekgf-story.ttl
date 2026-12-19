@@ -903,7 +903,8 @@ finds a story in a use case that opted out.
 ## The persona of a story
 
 `playedBy` names the persona that is needed at least; a more specific persona can
-play the story too. Through its story, the persona is involved in the use case, and
+play the story too. If the persona is an agent, the agent sees the stories it can
+play as the tools it can use. Through its story, the persona is involved in the use case, and
 a reasoner derives that. The persona must be one that the use case owns or inherits.
 The [guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/persona-stories.md)
 has an example.
