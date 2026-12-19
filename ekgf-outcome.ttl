@@ -104,6 +104,7 @@
       sh:prefix "ekg-outcome" ;
       sh:namespace "https://ekgf.org/ontology/outcome#"^^xsd:anyURI
   ] ;
+  owl:imports <https://ekgf.org/ontology/annotation#> , <https://ekgf.org/ontology/use-case#> ;
   rdfs:label "Outcome Ontology"@en ;
   rdfs:comment "Business results, goals, benefits and themes, their optional classifications and priorities, and independently identified use-case contribution relationships. Outcome lifecycles are described with the Lifecycle Ontology."@en .
 
@@ -112,13 +113,23 @@ dc:creator a owl:AnnotationProperty .
 dc:date a owl:AnnotationProperty .
 
 :hasOutcome a owl:ObjectProperty ;
-  rdfs:range :Outcome .
+  rdfs:range :Outcome ;
+  owl:propertyChainAxiom ( :outcomeLink :targetOutcome ) .
+
+:outcomeLink a owl:ObjectProperty ;
+  owl:inverseOf :useCase ;
+  rdfs:domain use-case:UseCase ;
+  rdfs:range :OutcomeRelationship ;
+  rdfs:label "outcome link"@en ;
+  rdfs:comment "Links a use case to an independently identified relationship describing its contribution to one outcome. A use case can have several relationships; each relationship has one source use case."@en ;
+  rdfs:isDefinedBy <https://ekgf.org/ontology/outcome#> .
 
 :useCase a owl:ObjectProperty , owl:FunctionalProperty ;
+  rdfs:subPropertyOf use-case:attachedTo ;
   rdfs:domain :OutcomeRelationship ;
   rdfs:range use-case:UseCase ;
   rdfs:label "use case"@en ;
-  rdfs:comment "The single source use case whose contribution an outcome relationship describes. The inverse is use-case:outcomeLink; several relationships may refer to the same use case."@en ;
+  rdfs:comment "The single source use case whose contribution an outcome relationship describes. The inverse is outcomeLink; several relationships may refer to the same use case."@en ;
   rdfs:isDefinedBy <https://ekgf.org/ontology/outcome#> .
 
 :targetOutcome a owl:ObjectProperty , owl:FunctionalProperty ;
@@ -357,7 +368,7 @@ dc:date a owl:AnnotationProperty .
 
 <https://ekgf.org/ontology/outcome#hasOutcome>
     rdfs:label "Has Outcome"@en ;
-    rdfs:comment "Relates a resource, such as a use case or story, to an outcome it contributes to. No domain restriction is declared."@en ;
+    rdfs:comment "Relates a resource, such as a use case or story, to an outcome it contributes to. No domain restriction is declared. For a use case, OWL derives it through outcomeLink and targetOutcome; the identified relationship carries the contribution details."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/outcome#> .
 
 <https://ekgf.org/ontology/outcome#priority>
@@ -376,14 +387,14 @@ dc:date a owl:AnnotationProperty .
 :OutcomeRelationshipShape a sh:NodeShape ;
   sh:targetClass :OutcomeRelationship ;
   sh:targetSubjectsOf :useCase , :targetOutcome , :contributionDescription ;
-  sh:targetObjectsOf use-case:outcomeLink ;
+  sh:targetObjectsOf :outcomeLink ;
   sh:nodeKind sh:IRI ;
   sh:pattern "^urn:uuid:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$" ;
   sh:not [ sh:class :Outcome ] ;
   sh:not [ sh:class use-case:UseCase ] ;
   sh:property [
     sh:path [ sh:alternativePath (
-      :useCase [ sh:inversePath use-case:outcomeLink ]
+      :useCase [ sh:inversePath :outcomeLink ]
     ) ] ;
     sh:minCount 1 ; sh:maxCount 1 ;
     sh:nodeKind sh:IRI ; sh:class use-case:UseCase ;
@@ -413,7 +424,7 @@ dc:date a owl:AnnotationProperty .
 An Outcome records a shared business result. An OutcomeRelationship records
 one use case's contribution to that result, with its own UUID URN identity,
 one `useCase`, one `targetOutcome`, and optional `contributionDescription`.
-The inverse `use-case:outcomeLink` supports navigation from the use case.
+The inverse `outcomeLink` supports navigation from the use case.
 Several use cases can contribute to the same outcome with separate descriptions.
 
 The [Method's Outcome Relationship](https://ekgf.org/method/concept/outcome/outcome-relationship/#ontology)
@@ -421,11 +432,11 @@ provides the source model. OWL declares endpoint types, exact cardinalities,
 and separation of relationship and endpoint roles. SHACL checks the supplied
 resource terms, identifiers and text; validate before OWL identity reasoning.
 
-`use-case:hasOutcome` is an unqualified summary that OWL can derive from
-`use-case:outcomeLink` followed by `targetOutcome`. The summary does not identify
+`hasOutcome` is an unqualified summary that OWL can derive for a use case from
+`outcomeLink` followed by `targetOutcome`. The summary does not identify
 a relationship, record its contribution, or establish ownership. Direct summary
-assertions do not manufacture relationship objects. `hasOutcome` in this
-namespace and `story:contributesTo` retain their direct-outcome meanings.
+assertions do not manufacture relationship objects. Any resource can carry
+`hasOutcome`; it and `story:contributesTo` refer directly to an outcome.
 
 Relationships referencing an ancestor's outcome must be stated explicitly.
 Use-case parentage and reuse create no automatic outcome links, contributions
@@ -461,15 +472,46 @@ create relationships for other descendants.
 
 :useCase annotation:markdownDescription """
 Identifies the single use case whose contribution this OutcomeRelationship
-describes. `use-case:outcomeLink` is its inverse, declared in the Use Case
-Ontology. Load both ontology modules for their complete OWL relationships.
+describes. `outcomeLink` is its inverse. It is a subproperty of
+`use-case:attachedTo`, so the relationship is found among the things attached to the
+use case. The outcome itself is not: several use cases can share it.
 A use case can participate in several relationship objects.
 
-The validator counts `useCase` objects and inverse `use-case:outcomeLink`
+The validator counts `useCase` objects and inverse `outcomeLink`
 subjects together without requiring inverse inference. Repeating the same
 source in both directions counts once; two different source terms fail.
 Functional OWL properties can equate endpoint names, so validate the supplied
 terms before applying OWL identity reasoning.
+"""@en .
+
+:outcomeLink annotation:markdownDescription """
+Links a UseCase to an OutcomeRelationship describing that use case's
+contribution. Its inverse is `useCase`; assert either direction.
+The range lets an OWL reasoner infer the relationship class, while the domain
+infers the source UseCase class.
+
+A use case can have several relationships. Each relationship has exactly one
+source and one target outcome, enforced by the validator in this ontology,
+which counts both source directions without requiring OWL inverse inference.
+Sharing an outcome or a source-target pair does not merge relationship identities.
+Use-case parentage and reuse do not create these links automatically.
+"""@en .
+
+:hasOutcome annotation:markdownDescription """
+The property chain `outcomeLink / targetOutcome` derives a direct
+UseCase-to-Outcome relationship under OWL reasoning. This summary is convenient
+for queries that only need the target outcomes. Query the OutcomeRelationship
+objects when contribution identity or descriptions matter.
+
+A direct assertion carries no contribution metadata and does not create an
+OutcomeRelationship or establish outcome ownership. RDFS inference alone does
+not execute OWL property chains. Queries can follow the relationship path
+directly when summary triples have not been materialized.
+
+This property has no inheritance chain through `use-case:partOf` or
+`use-case:usedIn`.
+Use cases referencing the same ancestor outcome must each state their own
+relationship when recording a contribution.
 """@en .
 
 :targetOutcome annotation:markdownDescription """
@@ -500,7 +542,7 @@ assert that an outcome has been achieved, assign ownership or execute metrics.
 :OutcomeRelationshipShape annotation:markdownDescription """
 Targets OutcomeRelationship instances and subclasses, subjects of `useCase`,
 `targetOutcome` and `contributionDescription`, and objects of
-`use-case:outcomeLink`. Predicate targets prevent incomplete records from
+`outcomeLink`. Predicate targets prevent incomplete records from
 escaping validation merely by omitting an explicit relationship type.
 
 Requires a UUID URN identifier, exactly one source UseCase IRI counted in both

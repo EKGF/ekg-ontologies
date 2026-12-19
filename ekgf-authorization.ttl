@@ -14,7 +14,7 @@ authorization: rdf:type owl:Ontology ;
       sh:prefix "ekg-authorization" ;
       sh:namespace "https://ekgf.org/ontology/authorization#"^^xsd:anyURI
   ] ;
-    owl:imports <https://ekgf.org/ontology/persona#> ;
+    owl:imports <https://ekgf.org/ontology/annotation#> , <https://ekgf.org/ontology/persona#> ;
     rdfs:comment
         """The EKGF Authorization Ontology.
 

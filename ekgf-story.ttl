@@ -11,6 +11,7 @@
 @prefix story-svc: <https://ekgf.org/ontology/ekg-platform-story-service#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix ekg-story: <https://ekgf.org/ontology/story#> .
+@prefix use-case: <https://ekgf.org/ontology/use-case#> .
 @prefix annotation: <https://ekgf.org/ontology/annotation#> .
 
 <https://ekgf.org/ontology/story#> a owl:Ontology ;
@@ -18,7 +19,7 @@
       sh:prefix "ekg-story" ;
       sh:namespace "https://ekgf.org/ontology/story#"^^xsd:anyURI
   ] ;
-	owl:imports <https://ekgf.org/ontology/persona#> , <https://ekgf.org/ontology/concept#> , <https://ekgf.org/ontology/outcome#> ;
+	owl:imports <https://ekgf.org/ontology/annotation#> , <https://ekgf.org/ontology/use-case#> , <https://ekgf.org/ontology/persona#> , <https://ekgf.org/ontology/concept#> , <https://ekgf.org/ontology/outcome#> ;
 	rdfs:comment "Stories, their extensible primary-purpose stereotypes, story-owned input, output, and dependent concept usages, execution requirements, and implementation ownership."@en ;
 	rdfs:label "Story Ontology"@en .
 # 
@@ -613,6 +614,14 @@ concept:GraphPatternPosition a owl:NamedIndividual ;
 
 
 #################################################################
+#    General axioms
+#################################################################
+
+[ a owl:AllDisjointClasses ;
+  owl:members ( concept:DataElementConcept :Story use-case:UseCase )
+] .
+
+#################################################################
 #    Documentation annotations
 #################################################################
 
@@ -777,7 +786,7 @@ through separate usage objects. Deleting a story removes its usage objects;
 the referenced concepts retain their identity.
 
 Concepts are members of `ekg-concept:ConceptSet` resources. A use case owns its
-concept vocabularies through `ekg-use-case:ownsConceptSet`; stories can draw
+concept vocabularies through `ekg-concept:ownsConceptSet`; stories can draw
 from their use case's vocabularies and those inherited from ancestor use cases.
 Using a concept does not transfer its ownership to the story.
 

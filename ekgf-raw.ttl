@@ -17,7 +17,7 @@
         sh:prefix "ekg-raw" ;
         sh:namespace "https://ekgf.org/ontology/raw#"^^xsd:anyURI
     ] ;
-    owl:imports rdf: ;
+    owl:imports <https://ekgf.org/ontology/annotation#> , rdf: ;
     rdfs:comment
         "The Raw Data Ontology is used by a \"capture step\" in an EKG DataOps pipeline to capture any data from any data source as RDF triples without mapping it to higher level ontologies. It is assumed that subsequent steps in a given EKG DataOps pipeline will transform the raw data to match with target ontologies."@en ;
     rdfs:label "Raw Data Ontology"@en .

@@ -19,7 +19,7 @@
       sh:namespace "https://ekgf.org/ontology/story-impl-sparql#"^^xsd:anyURI
   ] ;
     owl:imports
-        concept:,
+        <https://ekgf.org/ontology/annotation#> , concept:,
         story: ;
     rdfs:comment
         """The SPARQL Story Implementation Ontology defines story implementations using executable SPARQL queries or updates, or explicitly declared template documents and renderers that generate SPARQL.

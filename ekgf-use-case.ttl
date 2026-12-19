@@ -3,10 +3,6 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix dc: <http://purl.org/dc/elements/1.1/> .
-@prefix story: <https://ekgf.org/ontology/story#> .
-@prefix concept: <https://ekgf.org/ontology/concept#> .
-@prefix outcome: <https://ekgf.org/ontology/outcome#> .
-@prefix persona: <https://ekgf.org/ontology/persona#> .
 @prefix use-case: <https://ekgf.org/ontology/use-case#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix ekg-use-case: <https://ekgf.org/ontology/use-case#> .
@@ -19,12 +15,9 @@
         sh:prefix "ekg-use-case" ;
         sh:namespace "https://ekgf.org/ontology/use-case#"^^xsd:anyURI
     ] ;
-    owl:imports annotation: ,
-                outcome: ,
-                persona: ,
-                story: ;
+    owl:imports annotation: ;
     rdfs:label "Use Case Ontology"@en ;
-    rdfs:comment "The EKGF Use Case Ontology, based on the EKG/Method as documented on https://method.ekgf.org. It describes the use case tree and the stereotype of each use case. The lifecycle of a use case is described with the Lifecycle Ontology."@en .
+    rdfs:comment "The EKGF Use Case Ontology, based on the EKG/Method as documented on https://method.ekgf.org. It describes the use case, its stereotype and its place in the use case tree. Stories, outcomes, personas, concepts and anything else attach to a use case from their own ontologies. The lifecycle of a use case is described with the Lifecycle Ontology."@en .
 
 #################################################################
 #    Classes
@@ -49,74 +42,27 @@ use-case:hasStereoType rdf:type owl:ObjectProperty ,
     rdfs:range use-case:UseCaseStereoType ;
     rdfs:label "has stereotype"@en .
 
-use-case:isPartOf rdf:type owl:ObjectProperty ,
-                           owl:IrreflexiveProperty ;
-    rdfs:domain use-case:UseCase ;
+use-case:attachedTo rdf:type owl:ObjectProperty ;
     rdfs:range use-case:UseCase ;
-    rdfs:label "is part of"@en ;
-    rdfs:comment "The parent of the use case in the use case tree. A use case without a parent is a root."@en ;
-    dc:date "2020-06-20T12:36:22Z"^^xsd:dateTime .
-
-use-case:isUsedIn rdf:type owl:ObjectProperty ,
-                           owl:IrreflexiveProperty ;
-    rdfs:domain use-case:UseCase ;
-    rdfs:range use-case:UseCase ;
-    rdfs:label "is used in"@en ;
-    rdfs:comment "Another use case in which this use case is used."@en .
-
-use-case:hasOutcome rdf:type owl:ObjectProperty ;
-    rdfs:domain use-case:UseCase ;
-    rdfs:range outcome:Outcome ;
-    owl:propertyChainAxiom ( use-case:outcomeLink outcome:targetOutcome ) ;
-    rdfs:label "has outcome"@en ;
-    rdfs:comment "An unqualified outcome the use case contributes to. OWL derives this summary through outcomeLink and targetOutcome; the identified relationship carries the contribution details."@en .
-
-use-case:outcomeLink rdf:type owl:ObjectProperty ;
-    owl:inverseOf outcome:useCase ;
-    rdfs:domain use-case:UseCase ;
-    rdfs:range outcome:OutcomeRelationship ;
-    rdfs:label "outcome link"@en ;
-    rdfs:comment "Links a use case to an independently identified relationship describing its contribution to one outcome. A use case can have several relationships; each relationship has one source use case."@en ;
+    rdfs:label "attached to"@en ;
+    rdfs:comment "Any link to a use case. Every more specific link to a use case is a subproperty of it. It has no domain, so anything can be attached."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
 
-use-case:involvesPersona rdf:type owl:ObjectProperty ;
-    owl:inverseOf use-case:isInvolvedInUseCase ;
+use-case:partOf rdf:type owl:ObjectProperty ,
+                         owl:IrreflexiveProperty ;
+    rdfs:subPropertyOf use-case:attachedTo ;
     rdfs:domain use-case:UseCase ;
-    rdfs:range persona:Persona ;
-    rdfs:label "Involves persona"@en ;
-    rdfs:comment "The given persona is involved in the current use case"@en ;
-    dc:date "2020-06-20T14:13:55Z"^^xsd:dateTime .
-
-use-case:isInvolvedInUseCase rdf:type owl:ObjectProperty ;
-    rdfs:domain persona:Persona ;
     rdfs:range use-case:UseCase ;
-    rdfs:label "Is involved in"@en ;
-    rdfs:comment "This persona is involved in the given use case"@en ;
-    dc:date "2020-04-08T00:01:05Z"^^xsd:dateTime .
+    rdfs:label "part of"@en ;
+    rdfs:comment "The one parent of the use case in the use case tree. The use case is an exclusive part of its parent. A use case without a parent is a root."@en ;
+    dc:date "2020-06-20T12:36:22Z"^^xsd:dateTime .
 
-use-case:usesConcept rdf:type owl:ObjectProperty ;
-    rdfs:domain use-case:UseCase ;
-    rdfs:range concept:DataElementConcept ;
-    rdfs:label "Uses concept"@en ;
-    dc:date "2020-06-20T12:40:26Z"^^xsd:dateTime .
-
-use-case:isUsedInUseCase rdf:type owl:ObjectProperty ;
-    owl:inverseOf use-case:usesConcept ;
-    rdfs:domain concept:DataElementConcept ;
+use-case:usedIn rdf:type owl:ObjectProperty ,
+                         owl:IrreflexiveProperty ;
+    rdfs:subPropertyOf use-case:attachedTo ;
     rdfs:range use-case:UseCase ;
-    rdfs:label "Is used in use case"@en ;
-    rdfs:comment "The current data element concept is used in the given UseCase"@en ;
-    dc:date "2020-06-20T12:40:56Z"^^xsd:dateTime .
-
-use-case:ownsConceptSet rdf:type owl:ObjectProperty ;
-    rdfs:domain use-case:UseCase ;
-    rdfs:range concept:ConceptSet ;
-    rdfs:label "owns concept-set"@en .
-
-use-case:usedIn rdf:type owl:ObjectProperty ;
-    rdfs:range use-case:UseCase ;
-    rdfs:label "Used in"@en ;
-    rdfs:comment "The use case that a story or an outcome belongs to. It has no domain because both stories and outcomes carry it."@en ;
+    rdfs:label "used in"@en ;
+    rdfs:comment "A use case in which something is used without being exclusive to it, such as a shared use case, a story or a concept. It has no domain, so anything can be used in any number of use cases."@en ;
     dc:date "2020-04-08T00:02:11Z"^^xsd:dateTime .
 
 use-case:hasColor rdf:type owl:ObjectProperty ;
@@ -204,18 +150,6 @@ use-case:UseCaseStereoTypeApplication rdf:type owl:NamedIndividual ,
     use-case:hexColor "#2563eb" .
 
 #################################################################
-#    General axioms
-#################################################################
-
-[ rdf:type owl:AllDisjointClasses ;
-  owl:members ( concept:DataElementConcept
-                story:Story
-                use-case:UseCase
-              )
-] .
-
-
-#################################################################
 #    Documentation annotations
 #################################################################
 
@@ -227,7 +161,7 @@ use-case:UseCaseStereoTypeApplication rdf:type owl:NamedIndividual ,
     <http://purl.org/dc/terms/rightsHolder> <urn:uuid:4cdd2ad4-9f4b-4923-b5b5-b48fc94cccfb> , <urn:uuid:c2c98445-9dac-4515-bd06-ce6c5bdace11> , <urn:uuid:6387b30f-8473-4fe0-b8d5-6f4257c1e25f> .
 
 <https://ekgf.org/ontology/use-case#UseCase>
-    rdfs:comment "A description of a business interaction or need, organized in a use-case tree and connected to its stories, outcomes, and concepts."@en .
+    rdfs:comment "A description of a business interaction or need, organized in a use-case tree. Other things attach to it through links defined in their own ontologies."@en .
 
 <https://ekgf.org/ontology/use-case#UseCaseStereoType>
     rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
@@ -264,9 +198,6 @@ use-case:UseCaseStereoTypeApplication rdf:type owl:NamedIndividual ,
     rdfs:comment "Associates a resource with a color resource used for presentation. It is an object property, distinct from a hexadecimal color literal annotation."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
 
-<https://ekgf.org/ontology/use-case#hasOutcome>
-    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
-
 <https://ekgf.org/ontology/use-case#hasStereoType>
     rdfs:comment "Assigns a use-case stereotype to a use case. Its functional-property axiom limits a use case to one stereotype through this property."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
@@ -274,23 +205,7 @@ use-case:UseCaseStereoTypeApplication rdf:type owl:NamedIndividual ,
 <https://ekgf.org/ontology/use-case#hexColor>
     rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
 
-<https://ekgf.org/ontology/use-case#involvesPersona>
-    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
-
-<https://ekgf.org/ontology/use-case#isInvolvedInUseCase>
-    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
-
-<https://ekgf.org/ontology/use-case#isPartOf>
-    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
-
-<https://ekgf.org/ontology/use-case#isUsedIn>
-    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
-
-<https://ekgf.org/ontology/use-case#isUsedInUseCase>
-    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
-
-<https://ekgf.org/ontology/use-case#ownsConceptSet>
-    rdfs:comment "Identifies a concept set owned by a use case, separating ownership of the set from use of individual concepts."@en ;
+<https://ekgf.org/ontology/use-case#partOf>
     rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
 
 <https://ekgf.org/ontology/use-case#screenLayoutIndex>
@@ -299,8 +214,66 @@ use-case:UseCaseStereoTypeApplication rdf:type owl:NamedIndividual ,
 <https://ekgf.org/ontology/use-case#usedIn>
     rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
 
-<https://ekgf.org/ontology/use-case#usesConcept>
-    rdfs:comment "Relates a use case to a data element concept involved in its interactions."@en ;
+#################################################################
+#    Use case tree validation
+#################################################################
+
+<https://ekgf.org/ontology/use-case#> a sh:ShapesGraph .
+
+use-case:UseCaseSingleParentShape a sh:NodeShape ;
+    sh:targetSubjectsOf use-case:partOf ;
+    sh:sparql [
+        sh:message "A use case must have a single parent, but this one is part of both {?parent} and {?other}. Keep one and record other uses with usedIn."@en ;
+        sh:select """
+            PREFIX use-case: <https://ekgf.org/ontology/use-case#>
+            SELECT $this ?parent ?other WHERE {
+                $this use-case:partOf ?parent , ?other .
+                FILTER (STR(?parent) < STR(?other))
+            }
+        """
+    ] ;
+    rdfs:label "Use Case Single Parent Shape"@en ;
+    rdfs:comment "A use case must have a single parent. A use case without a parent is a root."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:UseCaseAcyclicShape a sh:NodeShape ;
+    sh:targetSubjectsOf use-case:partOf ;
+    sh:sparql [
+        sh:message "A use case must not be part of itself, directly or through its parents."@en ;
+        sh:select """
+            PREFIX use-case: <https://ekgf.org/ontology/use-case#>
+            SELECT $this WHERE { $this use-case:partOf+ $this . }
+        """
+    ] ;
+    rdfs:label "Use Case Acyclic Shape"@en ;
+    rdfs:comment "A use case must not be part of itself, directly or through its parents."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:UseCaseHorizontalUseShape a sh:NodeShape ;
+    sh:targetSubjectsOf use-case:usedIn ;
+    sh:sparql [
+        sh:message "A use case must not be used in itself, its ancestor or its descendant, but this one is used in {?other}."@en ;
+        sh:select """
+            PREFIX use-case: <https://ekgf.org/ontology/use-case#>
+            SELECT $this ?other WHERE {
+                $this use-case:usedIn ?other .
+                FILTER (sameTerm($this, ?other) ||
+                    EXISTS { $this (use-case:partOf+|(^use-case:partOf)+) ?other })
+            }
+        """
+    ] ;
+    rdfs:label "Use Case Horizontal Use Shape"@en ;
+    rdfs:comment "A use case must not be used in itself, its ancestor or its descendant. Use is recorded between different branches of the tree."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:UseCaseValidParentShape a sh:PropertyShape ;
+    sh:targetSubjectsOf use-case:partOf ;
+    sh:path use-case:partOf ;
+    sh:nodeKind sh:IRI ;
+    sh:class use-case:UseCase ;
+    sh:message "The parent of a use case must be a UseCase with an IRI."@en ;
+    rdfs:label "Use Case Valid Parent Shape"@en ;
+    rdfs:comment "The parent of a use case must be a UseCase with an IRI. This also finds a parent that was deleted or never described."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
 
 #################################################################
@@ -321,86 +294,101 @@ Assign it to a use case through `hasStereoType`, for example:
 ex:enterprise use-case:hasStereoType use-case:UseCaseStereoTypeEnterprise .
 ```
 
-A structural root has no parent through `isPartOf`. Several enterprise roots
+A structural root has no parent through `partOf`. Several enterprise roots
 can be represented in the same graph; the stereotype imposes no global
 single-enterprise constraint or automatic parent assignment.
 """@en .
 
 <https://ekgf.org/ontology/use-case#>
     annotation:markdownDescription """
-Use cases organize business needs in a tree. Stories belong to use cases,
-describe interactions, and use data element concepts to express their inputs,
-outputs, and dependencies.
+A use case describes a business need and has a place in a tree. This ontology
+defines the use case, its stereotype and its place in the tree, and imports only
+the Annotation Ontology.
 
-The Method assigns concept-vocabulary ownership to use cases. Descendant use
-cases inherit access to their ancestors' vocabularies. A story references the
-concepts through its own usage objects; the shared concepts retain their
-vocabulary memberships.
+Everything else attaches to a use case from its own ontology. The EKGF
+ontologies for stories, outcomes, personas and concepts work this way. So can
+your own, for a project, a business process or a product:
 
-See `ownsConceptSet` for the ownership policy and the
-[Story Ontology](https://ekgf.org/ontology/story#) for the declared usage-object
-model, validation shapes, and data migration instructions.
+1. Import this ontology.
+2. Define your class.
+3. Define a link to `UseCase` that is a subproperty of `attachedTo`.
 
-## Outcome contributions
+```turtle
+project:supportsUseCase a owl:ObjectProperty ;
+    rdfs:subPropertyOf use-case:attachedTo ;
+    rdfs:domain project:Project ;
+    rdfs:range use-case:UseCase .
+```
 
-`outcomeLink` connects a use case to an `ekg-outcome:OutcomeRelationship` with
-its own identity, one target outcome and optional contribution text. The
-inverse source property is `ekg-outcome:useCase`. Several use cases can refer
-to the same outcome through different relationships. `hasOutcome` supplies
-an unqualified summary inferred from the relationship path.
-
-An outcome relationship records contribution, not outcome ownership. Referring
-to an ancestor's outcome requires an explicit relationship. `isPartOf` and
-`isUsedIn` create no outcome relationships or inherited contribution metadata.
-The [Outcome Ontology](https://ekgf.org/ontology/outcome#) declares and validates
-the relationship model.
+Asking for `attachedTo` and its subproperties then finds what is attached to a use
+case, including things this ontology has never heard of. See the
+[guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/attaching-to-use-cases.md)
+for a complete example and the query.
 """@en .
 
-use-case:outcomeLink annotation:markdownDescription """
-Links a UseCase to an OutcomeRelationship describing that use case's
-contribution. Its inverse is `ekg-outcome:useCase`; assert either direction.
-The range lets an OWL reasoner infer the relationship class, while the domain
-infers the source UseCase class.
+use-case:UseCaseSingleParentShape annotation:markdownDescription """
+Validate all datasets that describe the same use cases together. A dataset on its
+own cannot show that another one gives a different parent.
 
-A use case can have several relationships. Each relationship has exactly one
-source and one target outcome, enforced by the Outcome Ontology's validator,
-which counts both source directions without requiring OWL inverse inference.
-Sharing an outcome or a source-target pair does not merge relationship identities.
-Use-case parentage and reuse do not create these links automatically.
+Both parents are named in the result, so you can decide which one to keep. The
+shape does not choose one. A use case without a parent is valid: it is the root
+of a tree. `usedIn` is not limited.
 """@en .
 
-use-case:hasOutcome annotation:markdownDescription """
-The property chain `outcomeLink / ekg-outcome:targetOutcome` derives a direct
-UseCase-to-Outcome relationship under OWL reasoning. This summary is convenient
-for queries that only need the target outcomes. Query the OutcomeRelationship
-objects when contribution identity or descriptions matter.
+use-case:attachedTo annotation:markdownDescription """
+Finds everything linked to a use case. Declare your own link a subproperty of
+`attachedTo`, and a reasoner derives `attachedTo` from it. Without a reasoner, a
+query can follow `rdfs:subPropertyOf` from the specific link to `attachedTo`.
 
-A direct assertion carries no contribution metadata and does not create an
-OutcomeRelationship or establish outcome ownership. RDFS inference alone does
-not execute OWL property chains. Queries can follow the relationship path
-directly when summary triples have not been materialized.
-
-This property has no inheritance chain through `isPartOf` or `isUsedIn`.
-Use cases referencing the same ancestor outcome must each state their own
-relationship when recording a contribution.
+It claims only that there is a link. State the specific link in your data:
+`partOf`, `usedIn` or your own. A link that is not declared a subproperty is not
+found this way.
 """@en .
 
-use-case:ownsConceptSet annotation:markdownDescription """
-Under the [Use Case Tree Method](https://ekgf.org/method/concept/concept/concept-vocabulary/#ontology),
-each concept vocabulary is owned by exactly one use case; a use case can own
-several vocabularies. The vocabulary is represented here by
-`ekg-concept:ConceptSet`, with concepts linked by `ekg-concept:inConceptSet`.
+use-case:partOf annotation:markdownDescription """
+Places a use case in the tree. It is an exclusive whole/part relationship: a use
+case has one parent, which is its home. It is drawn vertically, and a use case is
+drawn once, under its parent.
 
-Stories can draw concepts from vocabularies owned by their use case and those
-inherited from any ancestor through the `isPartOf` tree. The Method gives
-descendants read-only access to ancestor vocabularies. Inheritance makes
-concepts available without copying them or transferring vocabulary ownership.
+A use case inherits the concept vocabularies of its parent and the parent's
+ancestors. When the parent is deleted, its parts are deleted too, unless they
+move to another parent first. Applications carry out the deletion; neither OWL
+nor SHACL does.
 
-The story owns the particular usage relationship, including how the concept
-is used as input, output, or dependent. Deleting a story does not delete the
-shared concept.
+A use case that is also a component of other use cases keeps its one parent and
+records the others with `usedIn`:
 
-This annotation records the Method's ownership and access policy. The current
-OWL domain and range do not enforce unique ownership, compute inherited
-availability, or grant application access.
+```turtle
+ex:identityCheck use-case:partOf ex:customerManagement ;
+    use-case:usedIn ex:accountOpening , ex:loanApplication .
+```
+
+Two datasets can each be valid and still name different parents for the same use
+case. `UseCaseSingleParentShape` reports this when they are validated together,
+not when they are validated one by one.
+
+The property is not declared functional. A reasoner would then conclude that two
+conflicting parents are the same use case, which hides the conflict.
+"""@en .
+
+use-case:usedIn annotation:markdownDescription """
+Records that something is used in a use case and is not exclusive to it. When the
+use case is deleted, the thing used stays.
+
+Between two use cases it records a shared component. It is drawn horizontally,
+across branches of the tree, and does not move either use case. The component
+keeps its home, given by `partOf`, and gets no access to the concept vocabularies
+of the use case that uses it. Do not delete the home of a component that is still
+used elsewhere; move the component to another home first.
+
+`usedIn` and `partOf` are siblings under `attachedTo`. Neither implies the other.
+"""@en .
+
+use-case:UseCaseHorizontalUseShape annotation:markdownDescription """
+A part already belongs to its parent and to everything above it. Recording it as
+used in one of them adds nothing, and turns a horizontal link into a vertical
+one. Being used in its own descendant, or in itself, is equally meaningless.
+
+Use between different branches is valid at any level of the tree. Stories,
+concepts and other things that are not in the tree always pass.
 """@en .

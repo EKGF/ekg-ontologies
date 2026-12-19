@@ -62,7 +62,7 @@ class DataElementConceptTests(unittest.TestCase):
             (EX.output, (usages[1], CONCEPT.hasConcept, EX.output)),
             (EX.dependency, (usages[2], CONCEPT.hasConcept, EX.dependency)),
             (EX.parameterConcept, (EX.parameter, CONCEPT.hasConcept, EX.parameterConcept)),
-            (EX.used, (EX.useCase, USE_CASE.usesConcept, EX.used)),
+            (EX.used, (EX.useCase, CONCEPT.usesConcept, EX.used)),
             (EX.member, (EX.member, CONCEPT.inConceptSet, EX.conceptSet)),
             (EX.manifested, (EX.manifestation, CONCEPT.concept, EX.manifested)),
         )
@@ -80,8 +80,8 @@ class DataElementConceptTests(unittest.TestCase):
 
     def test_reused_concept_is_not_a_skos_concept_or_its_manifestations(self):
         data = Graph()
-        data.add((EX.firstUseCase, USE_CASE.usesConcept, EX.customer))
-        data.add((EX.secondUseCase, USE_CASE.usesConcept, EX.customer))
+        data.add((EX.firstUseCase, CONCEPT.usesConcept, EX.customer))
+        data.add((EX.secondUseCase, CONCEPT.usesConcept, EX.customer))
         data.add((EX.customer, CONCEPT.preferredBusinessTerm, EX.customerTerm))
         data.add((EX.customerTerm, RDF.type, CONCEPT.BusinessTerm))
         data.add((EX.customerTerm, RDFS.label, Literal("Customer", lang="en")))

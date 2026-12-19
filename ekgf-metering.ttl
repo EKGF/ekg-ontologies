@@ -11,6 +11,7 @@ ekg-metering: rdf:type owl:Ontology ;
         sh:prefix "ekg-metering" ;
         sh:namespace "https://ekgf.org/ontology/metering#"^^xsd:anyURI
     ] ;
+    owl:imports <https://ekgf.org/ontology/annotation#> ;
     rdfs:label "Metering Ontology"@en ;
     rdfs:comment "Metered agreements between a caller and a provider: the caller's session, the tabs it opens with providers, their terms, their lines and the totals the provider signs."@en ;
     annotation:markdownDescription """

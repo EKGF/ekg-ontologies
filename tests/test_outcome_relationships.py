@@ -33,7 +33,7 @@ class OutcomeRelationshipTests(unittest.TestCase):
         data.add((RELATIONSHIP, RDF.type, OUTCOME.OutcomeRelationship))
         data.add((EX.useCase, RDF.type, USE_CASE.UseCase))
         data.add((EX.outcome, RDF.type, OUTCOME.Outcome))
-        data.add((EX.useCase, USE_CASE.outcomeLink, RELATIONSHIP) if forward else
+        data.add((EX.useCase, OUTCOME.outcomeLink, RELATIONSHIP) if forward else
                  (RELATIONSHIP, OUTCOME.useCase, EX.useCase))
         data.add((RELATIONSHIP, OUTCOME.targetOutcome, EX.outcome))
         return data
@@ -74,8 +74,8 @@ class OutcomeRelationshipTests(unittest.TestCase):
                     (EX.useCase, RDF.type, USE_CASE.UseCase),
                     (EX.outcome, RDF.type, OUTCOME.Outcome),
                     (RELATIONSHIP, OUTCOME.useCase, EX.useCase),
-                    (EX.useCase, USE_CASE.outcomeLink, RELATIONSHIP),
-                    (EX.useCase, USE_CASE.hasOutcome, EX.outcome),
+                    (EX.useCase, OUTCOME.outcomeLink, RELATIONSHIP),
+                    (EX.useCase, OUTCOME.hasOutcome, EX.outcome),
                 ):
                     self.assertIn(triple, graph)
                 self.assertFalse(list(graph.objects(None, ERROR)))
@@ -86,7 +86,7 @@ class OutcomeRelationshipTests(unittest.TestCase):
             with self.subTest(forward=forward):
                 data = self.fixture(forward)
                 self.assert_valid(data, inference="none")
-                data.add((EX.useCase, USE_CASE.outcomeLink, RELATIONSHIP))
+                data.add((EX.useCase, OUTCOME.outcomeLink, RELATIONSHIP))
                 data.add((RELATIONSHIP, OUTCOME.useCase, EX.useCase))
                 self.assert_valid(data, inference="none")
 
@@ -110,7 +110,7 @@ class OutcomeRelationshipTests(unittest.TestCase):
                 data.add((RELATIONSHIP, predicate, obj))
                 self.assert_valid(data, False, inference="none")
         data = Graph()
-        data.add((EX.useCase, USE_CASE.outcomeLink, RELATIONSHIP))
+        data.add((EX.useCase, OUTCOME.outcomeLink, RELATIONSHIP))
         self.assert_valid(data, False, inference="none")
 
     def test_multiple_source_terms_fail_even_when_directions_are_mixed(self):
@@ -119,7 +119,7 @@ class OutcomeRelationshipTests(unittest.TestCase):
             with self.subTest(directions=(first_forward, second_forward)):
                 data = self.fixture(first_forward)
                 data.add((EX.otherUseCase, RDF.type, USE_CASE.UseCase))
-                data.add((EX.otherUseCase, USE_CASE.outcomeLink, RELATIONSHIP)
+                data.add((EX.otherUseCase, OUTCOME.outcomeLink, RELATIONSHIP)
                          if second_forward else
                          (RELATIONSHIP, OUTCOME.useCase, EX.otherUseCase))
                 self.assert_valid(data, False, inference="none")
@@ -148,8 +148,8 @@ class OutcomeRelationshipTests(unittest.TestCase):
                     data.set((RELATIONSHIP, predicate, node))
                     self.assert_valid(data, False, inference="none")
         data = self.fixture(forward=True)
-        data.remove((EX.useCase, USE_CASE.outcomeLink, RELATIONSHIP))
-        data.add((Literal("use case"), USE_CASE.outcomeLink, RELATIONSHIP))
+        data.remove((EX.useCase, OUTCOME.outcomeLink, RELATIONSHIP))
+        data.add((Literal("use case"), OUTCOME.outcomeLink, RELATIONSHIP))
         self.assert_valid(data, False)
 
     def test_relationship_is_disjoint_from_source_and_target_roles(self):
@@ -217,19 +217,21 @@ class OutcomeRelationshipTests(unittest.TestCase):
 
     def test_parentage_and_reuse_do_not_inherit_outcomes_or_assert_ownership(self):
         data = self.fixture()
-        data.add((EX.child, USE_CASE.isPartOf, EX.useCase))
-        data.add((EX.reused, USE_CASE.isUsedIn, EX.useCase))
+        data.add((EX.child, USE_CASE.partOf, EX.useCase))
+        data.add((EX.reused, USE_CASE.usedIn, EX.useCase))
         graph = self.reason(data)
         for node in (EX.child, EX.reused):
-            self.assertEqual(list(graph.objects(node, USE_CASE.outcomeLink)), [])
-            self.assertEqual(list(graph.objects(node, USE_CASE.hasOutcome)), [])
-        for predicate in (USE_CASE.usedIn, USE_CASE.ownsOutcome,
-                          OUTCOME.isOutcomeOwnedBy):
+            self.assertEqual(list(graph.objects(node, OUTCOME.outcomeLink)), [])
+            self.assertEqual(list(graph.objects(node, OUTCOME.hasOutcome)), [])
+        self.assertEqual(set(graph.subject_objects(USE_CASE.attachedTo)),
+                         {(RELATIONSHIP, EX.useCase), (EX.child, EX.useCase),
+                          (EX.reused, EX.useCase)})
+        for predicate in (USE_CASE.ownsOutcome, OUTCOME.isOutcomeOwnedBy):
             self.assertEqual(list(graph.triples((None, predicate, None))), [])
 
     def test_direct_summaries_and_story_contributions_do_not_invent_relationships(self):
         data = Graph()
-        data.add((EX.useCase, USE_CASE.hasOutcome, EX.outcome))
+        data.add((EX.useCase, OUTCOME.hasOutcome, EX.outcome))
         data.add((EX.resource, OUTCOME.hasOutcome, EX.outcome))
         data.add((EX.story, STORY.contributesTo, EX.outcome))
         graph = self.reason(data)
@@ -258,7 +260,7 @@ class OutcomeRelationshipTests(unittest.TestCase):
         for term in (URIRef(str(OUTCOME)), OUTCOME.OutcomeRelationship,
                      OUTCOME.useCase, OUTCOME.targetOutcome,
                      OUTCOME.contributionDescription, OUTCOME.OutcomeRelationshipShape,
-                     USE_CASE.outcomeLink, USE_CASE.hasOutcome):
+                     OUTCOME.outcomeLink, OUTCOME.hasOutcome):
             with self.subTest(term=term):
                 self.assertTrue(any(
                     isinstance(value, Literal) and value.language == "en"
@@ -279,7 +281,7 @@ class OutcomeRelationshipTests(unittest.TestCase):
         self.assertTrue(all(str(row.contribution).strip() for row in rows))
         graph = self.reason(data)
         for row in rows:
-            self.assertIn((row.useCase, USE_CASE.hasOutcome, row.outcome), graph)
+            self.assertIn((row.useCase, OUTCOME.hasOutcome, row.outcome), graph)
 
 
 if __name__ == "__main__":

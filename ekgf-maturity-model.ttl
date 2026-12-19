@@ -15,7 +15,8 @@
   sh:declare [
       sh:prefix "ekg-mm" ;
       sh:namespace "https://ekgf.org/ontology/ekgf-maturity-model#"^^xsd:anyURI
-  ] .
+  ] ;
+  owl:imports <https://ekgf.org/ontology/annotation#> .
 
 #################################################################
 #    Annotation properties

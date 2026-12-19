@@ -14,6 +14,7 @@
       sh:prefix "ekg-sbe" ;
       sh:namespace "https://ekgf.org/ontology/specification-by-example#"^^xsd:anyURI
   ] ;
+  owl:imports <https://ekgf.org/ontology/annotation#> ;
     rdfs:label "Specification by Example Ontology"@en .
 
 #################################################################

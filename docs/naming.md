@@ -1,0 +1,49 @@
+# Naming predicates
+
+[Documentation index](../README.md#documentation)
+
+## `is` means yes or no
+
+A predicate whose name starts with `is` suggests a boolean value, as in
+`lifecycle:isTerminal true`. Do not use `is` for a link to another resource:
+
+| Not this | This | Because the value is |
+| --- | --- | --- |
+| `isPartOf` | `partOf` | a use case |
+| `isUsedIn` | `usedIn` | a use case |
+| `isInvolvedInUseCase` | `involvedInUseCase` | a use case |
+
+The rule works in one direction. A boolean does not need `is`:
+`file-system:supportsLinks` already reads as a yes or no question.
+
+These older predicates still break the rule. Renaming them changes published
+IRIs, so each needs its own decision. Do not add to this list:
+
+- Persona: `isSubPersonaOf`
+- Raw: `isColumnInView`, `isMemberOf`, `isRowInView`, `isViewIn`
+- Specification by example: `isDependedOnInState`, `isGivenStateOf`,
+  `isGraphInState`, `isUsedInGraph`
+
+`tests/test_naming.py` checks the rule and this list.
+
+## How the use case links got their names
+
+| Predicate | Meaning | If the use case is deleted | In a drawing of the tree |
+| --- | --- | --- | --- |
+| `use-case:attachedTo` | any link to a use case | depends on the specific link | |
+| `use-case:partOf` | exclusive part; one parent | the part goes too | vertical |
+| `use-case:usedIn` | shared; any number | the thing used stays | horizontal, across branches |
+
+- **`partOf` and `usedIn` are siblings.** If `partOf` were a subproperty of
+  `usedIn`, a reasoner would derive `usedIn` for every part, and a query for
+  `usedIn` could no longer tell shared components from parts.
+- **`attachedTo` is their super-property.** Its name claims only that there is a
+  link. A project that supports a use case is attached to it, but is not used in
+  it.
+- **`usedIn` serves use cases and other things alike.** The type of the subject
+  says which it is. Separate `usedIn` and `isUsedIn` predicates were easy to
+  confuse.
+- **`partOf` decides where a use case is drawn.** A use case is drawn once, under
+  its parent. `usedIn` adds a link between branches and moves nothing.
+  `UseCaseHorizontalUseShape` rejects a use case that is used in its own
+  ancestor or descendant.
