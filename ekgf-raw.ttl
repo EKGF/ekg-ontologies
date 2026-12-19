@@ -505,6 +505,27 @@
     rdfs:comment "A raw-data file source in the Apache ORC columnar format. One file is one view whose columns are the schema's top-level struct fields; values keep the literal datatypes that the file's ORC types define, and an ORC null is a NullValue."@en ;
     rdfs:isDefinedBy : .
 
+:JsonFile
+    a owl:Class ;
+    rdfs:subClassOf :File ;
+    rdfs:label "JSON file"@en ;
+    rdfs:comment "A raw-data file source holding one JSON document (RFC 8259). One file is one view whose columns are the top-level keys of its objects; values keep the types JSON defines, an object or array member is a composite value, and a captured JSON null is a NullValue."@en ;
+    rdfs:isDefinedBy : .
+
+:JsonLinesFile
+    a owl:Class ;
+    rdfs:subClassOf :File ;
+    rdfs:label "JSON Lines file"@en ;
+    rdfs:comment "A raw-data file source holding one JSON value per line (JSON Lines, also called NDJSON). One file is one view with one row per line; columns and values follow the same rules as those of a JsonFile. It is not a JsonFile, because the file as a whole is not one JSON document."@en ;
+    rdfs:isDefinedBy : .
+
+:XmlFile
+    a owl:Class ;
+    rdfs:subClassOf :File ;
+    rdfs:label "XML file"@en ;
+    rdfs:comment "A raw-data file source holding one XML document. Each kind of record element is one view, whose columns are the attributes and child elements of its records. XML without a schema has no value types, so values are text."@en ;
+    rdfs:isDefinedBy : .
+
 :viewNumber
     a owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:domain :View ;
@@ -518,7 +539,7 @@
     rdfs:domain :File ;
     rdfs:range xsd:string ;
     rdfs:label "Git repository"@en ;
-    rdfs:comment "The fetch URL of the default remote of the git repository whose work tree contained the file at capture time, recorded verbatim. Scp-style remotes such as git@host:org/repo.git are not IRIs, so the URL is a string."@en ;
+    rdfs:comment "The fetch URL of the default remote of the git repository whose work tree contained the file at capture time, recorded verbatim; or the repository that the file's store states as its origin, such as in S3 object metadata. Scp-style remotes such as git@host:org/repo.git are not IRIs, so the URL is a string."@en ;
     rdfs:isDefinedBy : .
 
 :gitCommit
@@ -526,7 +547,7 @@
     rdfs:domain :File ;
     rdfs:range xsd:string ;
     rdfs:label "Git commit"@en ;
-    rdfs:comment "The object id, as lowercase hexadecimal, of the HEAD commit of the repository whose work tree contained the file at capture time. Together with gitPath it locates the file in history; gitModified states whether the captured bytes are the bytes of that commit."@en ;
+    rdfs:comment "The object id, as lowercase hexadecimal, of the HEAD commit of the repository whose work tree contained the file at capture time, or the commit that the file's store states as its origin, such as in S3 object metadata. Together with gitPath it locates the file in history; gitModified, when present, states whether the captured bytes are the bytes of that commit."@en ;
     rdfs:isDefinedBy : .
 
 :gitPath
@@ -557,7 +578,7 @@
     rdfs:domain :File ;
     rdfs:range xsd:boolean ;
     rdfs:label "Git modified"@en ;
-    rdfs:comment "Whether the captured bytes differ from the file at gitPath in gitCommit. True also when the file is untracked in that commit. False means the capture is reproducible from the repository history."@en ;
+    rdfs:comment "Whether the captured bytes differ from the file at gitPath in gitCommit. True also when the file is untracked in that commit. False means the capture is reproducible from the repository history. Absent when the capture step did not compare them, such as when the origin comes from the metadata of a stored copy; absence does not mean unmodified."@en ;
     rdfs:isDefinedBy : .
 
 :formula
@@ -1269,12 +1290,11 @@
           sh:property [ sh:path :gitModified ; sh:maxCount 0 ] ;
           sh:property [ sh:path :gitRepository ; sh:maxCount 0 ] ]
         [ sh:property [ sh:path :gitCommit ; sh:minCount 1 ] ;
-          sh:property [ sh:path :gitPath ; sh:minCount 1 ] ;
-          sh:property [ sh:path :gitModified ; sh:minCount 1 ] ]
+          sh:property [ sh:path :gitPath ; sh:minCount 1 ] ]
     ) ;
-    sh:message "A file in a repository records gitCommit, gitPath and gitModified together; gitRepository requires them. gitBlob alone is valid outside a repository."@en ;
+    sh:message "A file with a git origin records gitCommit and gitPath together; gitRepository and gitModified require them. gitBlob alone is valid outside a repository."@en ;
     rdfs:label "Git Origin Shape"@en ;
-    rdfs:comment "Validates the git provenance of a captured file: object id syntax, a relative path, and that a commit is always accompanied by the path and modification state needed to reproduce the capture."@en ;
+    rdfs:comment "Validates the git provenance of a captured file: object id syntax, a relative path, and that a commit is always accompanied by the path that locates the file in it. The modification state is optional: a capture step that did not compare the bytes with the commit does not state it."@en ;
     rdfs:isDefinedBy : .
 
 :FormulaShape a sh:NodeShape ;

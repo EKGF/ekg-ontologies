@@ -190,7 +190,10 @@ computed it. They are validated by `ViewNumberShape`, `GitOriginShape`,
   whose columns are the schema's top-level fields. Its values keep the
   datatypes that Parquet's types define. An `AvroFile` (object container
   file) and an `OrcFile` are captured the same way: one view, columns from
-  the schema's top-level fields, values typed by the schema.
+  the schema's top-level fields, values typed by the schema. A `JsonFile` is
+  one view whose columns are the top-level keys of its objects, and a
+  `JsonLinesFile` is the same with one row per line; both keep JSON's types.
+  An `XmlFile` has one view per kind of record element, with text values.
 - **View order.** `viewNumber` is the 1-based position of a view within its
   source, such as the worksheet order. Names can repeat and change, so they do
   not identify a view.
@@ -199,7 +202,10 @@ computed it. They are validated by `ViewNumberShape`, `GitOriginShape`,
   a work tree also records `gitCommit` (HEAD), `gitPath` (work-tree relative,
   using `/`) and `gitModified`. The optional `gitRepository` is the default
   remote's URL. `gitModified false` means the capture can be reproduced from
-  history. Commit, path and modification state are recorded together.
+  history. Commit and path are recorded together. A stored copy, such as an S3
+  object, can state its repository, commit and path in its metadata. The
+  capture step then records them without `gitModified`, unless it compared the
+  bytes with the commit: an absent `gitModified` means unknown, not unmodified.
 - **Suggested values.** A capture step may add a typed suggestion beside a
   captured value when a column-level rule is unambiguous, such as every value
   of a column being `Y` or `N`. The column records `suggestedDatatype`

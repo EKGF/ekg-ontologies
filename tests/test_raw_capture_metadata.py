@@ -22,6 +22,9 @@ TERMS = {
     RAW.ParquetFile: OWL.Class,
     RAW.AvroFile: OWL.Class,
     RAW.OrcFile: OWL.Class,
+    RAW.JsonFile: OWL.Class,
+    RAW.JsonLinesFile: OWL.Class,
+    RAW.XmlFile: OWL.Class,
     RAW.PostgresDumpFile: OWL.Class,
     RAW.MysqlDumpFile: OWL.Class,
     RAW.sourceType: OWL.DatatypeProperty,
@@ -63,7 +66,8 @@ class RawCaptureMetadataTests(unittest.TestCase):
     def test_file_formats_are_files(self):
         for cls in (
             RAW.CsvFile, RAW.TsvFile, RAW.ParquetFile, RAW.AvroFile,
-            RAW.OrcFile, RAW.PostgresDumpFile, RAW.MysqlDumpFile,
+            RAW.OrcFile, RAW.JsonFile, RAW.JsonLinesFile, RAW.XmlFile,
+            RAW.PostgresDumpFile, RAW.MysqlDumpFile,
         ):
             with self.subTest(cls=cls):
                 self.assertIn((cls, RDFS.subClassOf, RAW.File), self.ontology)
@@ -110,10 +114,15 @@ class RawCaptureMetadataTests(unittest.TestCase):
         self.assert_valid(self.git_file())
         self.assert_valid(self.git_file(gitCommit=Literal(SHA256_COMMIT)))
 
-    def test_repository_is_optional_but_commit_needs_path_and_state(self):
+    def test_repository_is_optional_but_commit_needs_path(self):
         self.assert_valid(self.git_file(gitRepository=None))
         self.assert_valid(self.git_file(gitPath=None), False)
-        self.assert_valid(self.git_file(gitModified=None), False)
+        self.assert_valid(self.git_file(gitCommit=None), False)
+
+    def test_modification_state_may_be_unknown_but_needs_a_commit(self):
+        self.assert_valid(self.git_file(gitModified=None))
+        self.assert_valid(
+            self.git_file(gitCommit=None, gitPath=None, gitRepository=None), False)
 
     def test_blob_alone_is_valid_outside_a_repository(self):
         data = Graph()
