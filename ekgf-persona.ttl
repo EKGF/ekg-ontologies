@@ -76,6 +76,16 @@ persona: rdf:type owl:Ontology ;
                 rdfs:isDefinedBy <https://ekgf.org/ontology/persona#> .
 
 
+###  https://ekgf.org/ontology/persona#partOfUseCase
+:partOfUseCase rdf:type owl:ObjectProperty ;
+    rdfs:subPropertyOf use-case:attachedTo ;
+    rdfs:domain :Persona ;
+    rdfs:range use-case:UseCase ;
+    rdfs:label "part of use case"@en ;
+    rdfs:comment "The one use case that owns this persona, if any. The persona is available in that use case and in every use case below it, and is deleted with its owner. It does not say that the persona is involved in the use case."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/persona#> .
+
+
 ###  https://ekgf.org/ontology/persona#involvedPersona
 :involvedPersona rdf:type owl:ObjectProperty ;
     rdfs:domain :UseCaseInvolvement ;
@@ -178,6 +188,54 @@ persona: rdf:type owl:Ontology ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/persona#> .
 
 #################################################################
+#    Ownership validation
+#################################################################
+:PersonaSingleUseCaseShape a sh:NodeShape ;
+    sh:targetSubjectsOf :partOfUseCase ;
+    sh:sparql [
+        sh:message "A persona must be part of a single use case, but this one is part of both {?useCase} and {?other}. Consider a use case above both as its owner."@en ;
+        sh:select """
+            PREFIX persona: <https://ekgf.org/ontology/persona#>
+            SELECT $this ?useCase ?other WHERE {
+                $this persona:partOfUseCase ?useCase , ?other .
+                FILTER (STR(?useCase) < STR(?other))
+            }
+        """
+    ] ;
+    rdfs:label "Persona Single Use Case Shape"@en ;
+    rdfs:comment "A persona must be part of a single use case, if any."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/persona#> .
+
+:PersonaAvailableBroaderShape a sh:NodeShape ;
+    sh:targetSubjectsOf :isSubPersonaOf ;
+    sh:sparql [
+        sh:message "This persona is a sub-persona of {?broader}, which belongs to {?broaderOwner}. Its own use case {?owner} neither owns nor inherits that persona."@en ;
+        sh:select """
+            PREFIX persona: <https://ekgf.org/ontology/persona#>
+            PREFIX use-case: <https://ekgf.org/ontology/use-case#>
+            SELECT DISTINCT $this ?owner ?broader ?broaderOwner WHERE {
+                $this persona:isSubPersonaOf ?broader ;
+                    persona:partOfUseCase ?owner .
+                ?broader persona:partOfUseCase ?broaderOwner .
+                FILTER NOT EXISTS { ?owner use-case:partOf* ?broaderOwner }
+            }
+        """
+    ] ;
+    rdfs:label "Persona Available Broader Shape"@en ;
+    rdfs:comment "A persona must be a sub-persona only of personas that its use case owns or inherits. Personas without an owner are not checked."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/persona#> .
+
+:PersonaValidUseCaseShape a sh:PropertyShape ;
+    sh:targetSubjectsOf :partOfUseCase ;
+    sh:path :partOfUseCase ;
+    sh:nodeKind sh:IRI ;
+    sh:class use-case:UseCase ;
+    sh:message "The use case that owns a persona must be a UseCase with an IRI."@en ;
+    rdfs:label "Persona Valid Use Case Shape"@en ;
+    rdfs:comment "The use case that owns a persona must be a UseCase with an IRI."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/persona#> .
+
+#################################################################
 #    Use case involvement validation
 #################################################################
 
@@ -220,6 +278,21 @@ persona: rdf:type owl:Ontology ;
 #################################################################
 #    Markdown explanations
 #################################################################
+
+:partOfUseCase annotation:markdownDescription """
+A use case can own personas. The use cases below it inherit them, so a persona is
+defined once, as high in the tree as it is needed.
+
+The personas that a use case owns and inherits form one hierarchy through
+`isSubPersonaOf`. A use case can plug its own personas into any part of the tree it
+inherits. This changes nothing for the use cases above it or beside it. The
+hierarchy is put together by a query up the tree and is not stored. The
+[guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/persona-ownership.md)
+has an example and the queries.
+
+When two branches of the tree need the same persona, do not copy it and do not
+give it two owners. Move it up to a use case that both branches are part of.
+"""@en .
 
 :UseCaseInvolvement annotation:markdownDescription """
 Use an involvement when something must be said about one persona in one use case.

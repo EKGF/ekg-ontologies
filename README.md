@@ -63,6 +63,8 @@ The Data Product Ontology is maintained in the separate
   use case go below and above each other, can be a root, and can have stories.
 - [Personas in use cases](docs/persona-involvement.md): identified involvements
   that deployment details, such as security roles, can refer to.
+- [Own and inherit personas](docs/persona-ownership.md): where a persona is
+  defined, and how one hierarchy is put together for a use case.
 - [Outcome relationships](docs/outcome-relationships.md): identified use-case
   contributions to shared outcomes, endpoint validation and summary inference.
 - [Raw data capture](docs/raw-data.md): captured literals, original source text,
