@@ -11,11 +11,11 @@ which is put together when it is needed and is not stored.
 | --- | --- |
 | `persona:partOfUseCase` | The use case that owns the persona. At most one. |
 | `persona:isSubPersonaOf` | A more general persona, which can belong to a use case higher up. |
-| `persona:involvedInUseCase` | The persona takes part in a use case. Any number. |
+| `story:playedBy` | The persona takes part in the use case of this story. Any number of stories. |
 
 The owner is the place where a persona is defined, and the persona is deleted with
-it. Being involved is a separate statement: see
-[Personas in use cases](persona-involvement.md). A container for the personas of a
+it. What a persona does is a separate matter, which follows from the
+[stories it plays](persona-stories.md). A container for the personas of a
 use case is not needed, because the owner already groups them.
 
 ## Example

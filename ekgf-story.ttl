@@ -146,6 +146,17 @@
 # 
 # https://ekgf.org/ontology/story#isMandatory
 
+:plays a owl:ObjectProperty ;
+    owl:inverseOf :playedBy ;
+    rdfs:domain persona:Persona ;
+    rdfs:range :Story ;
+    rdfs:label "plays"@en ;
+    rdfs:comment "Links a persona to a story it plays. Inverse of playedBy."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
+
+# A persona that plays a story is involved in the use case of that story.
+persona:involvedInUseCase owl:propertyChainAxiom ( :plays :partOfUseCase ) .
+
 :canHaveStories a owl:DatatypeProperty ;
     rdfs:domain use-case:UseCaseStereoType ;
     rdfs:range xsd:boolean ;
@@ -423,6 +434,27 @@ concept:GraphPatternPosition a owl:NamedIndividual ;
     sh:message "The use case of a story must be a UseCase with an IRI."@en ;
     rdfs:label "Story Valid Use Case Shape"@en ;
     rdfs:comment "The use case of a story must be a UseCase with an IRI. This also finds a use case that was deleted or never described."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
+
+:StoryAvailablePersonaShape a sh:NodeShape ;
+    sh:targetSubjectsOf :playedBy ;
+    sh:targetObjectsOf :plays ;
+    sh:sparql [
+        sh:message "This story is played by {?persona}, which belongs to {?owner}. The use case {?useCase} of the story neither owns nor inherits that persona."@en ;
+        sh:select """
+            PREFIX story: <https://ekgf.org/ontology/story#>
+            PREFIX persona: <https://ekgf.org/ontology/persona#>
+            PREFIX use-case: <https://ekgf.org/ontology/use-case#>
+            SELECT DISTINCT $this ?persona ?owner ?useCase WHERE {
+                $this story:playedBy|^story:plays ?persona ;
+                    story:partOfUseCase ?useCase .
+                ?persona persona:partOfUseCase ?owner .
+                FILTER NOT EXISTS { ?useCase use-case:partOf* ?owner }
+            }
+        """
+    ] ;
+    rdfs:label "Story Available Persona Shape"@en ;
+    rdfs:comment "A story must be played by a persona that its use case owns or inherits. A persona without an owner is not checked."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
 :StoryAllowedUseCaseShape a sh:NodeShape ;
@@ -876,6 +908,14 @@ cannot show that another one names a different use case.
 A use case can have stories unless its stereotype says `canHaveStories false`,
 for example because such use cases only group others. `StoryAllowedUseCaseShape`
 finds a story in a use case that opted out.
+
+## The persona of a story
+
+`playedBy` names the persona that is needed at least; a more specific persona can
+play the story too. Through its story, the persona is involved in the use case, and
+a reasoner derives that. The persona must be one that the use case owns or inherits.
+The [guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/persona-stories.md)
+has an example.
 
 ## Implementations and ownership
 

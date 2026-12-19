@@ -1,0 +1,85 @@
+# Personas play stories
+
+[Documentation index](../README.md#documentation)
+
+A persona takes part in a use case by playing its stories. This is the most
+important link between the two. It goes through the story:
+
+| Question | Link |
+| --- | --- |
+| What does the persona do, and where? | `story:playedBy` a persona, and `story:partOfUseCase` a use case |
+| Where is the persona defined? | `persona:partOfUseCase`, see [Own and inherit personas](persona-ownership.md) |
+
+`story:plays` is the inverse of `story:playedBy`. State either one.
+
+## Example
+
+```turtle
+@prefix persona: <https://ekgf.org/ontology/persona#> .
+@prefix story: <https://ekgf.org/ontology/story#> .
+@prefix use-case: <https://ekgf.org/ontology/use-case#> .
+@prefix ex: <https://example.test/> .
+
+ex:company a use-case:UseCase .
+ex:lending a use-case:UseCase ;
+    use-case:partOf ex:company .
+ex:loanApproval a use-case:UseCase ;
+    use-case:partOf ex:lending .
+
+ex:employee a persona:Persona ;
+    persona:partOfUseCase ex:company .
+ex:reviewer a persona:Persona ;
+    persona:partOfUseCase ex:lending ;
+    persona:isSubPersonaOf ex:employee .
+ex:seniorReviewer a persona:Persona ;
+    persona:partOfUseCase ex:loanApproval ;
+    persona:isSubPersonaOf ex:reviewer .
+
+ex:reportConflict a story:Story ;
+    story:partOfUseCase ex:company ;
+    story:playedBy ex:employee .
+ex:reviewApplication a story:Story ;
+    story:partOfUseCase ex:lending ;
+    story:playedBy ex:reviewer .
+ex:approveLoan a story:Story ;
+    story:partOfUseCase ex:loanApproval ;
+    story:playedBy ex:seniorReviewer .
+```
+
+## Who can play a story
+
+A story names the persona that is needed *at least*. A more specific persona can
+play it too. In the example, a Senior Reviewer approves loans, and can also review
+applications and report a conflict. A Reviewer cannot approve loans.
+
+This query finds every story that `?persona` can play:
+
+```sparql
+PREFIX persona: <https://ekgf.org/ontology/persona#>
+PREFIX story: <https://ekgf.org/ontology/story#>
+
+SELECT DISTINCT ?story ?useCase WHERE {
+    ?persona persona:isSubPersonaOf* ?required .
+    ?story story:playedBy|^story:plays ?required ;
+        story:partOfUseCase ?useCase .
+}
+```
+
+## Involvement follows from stories
+
+A reasoner that supports OWL property chains derives
+`ex:reviewer persona:involvedInUseCase ex:lending` from the story, so you do not
+state it twice. State `involvedInUseCase` yourself only for a persona without a
+story, such as a director of a legal entity who never uses the system.
+
+It is derived only for the persona that the story names, not for every persona
+that could play it. To record something about a persona in a use case, such as a
+security role, use an [identified involvement](persona-involvement.md).
+
+## Validation
+
+`StoryAvailablePersonaShape` in the [Story Ontology](../ekgf-story.ttl): a story
+must be played by a persona that its use case owns or inherits. A persona without
+an owner is not checked.
+
+`tests/test_persona_stories.py` runs the example and the query on this page.

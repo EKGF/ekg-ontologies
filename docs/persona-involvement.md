@@ -6,9 +6,9 @@ A persona can be related to a use case in three ways:
 
 | Relationship | Stated as | Use it when |
 | --- | --- | --- |
-| Direct link | `persona:involvedInUseCase` or its inverse `persona:involvesPersona` | you only need to say that the persona is involved |
+| [Through a story](persona-stories.md) | `story:playedBy` and `story:partOfUseCase` | the persona plays a story of the use case; this is the usual way |
+| Direct link | `persona:involvedInUseCase` or its inverse `persona:involvesPersona` | the persona is involved but plays no story |
 | Identified involvement | `persona:UseCaseInvolvement` | something must be said about this persona in this use case |
-| Through a story | `story:playedBy` and `story:partOfUseCase` | the persona plays a story of the use case |
 
 ## Identify the involvement
 
@@ -66,7 +66,7 @@ SELECT DISTINCT ?persona ?useCase WHERE {
     {
         ?persona persona:involvedInUseCase|^persona:involvesPersona ?useCase .
     } UNION {
-        ?story story:playedBy ?persona ;
+        ?story story:playedBy|^story:plays ?persona ;
             story:partOfUseCase ?useCase .
     }
     FILTER NOT EXISTS {
