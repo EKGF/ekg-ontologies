@@ -98,7 +98,8 @@ the ontology IRI without `#`; its declared term namespace retains `#`.
   and the stereotype of each use case. The root stereotype is `Enterprise`
   (`UseCaseStereoTypeEnterprise`, slug `enterprise`). A use case
   has one parent (`isPartOf`) and can be a shared component of others
-  (`isUsedIn`); `UseCaseTreeShape` validates the tree. Everything else
+  (`isUsedIn`). Three shapes validate the tree: `UseCaseSingleParentShape`,
+  `UseCaseAcyclicShape` and `UseCaseValidParentShape`. Everything else
   attaches to a use case from its own ontology; see
   [attaching your own things](attaching-to-use-cases.md).
 - [Story](../ekgf-story.ttl), `ekg-story`: stories, their inputs and

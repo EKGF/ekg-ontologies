@@ -221,16 +221,10 @@ use-case:UseCaseStereoTypeApplication rdf:type owl:NamedIndividual ,
 
 <https://ekgf.org/ontology/use-case#> a sh:ShapesGraph .
 
-use-case:UseCaseTreeShape a sh:NodeShape ;
+use-case:UseCaseSingleParentShape a sh:NodeShape ;
     sh:targetSubjectsOf use-case:isPartOf ;
-    sh:property [
-        sh:path use-case:isPartOf ;
-        sh:nodeKind sh:IRI ;
-        sh:class use-case:UseCase ;
-        sh:message "The parent of a use case must be the IRI of a UseCase."@en
-    ] ;
     sh:sparql [
-        sh:message "A use case has one parent, but this one is part of both {?parent} and {?other}. Keep one and record other uses with isUsedIn."@en ;
+        sh:message "A use case must have a single parent, but this one is part of both {?parent} and {?other}. Keep one and record other uses with isUsedIn."@en ;
         sh:select """
             PREFIX use-case: <https://ekgf.org/ontology/use-case#>
             SELECT $this ?parent ?other WHERE {
@@ -238,15 +232,32 @@ use-case:UseCaseTreeShape a sh:NodeShape ;
                 FILTER (STR(?parent) < STR(?other))
             }
         """
-    ] , [
-        sh:message "A use case cannot be part of itself, directly or through its parents."@en ;
+    ] ;
+    rdfs:label "Use Case Single Parent Shape"@en ;
+    rdfs:comment "A use case must have a single parent. A use case without a parent is a root."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:UseCaseAcyclicShape a sh:NodeShape ;
+    sh:targetSubjectsOf use-case:isPartOf ;
+    sh:sparql [
+        sh:message "A use case must not be part of itself, directly or through its parents."@en ;
         sh:select """
             PREFIX use-case: <https://ekgf.org/ontology/use-case#>
             SELECT $this WHERE { $this use-case:isPartOf+ $this . }
         """
     ] ;
-    rdfs:label "Use Case Tree Shape"@en ;
-    rdfs:comment "Validates that a use case has at most one parent, that the parent is a UseCase IRI, and that the tree has no cycles."@en ;
+    rdfs:label "Use Case Acyclic Shape"@en ;
+    rdfs:comment "A use case must not be part of itself, directly or through its parents."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:UseCaseValidParentShape a sh:PropertyShape ;
+    sh:targetSubjectsOf use-case:isPartOf ;
+    sh:path use-case:isPartOf ;
+    sh:nodeKind sh:IRI ;
+    sh:class use-case:UseCase ;
+    sh:message "The parent of a use case must be a UseCase with an IRI."@en ;
+    rdfs:label "Use Case Valid Parent Shape"@en ;
+    rdfs:comment "The parent of a use case must be a UseCase with an IRI. This also finds a parent that was deleted or never described."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
 
 #################################################################
@@ -326,7 +337,7 @@ ex:identityCheck use-case:isPartOf ex:customerManagement ;
 ```
 
 Two datasets can each be valid and still name different parents for the same use
-case. `UseCaseTreeShape` reports this when they are validated together, not when
+case. `UseCaseSingleParentShape` reports this when they are validated together, not when
 they are validated one by one.
 
 The property is not declared functional. A reasoner would then conclude that two
@@ -343,11 +354,11 @@ is deleted, the component stays. Do not delete the home of a component that is
 still used elsewhere; move the component to another home first.
 """@en .
 
-use-case:UseCaseTreeShape annotation:markdownDescription """
+use-case:UseCaseSingleParentShape annotation:markdownDescription """
 Validate all datasets that describe the same use cases together. A dataset on its
 own cannot show that another one gives a different parent.
 
-A second parent is reported with both parents named, so you can decide which one
-to keep. The shape does not choose one. A use case without a parent is valid: it
-is the root of a tree. `isUsedIn` is not limited.
+Both parents are named in the result, so you can decide which one to keep. The
+shape does not choose one. A use case without a parent is valid: it is the root
+of a tree. `isUsedIn` is not limited.
 """@en .

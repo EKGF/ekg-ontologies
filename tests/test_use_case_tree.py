@@ -29,11 +29,12 @@ class UseCaseTreeTests(unittest.TestCase):
     def results(self, data, inference="none"):
         _, report, _ = validate(data, shacl_graph=self.ontology, inference=inference,
                                 do_owl_imports=False)
-        return {(report.value(result, SH.focusNode), str(report.value(result, SH.resultMessage)))
+        return {(report.value(result, SH.focusNode), report.value(result, SH.sourceShape),
+                 str(report.value(result, SH.resultMessage)))
                 for result in report.subjects(RDF.type, SH.ValidationResult)}
 
-    def focus_nodes(self, data, **options):
-        return {node for node, _ in self.results(data, **options)}
+    def failures(self, data, **options):
+        return {(node, shape) for node, shape, _ in self.results(data, **options)}
 
     def test_a_tree_and_its_root_are_valid(self):
         data = self.tree((EX.child, EX.parent), (EX.sibling, EX.parent), (EX.parent, EX.root))
@@ -41,8 +42,8 @@ class UseCaseTreeTests(unittest.TestCase):
 
     def test_a_second_parent_is_reported_once_and_names_both(self):
         data = self.tree((EX.child, EX.parent), (EX.child, EX.other))
-        (node, message), = self.results(data)
-        self.assertEqual(node, EX.child)
+        (node, shape, message), = self.results(data)
+        self.assertEqual((node, shape), (EX.child, USE_CASE.UseCaseSingleParentShape))
         self.assertIn(str(EX.parent), message)
         self.assertIn(str(EX.other), message)
 
@@ -53,7 +54,8 @@ class UseCaseTreeTests(unittest.TestCase):
             graph += self.tree((EX.child, parent))
             self.assertEqual(self.results(graph), set())
             merged += graph
-        self.assertEqual(self.focus_nodes(merged), {EX.child})
+        self.assertEqual(self.failures(merged),
+                         {(EX.child, USE_CASE.UseCaseSingleParentShape)})
 
     def test_datasets_agreeing_on_the_parent_do_not_conflict(self):
         merged = self.tree((EX.child, EX.parent)) + self.tree((EX.child, EX.parent))
@@ -65,7 +67,8 @@ class UseCaseTreeTests(unittest.TestCase):
             (((EX.a, EX.b), (EX.b, EX.c), (EX.c, EX.a)), {EX.a, EX.b, EX.c}),
         ):
             with self.subTest(members=members):
-                self.assertEqual(self.focus_nodes(self.tree(*links)), members)
+                self.assertEqual(self.failures(self.tree(*links)),
+                                 {(member, USE_CASE.UseCaseAcyclicShape) for member in members})
 
     def test_the_parent_is_a_use_case_iri(self):
         for parent in (Literal("parent"), BNode(), EX.unknown):
@@ -73,12 +76,14 @@ class UseCaseTreeTests(unittest.TestCase):
                 data = Graph()
                 data.add((EX.child, RDF.type, USE_CASE.UseCase))
                 data.add((EX.child, USE_CASE.isPartOf, parent))
-                self.assertEqual(self.focus_nodes(data), {EX.child})
+                self.assertEqual(self.failures(data),
+                                 {(EX.child, USE_CASE.UseCaseValidParentShape)})
 
     def test_an_untyped_child_is_still_checked(self):
         data = self.tree((EX.child, EX.parent), (EX.child, EX.other))
         data.remove((EX.child, RDF.type, None))
-        self.assertIn(EX.child, self.focus_nodes(data))
+        self.assertEqual(self.failures(data),
+                         {(EX.child, USE_CASE.UseCaseSingleParentShape)})
 
     def test_a_shared_component_has_one_parent_and_many_uses(self):
         data = self.tree((EX.component, EX.home))
@@ -91,9 +96,16 @@ class UseCaseTreeTests(unittest.TestCase):
     def test_conflicting_parents_are_not_merged_by_reasoning(self):
         self.assertNotIn((USE_CASE.isPartOf, RDF.type, OWL.FunctionalProperty), self.ontology)
 
-    def test_shape_is_documented(self):
-        for predicate in (RDFS.label, RDFS.comment):
-            self.assertTrue(list(self.ontology.objects(USE_CASE.UseCaseTreeShape, predicate)))
+    def test_each_quality_has_its_own_documented_shape(self):
+        shapes = {shape for kind in (SH.NodeShape, SH.PropertyShape)
+                  for shape in self.ontology.subjects(RDF.type, kind)}
+        self.assertEqual(shapes, {USE_CASE.UseCaseSingleParentShape,
+                                  USE_CASE.UseCaseAcyclicShape,
+                                  USE_CASE.UseCaseValidParentShape})
+        for shape in shapes:
+            for predicate in (RDFS.label, RDFS.comment):
+                with self.subTest(shape=shape, predicate=predicate):
+                    self.assertTrue(list(self.ontology.objects(shape, predicate)))
         self.assertIn((URIRef(str(USE_CASE)), RDF.type, SH.ShapesGraph), self.ontology)
 
 
