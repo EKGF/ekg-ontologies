@@ -148,7 +148,8 @@ the ontology IRI without `#`; its declared term namespace retains `#`.
 - [Persona](../ekgf-persona.ttl), `ekg-persona`: personas that play
   stories, and their identified
   [involvement in use cases](persona-involvement.md). A use case can
-  [own personas and inherit them](persona-ownership.md).
+  [own personas and inherit them](persona-ownership.md), and personas
+  [play its stories](persona-stories.md).
 - [Outcome](../ekgf-outcome.ttl), `ekg-outcome`: outcomes that use cases
   and stories contribute to, and identified use-case contribution relationships.
   [Outcome relationships](outcome-relationships.md) have one source use case,
