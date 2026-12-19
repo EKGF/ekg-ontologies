@@ -10,8 +10,6 @@ important link between the two. It goes through the story:
 | What does the persona do, and where? | `story:playedBy` a persona, and `story:partOfUseCase` a use case |
 | Where is the persona defined? | `persona:partOfUseCase`, see [Own and inherit personas](persona-ownership.md) |
 
-`story:plays` is the inverse of `story:playedBy`. State either one.
-
 ## Example
 
 ```turtle
@@ -60,7 +58,7 @@ PREFIX story: <https://ekgf.org/ontology/story#>
 
 SELECT DISTINCT ?story ?useCase WHERE {
     ?persona persona:isSubPersonaOf* ?required .
-    ?story story:playedBy|^story:plays ?required ;
+    ?story story:playedBy ?required ;
         story:partOfUseCase ?useCase .
 }
 ```

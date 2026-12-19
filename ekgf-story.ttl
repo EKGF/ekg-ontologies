@@ -146,16 +146,8 @@
 # 
 # https://ekgf.org/ontology/story#isMandatory
 
-:plays a owl:ObjectProperty ;
-    owl:inverseOf :playedBy ;
-    rdfs:domain persona:Persona ;
-    rdfs:range :Story ;
-    rdfs:label "plays"@en ;
-    rdfs:comment "Links a persona to a story it plays. Inverse of playedBy."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
-
 # A persona that plays a story is involved in the use case of that story.
-persona:involvedInUseCase owl:propertyChainAxiom ( :plays :partOfUseCase ) .
+persona:involvedInUseCase owl:propertyChainAxiom ( [ owl:inverseOf :playedBy ] :partOfUseCase ) .
 
 :canHaveStories a owl:DatatypeProperty ;
     rdfs:domain use-case:UseCaseStereoType ;
@@ -438,7 +430,6 @@ concept:GraphPatternPosition a owl:NamedIndividual ;
 
 :StoryAvailablePersonaShape a sh:NodeShape ;
     sh:targetSubjectsOf :playedBy ;
-    sh:targetObjectsOf :plays ;
     sh:sparql [
         sh:message "This story is played by {?persona}, which belongs to {?owner}. The use case {?useCase} of the story neither owns nor inherits that persona."@en ;
         sh:select """
@@ -446,7 +437,7 @@ concept:GraphPatternPosition a owl:NamedIndividual ;
             PREFIX persona: <https://ekgf.org/ontology/persona#>
             PREFIX use-case: <https://ekgf.org/ontology/use-case#>
             SELECT DISTINCT $this ?persona ?owner ?useCase WHERE {
-                $this story:playedBy|^story:plays ?persona ;
+                $this story:playedBy ?persona ;
                     story:partOfUseCase ?useCase .
                 ?persona persona:partOfUseCase ?owner .
                 FILTER NOT EXISTS { ?useCase use-case:partOf* ?owner }

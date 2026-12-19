@@ -66,7 +66,7 @@ SELECT DISTINCT ?persona ?useCase WHERE {
     {
         ?persona persona:involvedInUseCase|^persona:involvesPersona ?useCase .
     } UNION {
-        ?story story:playedBy|^story:plays ?persona ;
+        ?story story:playedBy ?persona ;
             story:partOfUseCase ?useCase .
     }
     FILTER NOT EXISTS {

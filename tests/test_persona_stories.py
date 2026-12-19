@@ -5,7 +5,7 @@ import unittest
 
 from owlrl import DeductiveClosure, OWLRL_Semantics
 from pyshacl import validate
-from rdflib import Graph, Namespace, RDF
+from rdflib import Graph, Namespace, RDF, URIRef
 from rdflib.namespace import OWL
 
 from test_governance_registry import ERROR, EX, ROOT, turtle
@@ -37,17 +37,6 @@ class PersonaStoryTests(unittest.TestCase):
         DeductiveClosure(OWLRL_Semantics).expand(graph)
         return graph
 
-    def test_plays_is_the_inverse_of_played_by(self):
-        self.assertIn((STORY.plays, OWL.inverseOf, STORY.playedBy), self.story)
-        for triple, inverse in (
-            ((EX.story, STORY.playedBy, EX.persona), (EX.persona, STORY.plays, EX.story)),
-            ((EX.persona, STORY.plays, EX.story), (EX.story, STORY.playedBy, EX.persona)),
-        ):
-            with self.subTest(triple=triple):
-                data = Graph()
-                data.add(triple)
-                self.assertIn(inverse, self.reason(data))
-
     def test_playing_a_story_is_involvement_in_its_use_case(self):
         data = Graph()
         data.add((EX.story, STORY.playedBy, EX.persona))
@@ -62,7 +51,11 @@ class PersonaStoryTests(unittest.TestCase):
     def test_involvement_invents_no_story(self):
         data = Graph()
         data.add((EX.persona, PERSONA.involvedInUseCase, EX.useCase))
-        self.assertEqual(list(self.reason(data).objects(EX.persona, STORY.plays)), [])
+        self.assertEqual(list(self.reason(data).subjects(STORY.playedBy, EX.persona)), [])
+
+    def test_the_story_states_its_persona_in_one_direction_only(self):
+        self.assertEqual([term for term in self.story.subjects(OWL.inverseOf, STORY.playedBy)
+                          if isinstance(term, URIRef)], [])
 
     def test_a_story_uses_an_owned_or_inherited_persona(self):
         self.assertEqual(self.failures(self.example), set())
@@ -81,19 +74,6 @@ class PersonaStoryTests(unittest.TestCase):
         data = Graph()
         data += self.example
         data.set((EX.reviewApplication, STORY.playedBy, EX.seniorReviewer))
-        self.assertEqual(self.failures(data),
-                         {(EX.reviewApplication, STORY.StoryAvailablePersonaShape)})
-
-    def test_either_direction_is_checked_and_found(self):
-        data = Graph()
-        data += self.example
-        data.remove((EX.reviewApplication, STORY.playedBy, None))
-        data.add((EX.reviewer, STORY.plays, EX.reviewApplication))
-        self.assertEqual(self.failures(data), set())
-        rows = data.query(self.query, initBindings={"persona": EX.reviewer})
-        self.assertIn(EX.reviewApplication, {row.story for row in rows})
-        data.remove((EX.reviewer, STORY.plays, None))
-        data.add((EX.seniorReviewer, STORY.plays, EX.reviewApplication))
         self.assertEqual(self.failures(data),
                          {(EX.reviewApplication, STORY.StoryAvailablePersonaShape)})
 
