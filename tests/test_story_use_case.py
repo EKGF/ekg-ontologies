@@ -1,5 +1,6 @@
 """A story is an exclusive part of exactly one use case."""
 
+import re
 import unittest
 
 from owlrl import DeductiveClosure, OWLRL_Semantics
@@ -13,6 +14,7 @@ from test_governance_registry import ERROR, EX, turtle
 STORY = Namespace("https://ekgf.org/ontology/story#")
 USE_CASE = Namespace("https://ekgf.org/ontology/use-case#")
 SH = Namespace("http://www.w3.org/ns/shacl#")
+ANNOTATION = Namespace("https://ekgf.org/ontology/annotation#")
 SHAPES = {STORY.StoryInUseCaseShape, STORY.StorySingleUseCaseShape,
           STORY.StoryValidUseCaseShape}
 
@@ -54,6 +56,7 @@ class StoryUseCaseTests(unittest.TestCase):
         self.assertEqual(shape, STORY.StorySingleUseCaseShape)
         self.assertIn(str(EX.first), message)
         self.assertIn(str(EX.second), message)
+        self.assertIn("a new use case", message)
 
     def test_the_use_case_is_a_use_case_iri(self):
         for node in (Literal("use case"), BNode(), EX.unknown):
@@ -79,6 +82,18 @@ class StoryUseCaseTests(unittest.TestCase):
 
     def test_conflicting_use_cases_are_not_merged_by_reasoning(self):
         self.assertNotIn((STORY.partOfUseCase, RDF.type, OWL.FunctionalProperty), self.story)
+
+    def test_documented_reuse_example_is_valid(self):
+        text = str(self.story.value(STORY.partOfUseCase, ANNOTATION.markdownDescription))
+        example, = re.findall(r"```turtle\n(.*?)```", text, re.DOTALL)
+        data = Graph().parse(data=example, format="turtle")
+        for shapes in (self.story, self.use_case):
+            conforms, _, report = validate(data, shacl_graph=shapes, do_owl_imports=False)
+            self.assertTrue(conforms, report)
+        self.assertEqual(set(data.objects(EX.verifyIdentity, STORY.partOfUseCase)),
+                         {EX.identityCheck})
+        self.assertEqual(set(data.objects(EX.identityCheck, USE_CASE.usedIn)),
+                         {EX.accountOpening, EX.loanApplication})
 
     def test_shapes_are_documented(self):
         for shape in SHAPES:
