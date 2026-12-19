@@ -27,6 +27,43 @@ IRIs, so each needs its own decision. Do not add to this list:
 
 `tests/test_naming.py` checks the rule and this list.
 
+## One direction is enough
+
+Define a link in one direction only. An inverse states the same fact twice:
+
+- It ties ontologies closer together than needed.
+- A reasoner adds an extra triple for every use of the link.
+- Every query and shape has to allow for both directions.
+
+SPARQL and SHACL can follow a link backwards without an inverse, for example with
+`^story:playedBy`. Put the link on the side that depends on the other: a story
+names its persona, and an outcome names its use case.
+
+These pairs already exist. Removing one changes published IRIs, so each needs its
+own decision. Do not add to this table:
+
+| Ontology | Predicate | Inverse |
+| --- | --- | --- |
+| Concept | `concept` | `hasManifestation` |
+| Concept | `usesConcept` | `usedInUseCase` |
+| Maturity model | `hasLevel` | `levelInModel` |
+| Maturity model | `hasPillar` | `pillarInModel` |
+| Outcome | `outcomeLink` | `useCase` |
+| Persona | `involvesPersona` | `involvedInUseCase` |
+| Persona | `hasInvolvement` | `useCase` |
+| Raw | `hasColumn` | `isColumnInView` |
+| Raw | `hasView` | `isViewIn` |
+| Specification by example | `dataset` | `isDependedOnInState` |
+| Specification by example | `given` | `isGivenStateOf` |
+| Specification by example | `hasDataset` | `isUsedInGraph` |
+| Specification by example | `hasGraph` | `isGraphInState` |
+| Specification by example | `hasScenario` | `validates` |
+| Specification by example | `storyParametersForScenario` | `when` |
+| Story service | `hasParameter` | `parameterFor` |
+| Story | `implementationOf` | `implementedBy` |
+
+`tests/test_naming.py` checks this table.
+
 ## How the use case links got their names
 
 | Predicate | Meaning | If the use case is deleted | In a drawing of the tree |
