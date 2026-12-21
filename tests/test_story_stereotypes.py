@@ -146,7 +146,7 @@ class StoryStereotypeTests(unittest.TestCase):
         data = Graph()
         data.add((EX.sameResource, RDF.type, STORY.Story))
         data.add((EX.sameResource, RDF.type, STORY.StoryImplementation))
-        data.add((EX.sameResource, STORY.implementationOf, EX.owner))
+        data.add((EX.owner, STORY.implementedBy, EX.sameResource))
         self.assert_valid(data, False)
         graph = self.ontology + data
         DeductiveClosure(OWLRL_Semantics).expand(graph)

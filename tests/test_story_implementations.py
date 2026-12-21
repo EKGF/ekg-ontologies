@@ -40,22 +40,14 @@ class StoryImplementationTests(unittest.TestCase):
         graph.add((EX.implementation, RDF.type, STORY.StoryImplementation))
         return graph
 
-    def test_canonical_relationship_infers_its_inverse_and_endpoint_types(self):
-        for assertion, inverse in (
-            ((EX.story, STORY.implementedBy, EX.implementation),
-             (EX.implementation, STORY.implementationOf, EX.story)),
-            ((EX.implementation, STORY.implementationOf, EX.story),
-             (EX.story, STORY.implementedBy, EX.implementation)),
-        ):
-            with self.subTest(assertion=assertion):
-                data = Graph()
-                data.add(assertion)
-                graph = self.reason(data)
-                self.assertIn(inverse, graph)
-                self.assertIn((EX.story, RDF.type, STORY.Story), graph)
-                self.assertIn((EX.implementation, RDF.type,
-                               STORY.StoryImplementation), graph)
-                self.assertFalse(list(graph.objects(None, ERROR)))
+    def test_the_relationship_infers_its_endpoint_types(self):
+        data = Graph()
+        data.add((EX.story, STORY.implementedBy, EX.implementation))
+        self.assert_valid(data)
+        graph = self.reason(data)
+        self.assertIn((EX.story, RDF.type, STORY.Story), graph)
+        self.assertIn((EX.implementation, RDF.type, STORY.StoryImplementation), graph)
+        self.assertFalse(list(graph.objects(None, ERROR)))
 
     def test_one_story_can_have_zero_or_several_distinct_implementations(self):
         data = Graph()
@@ -78,18 +70,6 @@ class StoryImplementationTests(unittest.TestCase):
         data.add((EX.firstStory, OWL.differentFrom, EX.secondStory))
         self.assertTrue(list(self.reason(data).objects(None, ERROR)))
 
-    def test_forward_inverse_and_repeated_owner_assertions_are_valid(self):
-        assertions = (
-            (EX.story, STORY.implementedBy, EX.implementation),
-            (EX.implementation, STORY.implementationOf, EX.story),
-        )
-        for selected in ((assertions[0],), (assertions[1],), assertions):
-            with self.subTest(assertions=selected):
-                data = self.fixture()
-                for triple in selected:
-                    data.add(triple)
-                self.assert_valid(data)
-
     def test_missing_owner_is_rejected_for_base_class_and_subclasses(self):
         for kind in (STORY.StoryImplementation, STORY.NamedStatementImplementation,
                      STORY.ApiProxyImplementation, STORY.WorkflowImplementation,
@@ -104,40 +84,20 @@ class StoryImplementationTests(unittest.TestCase):
         data.add((EX.implementation, STORY.implementationType, Literal("NamedStatement")))
         self.assert_valid(data, False, inference="none")
 
-    def test_multiple_owners_are_rejected_in_either_or_both_directions(self):
-        for first_forward, second_forward in ((True, True), (False, False),
-                                              (True, False)):
-            with self.subTest(first_forward=first_forward, second_forward=second_forward):
-                data = self.fixture()
-                data.remove((EX.implementation, RDF.type, None))
-                data.add((EX.otherStory, RDF.type, STORY.Story))
-                for owner, forward in ((EX.story, first_forward),
-                                       (EX.otherStory, second_forward)):
-                    data.add((owner, STORY.implementedBy, EX.implementation)
-                             if forward else
-                             (EX.implementation, STORY.implementationOf, owner))
-                # Predicate targets must enforce ownership before type inference.
-                self.assert_valid(data, False, inference="none")
+    def test_multiple_owners_are_rejected(self):
+        data = self.fixture()
+        data.remove((EX.implementation, RDF.type, None))
+        data.add((EX.otherStory, RDF.type, STORY.Story))
+        data.add((EX.story, STORY.implementedBy, EX.implementation))
+        self.assert_valid(data, inference="none")
+        data.add((EX.otherStory, STORY.implementedBy, EX.implementation))
+        # Predicate targets must enforce ownership before type inference.
+        self.assert_valid(data, False, inference="none")
 
-    def test_rdfs_inference_accepts_relationships_without_explicit_endpoint_types(self):
-        for assertion in (
-            (EX.story, STORY.implementedBy, EX.implementation),
-            (EX.implementation, STORY.implementationOf, EX.story),
-        ):
-            with self.subTest(assertion=assertion):
-                data = Graph()
-                data.add(assertion)
-                self.assert_valid(data)
-
-    def test_literal_owner_or_implementation_is_rejected(self):
-        for assertion in (
-            (EX.implementation, STORY.implementationOf, Literal("owner")),
-            (EX.story, STORY.implementedBy, Literal("implementation")),
-        ):
-            with self.subTest(assertion=assertion):
-                data = self.fixture()
-                data.add(assertion)
-                self.assert_valid(data, False)
+    def test_literal_implementation_is_rejected(self):
+        data = self.fixture()
+        data.add((EX.story, STORY.implementedBy, Literal("implementation")))
+        self.assert_valid(data, False)
 
     def test_retired_has_implementation_is_rejected_even_with_a_canonical_link(self):
         self.assertNotIn((STORY.hasImplementation, RDF.type, OWL.ObjectProperty),
@@ -161,7 +121,7 @@ class StoryImplementationTests(unittest.TestCase):
                     snapshot = dataset.graph(name)
                     snapshot.add((owner, RDF.type, STORY.Story))
                     snapshot.add((EX.implementation, RDF.type, STORY.StoryImplementation))
-                    snapshot.add((EX.implementation, STORY.implementationOf, owner))
+                    snapshot.add((owner, STORY.implementedBy, EX.implementation))
                     self.assert_valid(snapshot)
                     merged += snapshot
                 self.assert_valid(merged, same_story)

@@ -116,8 +116,7 @@ the ontology IRI without `#`; its declared term namespace retains `#`.
   [story stereotypes](story-stereotypes.md) classify primary purpose through an
   extensible vocabulary. Typed story-owned usages reference
   shared concepts; see [concept usages and migration](story-concept-usages.md).
-  `implementedBy` and its inverse
-  `implementationOf` link each implementation to exactly one story;
+  `implementedBy` links each implementation to exactly one story;
   a story can have several implementations. The ontology includes SHACL
   ownership validation and Markdown migration and snapshot-validation guidance.
   `expectedUsageRole` maps statement positions to usage roles, and
@@ -154,8 +153,7 @@ the ontology IRI without `#`; its declared term namespace retains `#`.
   and stories contribute to, and identified use-case contribution relationships.
   [Outcome relationships](outcome-relationships.md) have one source use case,
   one target outcome, optional contribution text and SHACL validation.
-  `outcomeLink` navigates from the use case to them; `hasOutcome` provides an
-  OWL-derived unqualified summary.
+  `hasOutcome` provides an OWL-derived unqualified summary.
 - [Capability](../ekgf-capability.ttl), `ekg-capability`: business
   capabilities.
 - [DataOps](../ekgf-dataops.ttl), `ekg-dataops`: pipelines and load

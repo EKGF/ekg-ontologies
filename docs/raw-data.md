@@ -64,7 +64,7 @@ original text and an interpreted value is also present in the
 | `raw:valueOf` | Each value occurrence identifies exactly one source `Row`. |
 | `raw:forColumn` | Each value occurrence identifies exactly one physical `Column`. |
 | `raw:isRowInView` | Each row belongs to exactly one `View`. |
-| `raw:hasColumn` / `raw:isColumnInView` | Each column belongs to exactly one view. Assert either direction or both consistently. |
+| `raw:hasColumn` | Each column belongs to exactly one view. |
 
 Domains and ranges infer the endpoint classes. A view can contain many columns;
 one column can have value occurrences from many rows. A column is specific to
@@ -73,8 +73,7 @@ the headers or mapped predicates match. The model permits IRIs and blank nodes
 for these resources.
 
 The row and column of an occurrence must belong to the same view. Validation
-counts both column-membership directions and counts a repeated link to the same
-view once. It rejects missing or multiple rows, columns, or containing views,
+rejects missing or multiple rows, columns, or containing views,
 nonresource endpoints, and mismatched row/column views. `NullValue` occurrences
 have the same location requirements as literal-bearing occurrences.
 
@@ -130,7 +129,7 @@ each demonstrated field. Column types are inferred from `hasColumn` and
 conflicts, missing or multiple literals, nonliteral payloads, optional source
 text, subclass coverage, inference, and standard SHACL meta-validation.
 `tests/test_raw_locations.py` validates the complete example and tests required
-locations, both membership directions, view consistency, untyped and subclassed
+locations, view consistency, untyped and subclassed
 resources, and distinct columns sharing a mapping.
 
 ## Validation and migration
@@ -147,8 +146,7 @@ targets `Value` instances and subclasses, plus subjects using `literalValue`,
 metadata cannot bypass content or location checks. `ValueLocationShape`,
 `RowLocationShape`, and `ColumnLocationShape` check the physical location and
 the shared view. All four shapes and their nested constraints belong to the
-Raw Data Ontology's shapes graph. Column membership is validated with SHACL paths
-in either direction; RDFS inference suffices without an OWL inverse closure.
+Raw Data Ontology's shapes graph. RDFS inference suffices; no OWL reasoning is needed.
 
 Existing value occurrences without content now fail validation. Add their
 source-supplied `literalValue`, or explicitly classify actual source nulls as
@@ -165,7 +163,7 @@ assign columns by joining mapped predicates alone; that can select several
 columns or columns from unrelated views. Missing or ambiguous correspondence
 requires recapturing or resolving the source metadata, not a guessed mapping.
 
-OWL describes content alternatives, endpoint classes, inverse membership, and
+OWL describes content alternatives, endpoint classes, and
 cardinalities. Functional relationships can equate conflicting row, column,
 or view IRIs under OWL semantics. Validate a coherent capture context before
 running OWL identity reasoning; the SHACL checks compare supplied resource

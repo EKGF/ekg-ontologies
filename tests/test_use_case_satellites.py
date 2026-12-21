@@ -21,9 +21,7 @@ PROJECT = Namespace("https://example.test/ontology/project#")
 RELATIONSHIP = URIRef("urn:uuid:fa48a552-6f45-4f01-872e-0146622295d6")
 SATELLITES = {"outcome": OUTCOME, "persona": PERSONA, "concept": CONCEPT, "story": STORY}
 MOVED = {
-    "outcomeLink": OUTCOME, "hasOutcome": OUTCOME,
-    "involvesPersona": PERSONA, "involvedInUseCase": PERSONA,
-    "usesConcept": CONCEPT, "usedInUseCase": CONCEPT, "ownsConceptSet": CONCEPT,
+    "hasOutcome": OUTCOME, "involvedInUseCase": PERSONA, "usedInUseCase": CONCEPT, "ownsConceptSet": CONCEPT,
 }
 
 
@@ -94,38 +92,32 @@ class UseCaseSatelliteTests(unittest.TestCase):
         graph = self.use_case + self.data
         self.assertEqual(self.attached(graph), set())
 
-    def test_every_kind_of_satellite_is_found_in_either_direction(self):
+    def test_every_kind_of_satellite_is_found(self):
         ontologies = self.use_case + self.project + self.data
         for satellite in self.satellites.values():
             ontologies += satellite
-        for forward in (False, True):
-            with self.subTest(forward=forward):
-                data = Graph()
-                data.add((EX.story, STORY.partOfUseCase, EX.caseReview))
-                for node, link in ((EX.child, USE_CASE.partOf), (EX.shared, USE_CASE.usedIn)):
-                    data.add((node, RDF.type, USE_CASE.UseCase))
-                    data.add((node, link, EX.caseReview))
-                data.add((RELATIONSHIP, OUTCOME.targetOutcome, EX.outcome))
-                for satellite, link, inverse in (
-                    (EX.reviewer, PERSONA.involvedInUseCase, PERSONA.involvesPersona),
-                    (EX.customer, CONCEPT.usedInUseCase, CONCEPT.usesConcept),
-                    (RELATIONSHIP, OUTCOME.useCase, OUTCOME.outcomeLink),
-                ):
-                    data.add((EX.caseReview, inverse, satellite) if forward
-                             else (satellite, link, EX.caseReview))
-                expected = {EX.portalRenewal, EX.story, EX.reviewer, EX.customer,
-                            RELATIONSHIP}
-                graph = ontologies + data
-                self.assertEqual(self.attached(graph), expected)
-                DeductiveClosure(OWLRL_Semantics).expand(graph)
-                self.assertEqual(set(graph.subjects(USE_CASE.attachedTo, EX.caseReview)),
-                                 expected | {EX.child, EX.shared})
-                self.assertEqual(set(graph.subjects(USE_CASE.usedIn, EX.caseReview)),
-                                 {EX.customer, EX.shared})
-                self.assertEqual(set(graph.subjects(USE_CASE.partOf, EX.caseReview)),
-                                 {EX.child})
-                self.assertIn((EX.caseReview, OUTCOME.hasOutcome, EX.outcome), graph)
-                self.assertFalse(list(graph.objects(None, ERROR)))
+        data = Graph()
+        data.add((EX.story, STORY.partOfUseCase, EX.caseReview))
+        for node, link in ((EX.child, USE_CASE.partOf), (EX.shared, USE_CASE.usedIn)):
+            data.add((node, RDF.type, USE_CASE.UseCase))
+            data.add((node, link, EX.caseReview))
+        data.add((RELATIONSHIP, OUTCOME.targetOutcome, EX.outcome))
+        data.add((EX.reviewer, PERSONA.involvedInUseCase, EX.caseReview))
+        data.add((EX.customer, CONCEPT.usedInUseCase, EX.caseReview))
+        data.add((RELATIONSHIP, OUTCOME.useCase, EX.caseReview))
+        expected = {EX.portalRenewal, EX.story, EX.reviewer, EX.customer,
+                    RELATIONSHIP}
+        graph = ontologies + data
+        self.assertEqual(self.attached(graph), expected)
+        DeductiveClosure(OWLRL_Semantics).expand(graph)
+        self.assertEqual(set(graph.subjects(USE_CASE.attachedTo, EX.caseReview)),
+                         expected | {EX.child, EX.shared})
+        self.assertEqual(set(graph.subjects(USE_CASE.usedIn, EX.caseReview)),
+                         {EX.customer, EX.shared})
+        self.assertEqual(set(graph.subjects(USE_CASE.partOf, EX.caseReview)),
+                         {EX.child})
+        self.assertIn((EX.caseReview, OUTCOME.hasOutcome, EX.outcome), graph)
+        self.assertFalse(list(graph.objects(None, ERROR)))
 
 
 if __name__ == "__main__":

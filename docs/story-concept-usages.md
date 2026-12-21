@@ -294,7 +294,7 @@ ontology graphs so that obsolete ranges, classes, and the former domain on
 | `OptionalParameter` | Use `StoryInput` with `isMandatory false` or leave the flag absent. |
 | `serverProvidedIRI` on a story | Identify the actual input usage and put `isServerProvided` there. Do not apply a story-level flag to arbitrary inputs. |
 | `OptionalStoryOutput` | Resolve the intended output contract before removing this retired classification. Input flags do not encode output optionality. |
-| `hasImplementation` | Use `implementedBy`, or `implementationOf` in the inverse direction. |
+| `hasImplementation` | Use `implementedBy`. |
 | Template text or a template file stored in native `sparql` / `fileName` fields | Use `StorySPARQLTemplateImplementation` with a linked `StatementTemplate`, its language profile, and a renderer declaring support for that profile. |
 | `concept:LegraDollarManifestation` | Remove the retired type and use `concept:TemplateParameterManifestation` with its documented `concept:templateLanguage` profile. Preserve the manifestation's identity, token, concept links, and occurrence references. Adding the new type alongside the retired type still fails validation. |
 | A template-placeholder manifestation without a language | Add its documented `concept:templateLanguage` profile. Matching token spellings alone cannot identify the template language. |

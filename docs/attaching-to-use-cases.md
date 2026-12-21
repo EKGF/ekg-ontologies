@@ -11,12 +11,12 @@ Everything around a use case is a satellite with its own ontology. A satellite
 imports the Use Case Ontology and defines its own links to it. The Use Case
 Ontology never imports a satellite or mentions its terms.
 
-| Satellite | Link to the use case | Link from the use case |
-| --- | --- | --- |
-| [Story](../ekgf-story.ttl) | `story:partOfUseCase` | |
-| [Outcome](../ekgf-outcome.ttl) | `outcome:useCase`, on the outcome relationship | `outcome:outcomeLink` |
-| [Persona](../ekgf-persona.ttl) | `persona:involvedInUseCase`, or `persona:useCase` on the [involvement](persona-involvement.md) | `persona:involvesPersona`, `persona:hasInvolvement` |
-| [Concept](../ekgf-concept.ttl) | `concept:usedInUseCase` | `concept:usesConcept` |
+| Satellite | Link to the use case |
+| --- | --- |
+| [Story](../ekgf-story.ttl) | `story:partOfUseCase` |
+| [Outcome](../ekgf-outcome.ttl) | `outcome:useCase`, on the outcome relationship |
+| [Persona](../ekgf-persona.ttl) | `persona:involvedInUseCase`, or `persona:useCase` on the [involvement](persona-involvement.md) |
+| [Concept](../ekgf-concept.ttl) | `concept:usedInUseCase` |
 
 ## Share a use case, not a story
 
@@ -81,25 +81,15 @@ ontologies of the satellites must both be in the queried graph:
 
 ```sparql
 PREFIX ex: <https://example.test/>
-PREFIX owl: <http://www.w3.org/2002/07/owl#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX use-case: <https://ekgf.org/ontology/use-case#>
 
 SELECT DISTINCT ?satellite ?link WHERE {
     ?link rdfs:subPropertyOf* use-case:attachedTo .
-    {
-        ?satellite ?link ex:caseReview .
-    } UNION {
-        ?link owl:inverseOf|^owl:inverseOf ?inverse .
-        ex:caseReview ?inverse ?satellite .
-    }
+    ?satellite ?link ex:caseReview .
     FILTER NOT EXISTS { ?satellite a use-case:UseCase }
 }
 ```
-
-The second part finds satellites linked from the use case, such as
-`ex:caseReview persona:involvesPersona ex:reviewer`. With a reasoner, deriving
-`attachedTo` from such a link also needs support for `owl:inverseOf`.
 
 The filter leaves out other use cases: child use cases are attached with `partOf`
 and shared components with `usedIn`. Remove it to find those too.
@@ -111,7 +101,7 @@ The limits are:
 - An outcome contribution is found as its `outcome:OutcomeRelationship`. Follow
   `outcome:targetOutcome` to reach the outcome itself, which can be shared by
   several use cases.
-- `concept:ownsConceptSet` expresses ownership and has no inverse, so concept
+- `concept:ownsConceptSet` points from the use case to the concept set, so concept
   sets are not found.
 
 `attachedTo` says only that there is a link, not that the use case owns the

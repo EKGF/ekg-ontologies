@@ -7,7 +7,7 @@ A persona can be related to a use case in three ways:
 | Relationship | Stated as | Use it when |
 | --- | --- | --- |
 | [Through a story](persona-stories.md) | `story:playedBy` and `story:partOfUseCase` | the persona plays a story of the use case; this is the usual way |
-| Direct link | `persona:involvedInUseCase` or its inverse `persona:involvesPersona` | the persona is involved but plays no story |
+| Direct link | `persona:involvedInUseCase` | the persona is involved but plays no story |
 | Identified involvement | `persona:UseCaseInvolvement` | something must be said about this persona in this use case |
 
 ## Identify the involvement
@@ -28,9 +28,8 @@ ex:reviewerInCaseReview a persona:UseCaseInvolvement ;
     persona:useCase ex:caseReview .
 ```
 
-`persona:hasInvolvement` is the inverse of `persona:useCase`; state either one.
 A reasoner that supports OWL property chains also derives the direct link
-`ex:caseReview persona:involvesPersona ex:reviewer`.
+`ex:reviewer persona:involvedInUseCase ex:caseReview`.
 
 The involvement must have an IRI, not a blank node, because other datasets refer
 to it. A persona can have several involvements in the same use case.
@@ -64,14 +63,14 @@ PREFIX story: <https://ekgf.org/ontology/story#>
 
 SELECT DISTINCT ?persona ?useCase WHERE {
     {
-        ?persona persona:involvedInUseCase|^persona:involvesPersona ?useCase .
+        ?persona persona:involvedInUseCase ?useCase .
     } UNION {
         ?story story:playedBy ?persona ;
             story:partOfUseCase ?useCase .
     }
     FILTER NOT EXISTS {
         ?involvement persona:involvedPersona ?persona ;
-            persona:useCase|^persona:hasInvolvement ?useCase .
+            persona:useCase ?useCase .
     }
 }
 ```
@@ -85,6 +84,6 @@ depends on your deployment.
 | --- | --- |
 | `UseCaseInvolvementIriShape` | An involvement must have an IRI. |
 | `UseCaseInvolvementSinglePersonaShape` | It must have a single persona. |
-| `UseCaseInvolvementSingleUseCaseShape` | It must have a single use case, counted in both directions. |
+| `UseCaseInvolvementSingleUseCaseShape` | It must have a single use case. |
 
 `tests/test_persona_involvement.py` runs the examples on this page.

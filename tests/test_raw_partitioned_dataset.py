@@ -58,7 +58,6 @@ class RawPartitionedDatasetTests(unittest.TestCase):
             g.add((hp, RAW.partitionValue, Literal(path[5:9])))
         g.add((EX.ds, RAW.hasView, EX.view))
         g.add((EX.view, RDF.type, RAW.View))
-        g.add((EX.view, RAW.isViewIn, EX.ds))
         g.add((EX.row, RDF.type, RAW.Row))
         g.add((EX.row, RAW.isRowInView, EX.view))
         g.add((EX.row, RAW.fromPart, EX.p2))

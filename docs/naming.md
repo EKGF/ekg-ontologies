@@ -21,9 +21,7 @@ These older predicates still break the rule. Renaming them changes published
 IRIs, so each needs its own decision. Do not add to this list:
 
 - Persona: `isSubPersonaOf`
-- Raw: `isColumnInView`, `isMemberOf`, `isRowInView`, `isViewIn`
-- Specification by example: `isDependedOnInState`, `isGivenStateOf`,
-  `isGraphInState`, `isUsedInGraph`
+- Raw: `isMemberOf`, `isRowInView`
 
 `tests/test_naming.py` checks the rule and this list.
 
@@ -39,30 +37,14 @@ SPARQL and SHACL can follow a link backwards without an inverse, for example wit
 `^story:playedBy`. Put the link on the side that depends on the other: a story
 names its persona, and an outcome names its use case.
 
-These pairs already exist. Removing one changes published IRIs, so each needs its
-own decision. Do not add to this table:
+Some links point the other way, such as `concept:hasManifestation` and
+`story:implementedBy`, because that is how existing data uses them. They have no
+inverse either.
 
-| Ontology | Predicate | Inverse |
-| --- | --- | --- |
-| Concept | `concept` | `hasManifestation` |
-| Concept | `usesConcept` | `usedInUseCase` |
-| Maturity model | `hasLevel` | `levelInModel` |
-| Maturity model | `hasPillar` | `pillarInModel` |
-| Outcome | `outcomeLink` | `useCase` |
-| Persona | `involvesPersona` | `involvedInUseCase` |
-| Persona | `hasInvolvement` | `useCase` |
-| Raw | `hasColumn` | `isColumnInView` |
-| Raw | `hasView` | `isViewIn` |
-| Specification by example | `dataset` | `isDependedOnInState` |
-| Specification by example | `given` | `isGivenStateOf` |
-| Specification by example | `hasDataset` | `isUsedInGraph` |
-| Specification by example | `hasGraph` | `isGraphInState` |
-| Specification by example | `hasScenario` | `validates` |
-| Specification by example | `storyParametersForScenario` | `when` |
-| Story service | `hasParameter` | `parameterFor` |
-| Story | `implementationOf` | `implementedBy` |
+An axiom can still use a link backwards with an unnamed inverse, for example in a
+property chain: `[ owl:inverseOf :playedBy ]`. That defines no new predicate.
 
-`tests/test_naming.py` checks this table.
+`tests/test_naming.py` checks that no ontology names an inverse.
 
 ## How the use case links got their names
 

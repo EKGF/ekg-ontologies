@@ -59,14 +59,12 @@ semantic changes are recorded separately below.
 
 ## Story implementation ownership
 
-The [Story Ontology](../ekgf-story.ttl) now uses `implementedBy` and its inverse
-`implementationOf` as its canonical implementation relationship.
-`implementationOf` is functional, and `StoryImplementation` has an OWL
+The [Story Ontology](../ekgf-story.ttl) now uses `implementedBy` as its canonical
+implementation relationship. It is inverse-functional, and `StoryImplementation` has an OWL
 exactly-one-owner restriction. A story can have zero or more implementations;
 each implementation belongs to exactly one story.
 
-`StoryImplementationShape` rejects missing or multiple owners, counting both
-relationship directions without requiring OWL inverse inference. Predicate
+`StoryImplementationShape` rejects missing or multiple owners. Predicate
 targets also cover untyped endpoints and implementation metadata. RDFS
 inference with the ontology graph provides endpoint types and subclass
 relationships. `LegacyImplementationShape` rejects the removed
@@ -79,7 +77,7 @@ Repeated owner assertions for the same story identity count once. Graphs that
 link one implementation IRI to different story-version IRIs cannot be combined
 into a valid single ownership view.
 
-`tests/test_story_implementations.py` covers inverse inference, multiple
+`tests/test_story_implementations.py` covers multiple
 implementations per story, missing and conflicting owners, subclass coverage,
 invalid endpoints, retired links, and separate versus combined snapshots.
 
@@ -88,8 +86,7 @@ invalid endpoints, retired links, and separate versus combined snapshots.
 The [Outcome Ontology](../ekgf-outcome.ttl) now models the Method's
 `OutcomeRelationship` as a separately identified contribution from one use case
 to one shared outcome. `outcome:useCase` and `outcome:targetOutcome` are
-functional endpoints with exact cardinalities. `outcome:outcomeLink` is the
-inverse source relationship. Optional `contributionDescription` supports
+functional endpoints with exact cardinalities. Optional `contributionDescription` supports
 nonblank plain and language-tagged text, including translations.
 
 Relationship identities use UUID URNs. Neither shared endpoints nor a repeated
@@ -311,16 +308,14 @@ work. `tests/test_raw_values.py` covers these behaviors and SHACL meta-validatio
 `forColumn` locates a value occurrence in exactly one physical source column.
 The existing `valueOf` now has a Value domain and is functional; each occurrence
 requires one row. Rows belong to one view through `isRowInView`. Columns belong
-to one view through `isColumnInView` or inverse `hasColumn`, which allows many
+to one view through `hasColumn`, which allows many
 columns per view. Sharing a mapped predicate does not merge column identities
 or substitute for these physical links.
 
 `ValueLocationShape`, `RowLocationShape`, and `ColumnLocationShape` require
 these memberships, reject nonresource endpoints, and require a value's row
-and column to have the same containing view. Column ownership counts either
-direction, including mixed and repeated assertions, without requiring OWL
-inverse inference. These validators join `ValueContentShape` in the Raw Data
-Ontology's shapes graph. `tests/test_raw_locations.py` checks inference,
+and column to have the same containing view. These validators join `ValueContentShape` in
+the Raw Data Ontology's shapes graph. `tests/test_raw_locations.py` checks inference,
 cardinalities, view mismatches, null locations, mapping ambiguity, reuse of a
 column across rows, blank nodes, subclass coverage, and the complete example.
 

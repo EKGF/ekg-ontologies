@@ -76,17 +76,16 @@ PREFIX concept: <https://ekgf.org/ontology/concept#>
 SELECT DISTINCT ?attributeOccurrence ?compoundOccurrence
                 ?attributeConcept ?compoundConcept WHERE {
     ?attributeOccurrence concept:occursWithin ?compoundOccurrence ;
-        concept:occurrenceOf/(^concept:hasManifestation|concept:concept)
+        concept:occurrenceOf/^concept:hasManifestation
             ?attributeConcept .
     ?compoundOccurrence
-        concept:occurrenceOf/(^concept:hasManifestation|concept:concept)
+        concept:occurrenceOf/^concept:hasManifestation
             ?compoundConcept .
 }
 ```
 
 The example returns the identifier concept in the context of the record concept.
-It accepts either direct concept/manifestation link direction without requiring
-materialized inverses. If concept links use specialized preferred-manifestation
+If concept links use specialized preferred-manifestation
 properties, load their schema and apply RDFS inference to expose the general
 `hasManifestation` relationship first.
 

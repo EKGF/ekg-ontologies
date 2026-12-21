@@ -65,13 +65,6 @@ a new classification model or change the types of resources carrying it.
   rdfs:comment
     "Links a concept to a concrete manifestation such as a business term, API parameter, SPARQL variable, OWL class, SHACL shape, SKOS concept, source-code identifier, table, or column."@en .
 
-:concept
-  rdf:type      owl:ObjectProperty ;
-  owl:inverseOf :hasManifestation ;
-  rdfs:domain   :ConceptManifestation ;
-  rdfs:range    :DataElementConcept ;
-  rdfs:label    "concept"@en .
-
 :preferredManifestation
   rdf:type           owl:ObjectProperty ;
   rdfs:subPropertyOf :hasManifestation ;
@@ -168,16 +161,6 @@ a new classification model or change the types of resources carrying it.
   rdfs:label    "used in use case"@en ;
   rdfs:comment  "The current data element concept is used in the given UseCase"@en ;
   <http://purl.org/dc/elements/1.1/date> "2020-06-20T12:40:56Z"^^xsd:dateTime ;
-  rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
-
-:usesConcept
-  rdf:type      owl:ObjectProperty ;
-  owl:inverseOf :usedInUseCase ;
-  rdfs:domain   use-case:UseCase ;
-  rdfs:range    :DataElementConcept ;
-  rdfs:label    "Uses concept"@en ;
-  rdfs:comment  "Relates a use case to a data element concept involved in its interactions."@en ;
-  <http://purl.org/dc/elements/1.1/date> "2020-06-20T12:40:26Z"^^xsd:dateTime ;
   rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
 
 :ownsConceptSet
@@ -638,10 +621,6 @@ Reuse across contexts is encouraged. A concept is not inherently scoped to a par
 
 <https://ekgf.org/ontology/concept#URIParameterManifestation>
     rdfs:comment "A technical manifestation expressing a data element concept through a URI parameter in an interface. The manifestation is distinct from the reusable meaning of the concept and from its occurrences in source files."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
-
-<https://ekgf.org/ontology/concept#concept>
-    rdfs:comment "Identifies the data element concept expressed by a concept manifestation; it is the inverse of hasManifestation."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
 
 <https://ekgf.org/ontology/concept#hasConcept>

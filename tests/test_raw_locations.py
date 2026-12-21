@@ -26,30 +26,23 @@ class RawLocationTests(unittest.TestCase):
         )
         self.assertEqual(conforms, expected, report)
 
-    def fixture(self, direction="forward"):
+    def fixture(self):
         data = Graph()
         data.add((EX.value, RAW.literalValue, Literal("captured")))
         data.add((EX.value, RAW.valueOf, EX.row))
         data.add((EX.value, RAW.forColumn, EX.column))
         data.add((EX.row, RAW.isRowInView, EX.view))
-        if direction in ("forward", "both"):
-            data.add((EX.view, RAW.hasColumn, EX.column))
-        if direction in ("inverse", "both"):
-            data.add((EX.column, RAW.isColumnInView, EX.view))
+        data.add((EX.view, RAW.hasColumn, EX.column))
         return data
 
-    def test_both_column_membership_directions_infer_types_and_inverse_links(self):
-        for direction in ("forward", "inverse", "both"):
-            with self.subTest(direction=direction):
-                data = self.fixture(direction)
-                self.assert_valid(data)
-                graph = self.ontology + data
-                DeductiveClosure(OWLRL_Semantics).expand(graph)
-                for node, kind in ((EX.value, RAW.Value), (EX.row, RAW.Row),
-                                   (EX.column, RAW.Column), (EX.view, RAW.View)):
-                    self.assertIn((node, RDF.type, kind), graph)
-                self.assertIn((EX.view, RAW.hasColumn, EX.column), graph)
-                self.assertIn((EX.column, RAW.isColumnInView, EX.view), graph)
+    def test_location_links_infer_types(self):
+        data = self.fixture()
+        self.assert_valid(data)
+        graph = self.ontology + data
+        DeductiveClosure(OWLRL_Semantics).expand(graph)
+        for node, kind in ((EX.value, RAW.Value), (EX.row, RAW.Row),
+                           (EX.column, RAW.Column), (EX.view, RAW.View)):
+            self.assertIn((node, RDF.type, kind), graph)
 
     def test_each_value_requires_one_row_and_one_column(self):
         for missing in (RAW.valueOf, RAW.forColumn):
@@ -68,22 +61,14 @@ class RawLocationTests(unittest.TestCase):
                     data.add((EX.view, RAW.hasColumn, extra))
                 self.assert_valid(data, False)
 
-    def test_column_requires_one_view_counting_both_directions(self):
+    def test_column_requires_one_view(self):
         data = Graph()
         data.add((EX.column, RDF.type, RAW.Column))
         self.assert_valid(data, False)
         data.add((EX.view, RAW.hasColumn, EX.column))
         self.assert_valid(data)
-        data.add((EX.column, RAW.isColumnInView, EX.view))
-        self.assert_valid(data)
-        for direction in ("forward", "inverse"):
-            with self.subTest(direction=direction):
-                invalid = data + Graph()
-                if direction == "forward":
-                    invalid.add((EX.otherView, RAW.hasColumn, EX.column))
-                else:
-                    invalid.add((EX.column, RAW.isColumnInView, EX.otherView))
-                self.assert_valid(invalid, False)
+        data.add((EX.otherView, RAW.hasColumn, EX.column))
+        self.assert_valid(data, False)
 
     def test_row_requires_one_view(self):
         data = Graph()
@@ -95,11 +80,9 @@ class RawLocationTests(unittest.TestCase):
         self.assert_valid(data, False)
 
     def test_row_and_column_must_belong_to_the_same_view(self):
-        for direction in ("forward", "inverse", "both"):
-            with self.subTest(direction=direction):
-                data = self.fixture(direction)
-                data.set((EX.row, RAW.isRowInView, EX.otherView))
-                self.assert_valid(data, False)
+        data = self.fixture()
+        data.set((EX.row, RAW.isRowInView, EX.otherView))
+        self.assert_valid(data, False)
 
     def test_missing_row_or_column_view_is_rejected(self):
         for relation in ("row", "column"):
@@ -113,10 +96,9 @@ class RawLocationTests(unittest.TestCase):
 
     def test_link_endpoints_must_be_resources(self):
         for subject, predicate in ((EX.value, RAW.valueOf), (EX.value, RAW.forColumn),
-                                   (EX.row, RAW.isRowInView),
-                                   (EX.column, RAW.isColumnInView)):
+                                   (EX.row, RAW.isRowInView)):
             with self.subTest(predicate=predicate):
-                data = self.fixture("inverse")
+                data = self.fixture()
                 data.set((subject, predicate, Literal("invalid endpoint")))
                 self.assert_valid(data, False)
         data = self.fixture()
