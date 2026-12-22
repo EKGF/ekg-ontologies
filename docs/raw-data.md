@@ -237,8 +237,7 @@ occurrences. `ColumnProfileShape` validates the profile.
 - **Counts.** `count` is the number of non-null occurrences, and `nullCount`
   the number of `NullValue`s. `unique` is the number of distinct literal terms.
   `top` is the most frequent literal and `freq` how often it occurs. A measure
-  that was not computed, for example because a column exceeded a capture-time
-  limit, is absent rather than zero.
+  that was not computed is absent rather than zero.
 - **Datatype evidence.** `inferredDatatype` names a datatype that the column's
   values conform to, and `conformingCount` says how many do. The values
   themselves keep their source literals, so a column of mostly ISO dates is
@@ -250,6 +249,11 @@ occurrences. `ColumnProfileShape` validates the profile.
   (sample standard deviation) and the `25pct`, `50pct` and `75pct` percentiles
   (linear interpolation, Hyndman and Fan type 7) are `xsd:double` values and
   apply only to numeric datatypes.
+- **Omitted measures.** `omittedMeasure` names each measure that the capture
+  step left out for this column, and `omissionReason` says why, for example
+  `MemoryBudgetReached` when an exact result needed too much memory. Consumers
+  can then tell an omitted measure from one that does not apply, such as the
+  mean of a text column. A measure is never both stated and omitted.
 
 ## S3 objects
 

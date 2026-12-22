@@ -146,6 +146,58 @@ class RawColumnProfileTests(unittest.TestCase):
         self.assert_valid(self.column(**{"25pct": d(15.0)}), False)
         self.assert_valid(self.column(**{"75pct": d(41.0)}), False)
 
+    # -- omitted measures ---------------------------------------------------
+
+    def omitting(self, *measures, reason=RAW.MemoryBudgetReached, **props):
+        data = self.column(**props)
+        for measure in measures:
+            data.add((EX.column, RAW.omittedMeasure, measure))
+        if reason is not None:
+            data.add((EX.column, RAW.omissionReason, reason))
+        return data
+
+    def test_omission_terms_are_owned_and_defined(self):
+        self.assertIn((RAW.omittedMeasure, RDFS.range, RDF.Property), self.ontology)
+        self.assertNotIn((RAW.omittedMeasure, RDF.type, OWL.FunctionalProperty), self.ontology)
+        self.assertIn((RAW.omissionReason, RDFS.range, RAW.OmissionReason), self.ontology)
+        self.assertIn((RAW.omissionReason, RDF.type, OWL.FunctionalProperty), self.ontology)
+        self.assertIn((RAW.MemoryBudgetReached, RDF.type, RAW.OmissionReason), self.ontology)
+        for name in ("omittedMeasure", "omissionReason", "OmissionReason", "MemoryBudgetReached"):
+            with self.subTest(term=name):
+                self.assertIn((RAW[name], RDFS.isDefinedBy, RAW[""]), self.ontology)
+                self.assertEqual(len(list(self.ontology.objects(RAW[name], RDFS.label))), 1)
+                self.assertEqual(len(list(self.ontology.objects(RAW[name], RDFS.comment))), 1)
+
+    def test_omitted_measures_with_a_reason_are_valid(self):
+        self.assert_valid(self.omitting(RAW.unique, RAW.top, RAW.freq, unique=None, top=None, freq=None))
+
+    def test_every_measure_can_be_omitted(self):
+        for name in PROFILE:
+            data = Graph()
+            data.add((EX.column, RDF.type, RAW.Column))
+            data.add((EX.column, RAW.omittedMeasure, RAW[name]))
+            data.add((EX.column, RAW.omissionReason, RAW.MemoryBudgetReached))
+            with self.subTest(term=name):
+                self.assert_valid(data)
+
+    def test_a_capture_step_can_define_its_own_reason(self):
+        self.assert_valid(self.omitting(RAW.unique, reason=EX.reason, unique=None))
+
+    def test_a_measure_is_not_both_stated_and_omitted(self):
+        self.assert_valid(self.omitting(RAW.unique), False)
+
+    def test_omission_and_reason_come_together(self):
+        self.assert_valid(self.omitting(RAW.unique, reason=None, unique=None), False)
+        self.assert_valid(self.omitting(), False)
+
+    def test_one_reason_covers_a_column(self):
+        data = self.omitting(RAW.unique, unique=None)
+        data.add((EX.column, RAW.omissionReason, EX.other))
+        self.assert_valid(data, False)
+
+    def test_only_profile_measures_can_be_omitted(self):
+        self.assert_valid(self.omitting(RAW.columnName), False)
+
 
 if __name__ == "__main__":
     unittest.main()
