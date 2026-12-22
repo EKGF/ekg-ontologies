@@ -185,6 +185,9 @@ the ontology IRI without `#`; its declared term namespace retains `#`.
   role-based access control for personas.
 - [Communication](../ekgf-communication.ttl), `ekg-communication`:
   recipients, audiences, consent and delivery.
+- [Data quality](../ekgf-data-quality.ttl), `ekg-data-quality`: names for the
+  kinds of problem that tools find in data, for use in SHACL validation
+  reports. See [data quality issues](data-quality.md).
 - [File system](../ekgf-file-system.ttl), `ekg-file-system`: files,
   directories, versions and links.
 - [Metering](../ekgf-metering.ttl), `ekg-metering`: a caller's session, the

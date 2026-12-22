@@ -154,3 +154,10 @@
     artgov:refersTo <https://ekgf.org/ontology/metering#> ;
     artgov:inFamily <urn:uuid:c0eda36a-f42a-4fa3-aea9-c7a5543207eb> ;
     artgov:governedBy <urn:uuid:6c1408aa-039c-42f9-8dee-9c3f0009d61a> .
+
+<urn:uuid:974e03a6-53cb-41a3-b890-b79edf1f46a7>
+    rdf:type artgov:Reference ;
+    annotation:slug "ekgf-data-quality" ;
+    artgov:refersTo <https://ekgf.org/ontology/data-quality#> ;
+    artgov:inFamily <urn:uuid:c0eda36a-f42a-4fa3-aea9-c7a5543207eb> ;
+    artgov:governedBy <urn:uuid:6c1408aa-039c-42f9-8dee-9c3f0009d61a> .

@@ -71,6 +71,8 @@ The Data Product Ontology is maintained in the separate
   contributions to shared outcomes, endpoint validation and summary inference.
 - [Raw data capture](docs/raw-data.md): captured literals, original source text,
   explicit source nulls, physical source locations, validation and migration.
+- [Data quality issues](docs/data-quality.md): shared names for the kinds of
+  problem that reasoners, validators and data converters report.
 - [Authorities and organizations](docs/governance.md): registered
   identities, Commons roles, organization categories and artifact
   references.
