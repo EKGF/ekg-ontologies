@@ -1,0 +1,256 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix dqv: <http://www.w3.org/ns/dqv#> .
+@prefix ldqd: <http://www.w3.org/2016/05/ldqd#> .
+@prefix owl2rl: <https://www.w3.org/TR/owl2-profiles/#> .
+@prefix annotation: <https://ekgf.org/ontology/annotation#> .
+@prefix ekg-data-quality: <https://ekgf.org/ontology/data-quality#> .
+
+ekg-data-quality: rdf:type owl:Ontology , sh:ShapesGraph ;
+    sh:declare [
+        sh:prefix "ekg-data-quality" ;
+        sh:namespace "https://ekgf.org/ontology/data-quality#"^^xsd:anyURI
+    ] ;
+    owl:imports <https://ekgf.org/ontology/annotation#> ;
+    rdfs:label "Data Quality Ontology"@en ;
+    rdfs:comment "Names for the kinds of problem that reasoners, validators and data converters find in data, for use in SHACL validation reports."@en ;
+    annotation:markdownDescription """
+## Scope
+
+A tool that finds a problem in data can already say most of it with W3C
+vocabularies:
+
+- a **SHACL validation report** says which thing, property and value have the
+  problem, and how serious it is
+- the **Data Quality Vocabulary** (DQV) links a dataset to the graph with
+  statements about its quality, and names the dimensions of quality
+- **PROV** says which run of which tool found it
+
+What is missing is a shared name for the **kind of problem**. SHACL names only
+its own constraints, not the contradictions that reasoning brings to light.
+This ontology adds those names and nothing else.
+
+## Use
+
+A validation result names its kind of issue with
+`sh:sourceConstraintComponent`. Every SHACL tool can read such a report. Use
+the constraint components of SHACL itself where they fit: a literal with an
+invalid lexical form, such as `"abc"^^xsd:integer`, is a
+`sh:DatatypeConstraintComponent`.
+
+The kinds are not instances of `sh:ConstraintComponent`. That class is for
+constraints that a shape can declare with parameters, and these cannot be.
+
+Tools can define further kinds in their own namespace.
+
+## Out of scope
+
+This ontology does not say how serious an issue is. That is the
+`sh:resultSeverity` of each result. It does not define scores or measurements;
+DQV does.
+"""@en .
+
+#################################################################
+#    Classes
+#################################################################
+
+ekg-data-quality:IssueKind rdf:type owl:Class ;
+    rdfs:label "Issue kind"@en ;
+    rdfs:comment "A kind of problem that a tool can find in data. A SHACL validation result names it with sh:sourceConstraintComponent."@en ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+#################################################################
+#    Properties
+#################################################################
+
+ekg-data-quality:inconsistencyRule rdf:type owl:ObjectProperty ;
+    rdfs:domain ekg-data-quality:IssueKind ;
+    rdfs:label "Inconsistency rule"@en ;
+    rdfs:comment "A rule of the OWL 2 RL profile that concludes an inconsistency when this kind of issue occurs. The value is the address of the rule in the W3C specification. A kind without a rule follows from the meaning of RDF, RDFS or datatypes, or is not a contradiction."@en ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+#################################################################
+#    Terms of the W3C Data Quality Vocabulary
+#################################################################
+
+dqv:inDimension rdf:type owl:ObjectProperty .
+
+#################################################################
+#    Shapes
+#################################################################
+
+ekg-data-quality:IssueKindShape rdf:type sh:NodeShape ;
+    sh:targetClass ekg-data-quality:IssueKind ;
+    sh:nodeKind sh:IRI ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:message "A kind of issue needs a label."@en
+    ] , [
+        sh:path rdfs:comment ;
+        sh:minCount 1 ;
+        sh:message "A kind of issue needs an explanation."@en
+    ] , [
+        sh:path dqv:inDimension ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A dimension of quality is an IRI."@en
+    ] , [
+        sh:path ekg-data-quality:inconsistencyRule ;
+        sh:nodeKind sh:IRI ;
+        sh:message "An inconsistency rule is the address of the rule."@en
+    ] ;
+    rdfs:label "Issue kind shape"@en ;
+    rdfs:comment "Requires each kind of issue, including those that tools define themselves, to be an IRI with a label and an explanation."@en ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+#################################################################
+#    Kinds of issue: values and datatypes
+#################################################################
+
+ekg-data-quality:ValueOutsideDatatype rdf:type owl:NamedIndividual , ekg-data-quality:IssueKind ;
+    rdfs:label "Value outside its datatype"@en ;
+    rdfs:comment "A value is required to be in a datatype, but is not in it. For example, a property has the range xsd:integer and its value is \"soon\"."@en ;
+    dqv:inDimension ldqd:consistency ;
+    ekg-data-quality:inconsistencyRule owl2rl:dt-not-type ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+ekg-data-quality:DatatypeUsedAsValue rdf:type owl:NamedIndividual , ekg-data-quality:IssueKind ;
+    rdfs:label "Datatype used as a value"@en ;
+    rdfs:comment "A datatype itself is stated or derived to be a value of a datatype. For example, xsd:integer is said to be of type xsd:string."@en ;
+    dqv:inDimension ldqd:consistency ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+ekg-data-quality:FalseDatatypeInclusion rdf:type owl:NamedIndividual , ekg-data-quality:IssueKind ;
+    rdfs:label "False inclusion of datatypes"@en ;
+    rdfs:comment "A datatype is stated or derived to be a subclass of another datatype that lacks some of its values. For example, xsd:string is said to be a subclass of xsd:integer."@en ;
+    dqv:inDimension ldqd:consistency ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+ekg-data-quality:NoCommonDatatypeValue rdf:type owl:NamedIndividual , ekg-data-quality:IssueKind ;
+    rdfs:label "Datatypes without a common value"@en ;
+    rdfs:comment "A resource is required to be in several datatypes that have no value in common, so no value can satisfy them all."@en ;
+    dqv:inDimension ldqd:consistency ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+ekg-data-quality:UncheckedLiteral rdf:type owl:NamedIndividual , ekg-data-quality:IssueKind ;
+    rdfs:label "Literal not checked"@en ;
+    rdfs:comment "A literal was not checked against its datatype, for example because it is too large for the memory the check may use. This says nothing about whether the literal is valid. It has no quality dimension, because it is a limit of the check and not a flaw of the data."@en ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+#################################################################
+#    Kinds of issue: equality and difference
+#################################################################
+
+ekg-data-quality:SameAndDifferent rdf:type owl:NamedIndividual , ekg-data-quality:IssueKind ;
+    rdfs:label "Both the same and different"@en ;
+    rdfs:comment "Two names are stated or derived to mean the same thing and also to mean different things. For example, one source links two customer records with owl:sameAs and another source separates them with owl:differentFrom."@en ;
+    dqv:inDimension ldqd:consistency ;
+    ekg-data-quality:inconsistencyRule owl2rl:eq-diff1 , owl2rl:eq-diff2 , owl2rl:eq-diff3 ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+ekg-data-quality:EqualLiteralsWithDifferentValues rdf:type owl:NamedIndividual , ekg-data-quality:IssueKind ;
+    rdfs:label "Equal literals with different values"@en ;
+    rdfs:comment "Two literals with different values are stated or derived to be the same. For example, a property that can have only one value has both 41 and 42."@en ;
+    dqv:inDimension ldqd:consistency ;
+    ekg-data-quality:inconsistencyRule owl2rl:eq-diff1 ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+ekg-data-quality:EqualTermsWithFixedMeanings rdf:type owl:NamedIndividual , ekg-data-quality:IssueKind ;
+    rdfs:label "Equal terms with fixed meanings"@en ;
+    rdfs:comment "Two terms that RDF gives a fixed meaning of their own are stated or derived to be the same, such as two terms of the RDF vocabulary."@en ;
+    dqv:inDimension ldqd:consistency ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+ekg-data-quality:UnresolvedContradictions rdf:type owl:NamedIndividual , ekg-data-quality:IssueKind ;
+    rdfs:label "Contradictions not resolved"@en ;
+    rdfs:comment "Statements that make a set of names equal contradict each other, and there are too many names to find out which statements are at fault. At least one contradiction exists; the issue does not say which."@en ;
+    dqv:inDimension ldqd:consistency ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+#################################################################
+#    Kinds of issue: membership of classes
+#################################################################
+
+ekg-data-quality:MemberOfDisjointClasses rdf:type owl:NamedIndividual , ekg-data-quality:IssueKind ;
+    rdfs:label "Member of classes that exclude each other"@en ;
+    rdfs:comment "Something is a member of two classes that cannot share members. For example, Tom is both a cat and a dog, and the ontology says that nothing is both."@en ;
+    dqv:inDimension ldqd:consistency ;
+    ekg-data-quality:inconsistencyRule owl2rl:cax-dw , owl2rl:cax-adc ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+ekg-data-quality:MemberOfClassAndComplement rdf:type owl:NamedIndividual , ekg-data-quality:IssueKind ;
+    rdfs:label "Member of a class and its opposite"@en ;
+    rdfs:comment "Something is a member of a class and also of the class of everything that is not in it, stated with owl:complementOf."@en ;
+    dqv:inDimension ldqd:consistency ;
+    ekg-data-quality:inconsistencyRule owl2rl:cls-com ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+ekg-data-quality:MemberOfNothing rdf:type owl:NamedIndividual , ekg-data-quality:IssueKind ;
+    rdfs:label "Member of the empty class"@en ;
+    rdfs:comment "Something is a member of owl:Nothing, the class that has no members. The cause is usually a class defined in a way that nothing can satisfy."@en ;
+    dqv:inDimension ldqd:consistency ;
+    ekg-data-quality:inconsistencyRule owl2rl:cls-nothing2 ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+#################################################################
+#    Kinds of issue: use of properties
+#################################################################
+
+ekg-data-quality:IrreflexivePropertyWithSelf rdf:type owl:NamedIndividual , ekg-data-quality:IssueKind ;
+    rdfs:label "Related to itself by an irreflexive property"@en ;
+    rdfs:comment "Something is related to itself by a property that can only relate different things. For example, a person is their own parent."@en ;
+    dqv:inDimension ldqd:consistency ;
+    ekg-data-quality:inconsistencyRule owl2rl:prp-irp ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+ekg-data-quality:AsymmetricPropertyBothWays rdf:type owl:NamedIndividual , ekg-data-quality:IssueKind ;
+    rdfs:label "Asymmetric property in both directions"@en ;
+    rdfs:comment "Two things are related in both directions by a property that can only hold in one. For example, A is the parent of B and B is the parent of A."@en ;
+    dqv:inDimension ldqd:consistency ;
+    ekg-data-quality:inconsistencyRule owl2rl:prp-asyp ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+ekg-data-quality:DisjointPropertiesSharePair rdf:type owl:NamedIndividual , ekg-data-quality:IssueKind ;
+    rdfs:label "Properties that exclude each other share a pair"@en ;
+    rdfs:comment "The same two things are related by two properties that exclude each other. For example, A is both the parent and the spouse of B."@en ;
+    dqv:inDimension ldqd:consistency ;
+    ekg-data-quality:inconsistencyRule owl2rl:prp-pdw , owl2rl:prp-adp ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+ekg-data-quality:DeniedStatementHolds rdf:type owl:NamedIndividual , ekg-data-quality:IssueKind ;
+    rdfs:label "Denied statement holds"@en ;
+    rdfs:comment "A statement is stated or derived, while a negative property assertion says that it is not true."@en ;
+    dqv:inDimension ldqd:consistency ;
+    ekg-data-quality:inconsistencyRule owl2rl:prp-npa1 , owl2rl:prp-npa2 ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+ekg-data-quality:ValueWhereNoneAllowed rdf:type owl:NamedIndividual , ekg-data-quality:IssueKind ;
+    rdfs:label "Value where none is allowed"@en ;
+    rdfs:comment "Something has a value for a property that may have none for members of its class, because the maximum is zero."@en ;
+    dqv:inDimension ldqd:consistency ;
+    ekg-data-quality:inconsistencyRule owl2rl:cls-maxc1 , owl2rl:cls-maxqc1 , owl2rl:cls-maxqc2 ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+#################################################################
+#    Kinds of issue: personal data
+#################################################################
+
+ekg-data-quality:UndeclaredPersonalData rdf:type owl:NamedIndividual , ekg-data-quality:IssueKind ;
+    rdfs:label "Personal data that is not declared"@en ;
+    rdfs:comment "The data appears to contain personal data, such as an email address, a bank account number or a user name in a file path, and no description of the dataset says so. This is a suspicion based on the form of the values, not proof. A report should name the kind of data and where it is, and not repeat the value."@en ;
+    dqv:inDimension ldqd:security ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+#################################################################
+#    Documentation annotations
+#################################################################
+
+ekg-data-quality:
+    <http://purl.org/dc/terms/license> <https://opensource.org/licenses/MIT> ;
+    <https://www.omg.org/spec/Commons/AnnotationVocabulary/copyright> "Copyright (c) 2020-2024 agnos.ai U.K. Ltd" , "Copyright (c) 2025-2026 EDM Association" ,
+        "Copyright (c) 2024-2026 DataRoad Inc, Delaware USA, operating under the name Legra" ;
+    <http://purl.org/dc/terms/creator> <http://orcid.org/0000-0003-2309-5068> ;
+    <http://purl.org/dc/terms/rightsHolder> <urn:uuid:4cdd2ad4-9f4b-4923-b5b5-b48fc94cccfb> , <urn:uuid:c2c98445-9dac-4515-bd06-ce6c5bdace11> , <urn:uuid:6387b30f-8473-4fe0-b8d5-6f4257c1e25f> .
