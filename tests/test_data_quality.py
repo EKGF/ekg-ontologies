@@ -5,7 +5,7 @@ import re
 import unittest
 
 from pyshacl import validate
-from rdflib import Dataset, Graph, Literal, Namespace, OWL, RDF, RDFS, URIRef
+from rdflib import Dataset, Graph, Literal, Namespace, OWL, RDF, RDFS, SKOS, URIRef
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -64,9 +64,56 @@ class DataQualityTests(unittest.TestCase):
         data.add((EX.kind, RDFS.label, Literal("Late delivery", lang="en")))
         self.assertFalse(self.conforms(data))
         data.add((EX.kind, RDFS.comment, Literal("The file arrived late.", lang="en")))
+        self.assertFalse(self.conforms(data))
+        data.add((DQ.CheckLimits, SKOS.member, EX.kind))
+        data.add((DQ.CheckLimits, RDF.type, DQ.IssueGroup))
         self.assertTrue(self.conforms(data))
         data.add((EX.kind, DQV.inDimension, Literal("timeliness")))
         self.assertFalse(self.conforms(data))
+
+    def test_every_kind_is_in_exactly_one_group(self):
+        for kind in self.kinds:
+            with self.subTest(kind=kind):
+                groups = [group for group in self.ontology.subjects(SKOS.member, kind)
+                          if (group, RDF.type, DQ.IssueGroup) in self.ontology]
+                self.assertEqual(len(groups), 1)
+
+    def test_the_ontology_conforms_to_its_own_shapes(self):
+        self.assertTrue(self.conforms(self.ontology))
+
+    def test_a_kind_in_two_groups_is_refused(self):
+        data = Graph()
+        data.add((EX.kind, RDF.type, DQ.IssueKind))
+        data.add((EX.kind, RDFS.label, Literal("Late delivery", lang="en")))
+        data.add((EX.kind, RDFS.comment, Literal("The file arrived late.", lang="en")))
+        for group in (DQ.CheckLimits, DQ.PersonalData):
+            data.add((group, RDF.type, DQ.IssueGroup))
+            data.add((group, SKOS.member, EX.kind))
+        self.assertFalse(self.conforms(data))
+
+    def test_a_group_needs_a_label_an_explanation_and_kinds_as_members(self):
+        data = Graph()
+        data.add((EX.group, RDF.type, DQ.IssueGroup))
+        self.assertFalse(self.conforms(data))
+        data.add((EX.group, RDFS.label, Literal("Timeliness", lang="en")))
+        data.add((EX.group, RDFS.comment, Literal("Data that arrives late.", lang="en")))
+        data.add((EX.group, SKOS.member, EX.not_a_kind))
+        self.assertFalse(self.conforms(data))
+        data.add((EX.not_a_kind, RDF.type, DQ.IssueKind))
+        data.add((EX.not_a_kind, RDFS.label, Literal("Late delivery", lang="en")))
+        data.add((EX.not_a_kind, RDFS.comment, Literal("The file arrived late.", lang="en")))
+        self.assertTrue(self.conforms(data))
+
+    def test_the_groups_of_the_guide_match_the_ontology(self):
+        named = set(re.findall(r"^Group `ekg-data-quality:(\w+)`\.$", self.guide, re.M))
+        self.assertEqual({DQ[name] for name in named},
+                         set(self.ontology.subjects(RDF.type, DQ.IssueGroup)))
+
+    def test_the_web_page_shows_the_same_example_as_the_guide(self):
+        description = str(self.ontology.value(DQ[""], URIRef(
+            "https://ekgf.org/ontology/annotation#markdownDescription")))
+        for block in re.findall(r"```(?:trig|sparql)\n.*?```", self.guide, re.S):
+            self.assertIn(block, description)
 
     def test_the_guide_lists_every_kind(self):
         listed = set(re.findall(r"^\| `(\w+)` \|", self.guide, re.M))
@@ -79,12 +126,8 @@ class DataQualityTests(unittest.TestCase):
         data.parse(data=example, format="trig")
         for triple in self.ontology:
             data.add(triple)
-        row, = data.query(query)
-        self.assertEqual((row.thing, row.value, str(row.problem), row.dimension),
-                         (URIRef("https://example.org/customer-17"),
-                          URIRef("https://example.org/customer-42"),
-                          "Both the same and different", LDQD.consistency))
-
+        rows = [(str(row.group), int(row.problems)) for row in data.query(query)]
+        self.assertEqual(rows, [("Equality and difference", 1), ("Values and datatypes", 1)])
 
 if __name__ == "__main__":
     unittest.main()

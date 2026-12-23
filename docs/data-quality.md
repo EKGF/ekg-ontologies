@@ -17,10 +17,29 @@ and queried together.
 | Which aspect of quality it is about | `dqv:inDimension`, with the [W3C dimensions](https://www.w3.org/2016/05/ldqd) |
 | **What kind of problem it is** | **This ontology**, or a constraint component of SHACL where one fits |
 
+## How the pieces fit
+
+- Each kind is a member (`skos:member`) of exactly one **group**, an
+  `ekg-data-quality:IssueGroup`, which is a `skos:Collection`. Reports can be
+  summed up by group.
+- Whether a kind is a contradiction is not a group: every contradiction is in
+  the dimension `ldqd:consistency` (`dqv:inDimension`).
+- The report is in a named graph of its own. The data it is about points to
+  that graph with `dqv:hasQualityMetadata`.
+- The report says which run made it with `prov:wasGeneratedBy`, and the run
+  says what it read with `prov:used`.
+
+**One input, or several.** When a check reads one distribution, its report is
+linked to that distribution. When a check reads several distributions
+together, its report is linked to the dataset made from them, and that dataset
+names them with `prov:wasDerivedFrom`. A contradiction may only arise from the
+combination, so it does not belong to any one of the distributions.
+
 ## Example
 
-Two sources disagree about whether two customer records are the same. The
-report is in a named graph of its own, and the dataset points to it.
+`crm.csv` alone has a value outside its datatype. Read together with
+`billing.csv`, the two sources disagree about whether two customers are the
+same.
 
 ```trig
 @prefix dcat: <http://www.w3.org/ns/dcat#> .
@@ -28,52 +47,93 @@ report is in a named graph of its own, and the dataset points to it.
 @prefix ekg-data-quality: <https://ekgf.org/ontology/data-quality#> .
 @prefix ex: <https://example.org/> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
-ex:quality {
-    ex:customers a dcat:Dataset ;
-        dqv:hasQualityMetadata ex:quality .
-    ex:quality a dqv:QualityMetadata .
+ex:crm a dcat:Distribution ;
+    dcat:downloadURL <https://example.org/files/crm.csv> ;
+    dqv:hasQualityMetadata ex:crm-quality .
 
-    ex:report a sh:ValidationReport ;
+ex:billing a dcat:Distribution ;
+    dcat:downloadURL <https://example.org/files/billing.csv> .
+
+ex:customers a dcat:Dataset ;
+    prov:wasDerivedFrom ex:crm , ex:billing ;
+    dqv:hasQualityMetadata ex:customers-quality .
+
+ex:crm-quality a dqv:QualityMetadata .
+ex:customers-quality a dqv:QualityMetadata .
+
+ex:crm-quality {
+    ex:crm-report a sh:ValidationReport ;
         sh:conforms false ;
-        sh:result ex:result-1 .
+        prov:wasGeneratedBy ex:run-1 ;
+        sh:result [
+            a sh:ValidationResult ;
+            sh:focusNode ex:customer-17 ;
+            sh:resultPath ex:age ;
+            sh:value "soon" ;
+            sh:resultSeverity sh:Violation ;
+            sh:sourceConstraintComponent ekg-data-quality:ValueOutsideDatatype
+        ] .
+    ex:run-1 a prov:Activity ;
+        prov:used ex:crm .
+}
 
-    ex:result-1 a sh:ValidationResult ;
-        sh:focusNode ex:customer-17 ;
-        sh:resultPath owl:sameAs ;
-        sh:value ex:customer-42 ;
-        sh:resultSeverity sh:Violation ;
-        sh:sourceConstraintComponent ekg-data-quality:SameAndDifferent ;
-        sh:resultMessage "These two are stated to be both the same and different."@en .
+ex:customers-quality {
+    ex:customers-report a sh:ValidationReport ;
+        sh:conforms false ;
+        prov:wasGeneratedBy ex:run-2 ;
+        sh:result [
+            a sh:ValidationResult ;
+            sh:focusNode ex:customer-17 ;
+            sh:resultPath owl:sameAs ;
+            sh:value ex:customer-42 ;
+            sh:resultSeverity sh:Violation ;
+            sh:sourceConstraintComponent ekg-data-quality:SameAndDifferent
+        ] .
+    ex:run-2 a prov:Activity ;
+        prov:used ex:crm , ex:billing .
 }
 ```
 
-This query lists all issues with an explanation. Load the ontology together
-with the report:
+This query counts all problems of `crm.csv` by group: those of its own
+report, and those of every dataset made from it. Load the ontology together
+with the data.
 
 ```sparql
 PREFIX dqv: <http://www.w3.org/ns/dqv#>
+PREFIX ex: <https://example.org/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX sh: <http://www.w3.org/ns/shacl#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 
-SELECT ?thing ?value ?problem ?explanation ?dimension
+SELECT ?group (COUNT(?result) AS ?problems)
 WHERE {
+    ?subject prov:wasDerivedFrom? ex:crm ;
+        dqv:hasQualityMetadata ?quality .
     GRAPH ?quality {
-        ?result sh:focusNode ?thing ;
-            sh:sourceConstraintComponent ?kind .
-        OPTIONAL { ?result sh:value ?value }
+        ?report sh:result ?result .
+        ?result sh:sourceConstraintComponent ?kind .
     }
-    ?kind rdfs:label ?problem ;
-        rdfs:comment ?explanation .
-    OPTIONAL { ?kind dqv:inDimension ?dimension }
+    ?groupIri skos:member ?kind ;
+        rdfs:label ?group .
 }
+GROUP BY ?group
+ORDER BY ?group
 ```
+
+| group | problems |
+| --- | --- |
+| Equality and difference | 1 |
+| Values and datatypes | 1 |
 
 ## Kinds of issue
 
-The contradictions are in the W3C dimension *consistency*, and undeclared
-personal data is in *security*. `UncheckedLiteral` has no dimension, because it
+Each kind is in one group, shown by the headings below. The contradictions
+are in the W3C dimension *consistency*, and undeclared personal data is in
+*security*. `UncheckedLiteral` has no dimension, because it
 is a limit of the check and not a flaw of the data.
 
 A literal with an invalid lexical form, such as `"abc"^^xsd:integer`, is not
@@ -81,15 +141,18 @@ in these tables: SHACL already has `sh:DatatypeConstraintComponent` for it.
 
 ### Values and datatypes
 
+Group `ekg-data-quality:ValuesAndDatatypes`.
+
 | Kind | What is wrong | OWL 2 RL rules |
 | --- | --- | --- |
 | `ValueOutsideDatatype` | A value is required to be in a datatype, but is not in it. For example, a property has the range xsd:integer and its value is "soon". | [dt-not-type](https://www.w3.org/TR/owl2-profiles/#dt-not-type) |
 | `DatatypeUsedAsValue` | A datatype itself is stated or derived to be a value of a datatype. For example, xsd:integer is said to be of type xsd:string. | – |
 | `FalseDatatypeInclusion` | A datatype is stated or derived to be a subclass of another datatype that lacks some of its values. For example, xsd:string is said to be a subclass of xsd:integer. | – |
 | `NoCommonDatatypeValue` | A resource is required to be in several datatypes that have no value in common, so no value can satisfy them all. | – |
-| `UncheckedLiteral` | A literal was not checked against its datatype, for example because it is too large for the memory the check may use. This says nothing about whether the literal is valid. It has no quality dimension, because it is a limit of the check and not a flaw of the data. | – |
 
 ### Equality and difference
+
+Group `ekg-data-quality:EqualityAndDifference`.
 
 | Kind | What is wrong | OWL 2 RL rules |
 | --- | --- | --- |
@@ -100,6 +163,8 @@ in these tables: SHACL already has `sh:DatatypeConstraintComponent` for it.
 
 ### Membership of classes
 
+Group `ekg-data-quality:ClassMembership`.
+
 | Kind | What is wrong | OWL 2 RL rules |
 | --- | --- | --- |
 | `MemberOfDisjointClasses` | Something is a member of two classes that cannot share members. For example, Tom is both a cat and a dog, and the ontology says that nothing is both. | [cax-dw](https://www.w3.org/TR/owl2-profiles/#cax-dw), [cax-adc](https://www.w3.org/TR/owl2-profiles/#cax-adc) |
@@ -107,6 +172,8 @@ in these tables: SHACL already has `sh:DatatypeConstraintComponent` for it.
 | `MemberOfNothing` | Something is a member of owl:Nothing, the class that has no members. The cause is usually a class defined in a way that nothing can satisfy. | [cls-nothing2](https://www.w3.org/TR/owl2-profiles/#cls-nothing2) |
 
 ### Use of properties
+
+Group `ekg-data-quality:PropertyUse`.
 
 | Kind | What is wrong | OWL 2 RL rules |
 | --- | --- | --- |
@@ -118,12 +185,23 @@ in these tables: SHACL already has `sh:DatatypeConstraintComponent` for it.
 
 ### Personal data
 
+Group `ekg-data-quality:PersonalData`.
+
 | Kind | What is wrong | OWL 2 RL rules |
 | --- | --- | --- |
 | `UndeclaredPersonalData` | The data appears to contain personal data, such as an email address, a bank account number or a user name in a file path, and no description of the dataset says so. This is a suspicion based on the form of the values, not proof. A report should name the kind of data and where it is, and not repeat the value. | – |
 
+### Limits of the check
+
+Group `ekg-data-quality:CheckLimits`.
+
+| Kind | What is wrong | OWL 2 RL rules |
+| --- | --- | --- |
+| `UncheckedLiteral` | A literal was not checked against its datatype, for example because it is too large for the memory the check may use. This says nothing about whether the literal is valid. It has no quality dimension, because it is a limit of the check and not a flaw of the data. | – |
+
 ## Your own kinds
 
 A tool can define more kinds in its own namespace, as instances of
-`ekg-data-quality:IssueKind`. Each needs a label and an explanation, which
-`ekg-data-quality:IssueKindShape` checks.
+`ekg-data-quality:IssueKind`. Each needs a label, an explanation and exactly
+one group, which `ekg-data-quality:IssueKindShape` checks. A tool can use the
+groups of this ontology or define an `ekg-data-quality:IssueGroup` of its own.
