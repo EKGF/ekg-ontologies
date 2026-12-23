@@ -48,7 +48,7 @@ class DataQualityTests(unittest.TestCase):
     def test_only_a_limit_of_the_check_has_no_dimension(self):
         self.assertEqual({kind for kind in self.kinds
                           if not list(self.ontology.objects(kind, DQV.inDimension))},
-                         {DQ.UncheckedLiteral})
+                         {DQ.UncheckedLiteral, DQ.StatementWithoutEffect})
 
     def test_kinds_are_individuals_and_no_parameterized_shacl_constraints(self):
         self.assertTrue(self.kinds)

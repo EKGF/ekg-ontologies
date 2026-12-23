@@ -133,8 +133,8 @@ ORDER BY ?group
 
 Each kind is in one group, shown by the headings below. The contradictions
 are in the W3C dimension *consistency*, and undeclared personal data is in
-*security*. `UncheckedLiteral` has no dimension, because it
-is a limit of the check and not a flaw of the data.
+*security*. `UncheckedLiteral` and `StatementWithoutEffect` have no dimension,
+because they are limits of the check and not flaws of the data.
 
 A literal with an invalid lexical form, such as `"abc"^^xsd:integer`, is not
 in these tables: SHACL already has `sh:DatatypeConstraintComponent` for it.
@@ -198,6 +198,7 @@ Group `ekg-data-quality:CheckLimits`.
 | Kind | What is wrong | OWL 2 RL rules |
 | --- | --- | --- |
 | `UncheckedLiteral` | A literal was not checked against its datatype, for example because it is too large for the memory the check may use. This says nothing about whether the literal is valid. It has no quality dimension, because it is a limit of the check and not a flaw of the data. | – |
+| `StatementWithoutEffect` | An OWL statement had no effect on the result, because none of the rules that the check applied reads it. For example, the rules do not read `owl:hasSelf`, or the check was run without the rules that read `owl:TransitiveProperty`. This says nothing about whether the statement is right. It has no quality dimension, because it is a limit of the check and not a flaw of the data. | – |
 
 ## Your own kinds
 
