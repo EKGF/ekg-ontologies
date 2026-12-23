@@ -4,6 +4,7 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix dqv: <http://www.w3.org/ns/dqv#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix ldqd: <http://www.w3.org/2016/05/ldqd#> .
 @prefix owl2rl: <https://www.w3.org/TR/owl2-profiles/#> .
 @prefix annotation: <https://ekgf.org/ontology/annotation#> .
@@ -46,6 +47,118 @@ constraints that a shape can declare with parameters, and these cannot be.
 
 Tools can define further kinds in their own namespace.
 
+## How the pieces fit
+
+- Each kind is a member (`skos:member`) of exactly one **group**, an
+  `ekg-data-quality:IssueGroup`, which is a `skos:Collection`. Reports can be
+  summed up by group.
+- Whether a kind is a contradiction is not a group: every contradiction is in
+  the dimension `ldqd:consistency` (`dqv:inDimension`).
+- The report is in a named graph of its own. The data it is about points to
+  that graph with `dqv:hasQualityMetadata`.
+- The report says which run made it with `prov:wasGeneratedBy`, and the run
+  says what it read with `prov:used`.
+
+**One input, or several.** When a check reads one distribution, its report is
+linked to that distribution. When a check reads several distributions
+together, its report is linked to the dataset made from them, and that dataset
+names them with `prov:wasDerivedFrom`. A contradiction may only arise from the
+combination, so it does not belong to any one of the distributions.
+
+## Example
+
+`crm.csv` alone has a value outside its datatype. Read together with
+`billing.csv`, the two sources disagree about whether two customers are the
+same.
+
+```trig
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dqv: <http://www.w3.org/ns/dqv#> .
+@prefix ekg-data-quality: <https://ekgf.org/ontology/data-quality#> .
+@prefix ex: <https://example.org/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+ex:crm a dcat:Distribution ;
+    dcat:downloadURL <https://example.org/files/crm.csv> ;
+    dqv:hasQualityMetadata ex:crm-quality .
+
+ex:billing a dcat:Distribution ;
+    dcat:downloadURL <https://example.org/files/billing.csv> .
+
+ex:customers a dcat:Dataset ;
+    prov:wasDerivedFrom ex:crm , ex:billing ;
+    dqv:hasQualityMetadata ex:customers-quality .
+
+ex:crm-quality a dqv:QualityMetadata .
+ex:customers-quality a dqv:QualityMetadata .
+
+ex:crm-quality {
+    ex:crm-report a sh:ValidationReport ;
+        sh:conforms false ;
+        prov:wasGeneratedBy ex:run-1 ;
+        sh:result [
+            a sh:ValidationResult ;
+            sh:focusNode ex:customer-17 ;
+            sh:resultPath ex:age ;
+            sh:value "soon" ;
+            sh:resultSeverity sh:Violation ;
+            sh:sourceConstraintComponent ekg-data-quality:ValueOutsideDatatype
+        ] .
+    ex:run-1 a prov:Activity ;
+        prov:used ex:crm .
+}
+
+ex:customers-quality {
+    ex:customers-report a sh:ValidationReport ;
+        sh:conforms false ;
+        prov:wasGeneratedBy ex:run-2 ;
+        sh:result [
+            a sh:ValidationResult ;
+            sh:focusNode ex:customer-17 ;
+            sh:resultPath owl:sameAs ;
+            sh:value ex:customer-42 ;
+            sh:resultSeverity sh:Violation ;
+            sh:sourceConstraintComponent ekg-data-quality:SameAndDifferent
+        ] .
+    ex:run-2 a prov:Activity ;
+        prov:used ex:crm , ex:billing .
+}
+```
+
+This query counts all problems of `crm.csv` by group: those of its own
+report, and those of every dataset made from it. Load the ontology together
+with the data.
+
+```sparql
+PREFIX dqv: <http://www.w3.org/ns/dqv#>
+PREFIX ex: <https://example.org/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX sh: <http://www.w3.org/ns/shacl#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?group (COUNT(?result) AS ?problems)
+WHERE {
+    ?subject prov:wasDerivedFrom? ex:crm ;
+        dqv:hasQualityMetadata ?quality .
+    GRAPH ?quality {
+        ?report sh:result ?result .
+        ?result sh:sourceConstraintComponent ?kind .
+    }
+    ?groupIri skos:member ?kind ;
+        rdfs:label ?group .
+}
+GROUP BY ?group
+ORDER BY ?group
+```
+
+| group | problems |
+| --- | --- |
+| Equality and difference | 1 |
+| Values and datatypes | 1 |
+
 ## Out of scope
 
 This ontology does not say how serious an issue is. That is the
@@ -60,6 +173,12 @@ DQV does.
 ekg-data-quality:IssueKind rdf:type owl:Class ;
     rdfs:label "Issue kind"@en ;
     rdfs:comment "A kind of problem that a tool can find in data. A SHACL validation result names it with sh:sourceConstraintComponent."@en ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+ekg-data-quality:IssueGroup rdf:type owl:Class ;
+    rdfs:subClassOf skos:Collection ;
+    rdfs:label "Issue group"@en ;
+    rdfs:comment "A group of kinds of issue that are about the same part of the data, such as values and datatypes, or the use of properties. Its kinds are its members, stated with skos:member. Every kind is in exactly one group, so that a report can be summed up by group."@en ;
     rdfs:isDefinedBy ekg-data-quality: .
 
 #################################################################
@@ -77,6 +196,14 @@ ekg-data-quality:inconsistencyRule rdf:type owl:ObjectProperty ;
 #################################################################
 
 dqv:inDimension rdf:type owl:ObjectProperty .
+
+#################################################################
+#    Terms of SKOS
+#################################################################
+
+skos:Collection rdf:type owl:Class .
+
+skos:member rdf:type owl:ObjectProperty .
 
 #################################################################
 #    Shapes
@@ -101,9 +228,81 @@ ekg-data-quality:IssueKindShape rdf:type sh:NodeShape ;
         sh:path ekg-data-quality:inconsistencyRule ;
         sh:nodeKind sh:IRI ;
         sh:message "An inconsistency rule is the address of the rule."@en
+    ] , [
+        sh:path [ sh:inversePath skos:member ] ;
+        sh:qualifiedValueShape [ sh:class ekg-data-quality:IssueGroup ] ;
+        sh:qualifiedMinCount 1 ;
+        sh:qualifiedMaxCount 1 ;
+        sh:message "A kind of issue is in exactly one group."@en
     ] ;
     rdfs:label "Issue kind shape"@en ;
-    rdfs:comment "Requires each kind of issue, including those that tools define themselves, to be an IRI with a label and an explanation."@en ;
+    rdfs:comment "Requires each kind of issue, including those that tools define themselves, to be an IRI with a label and an explanation, in exactly one group."@en ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+ekg-data-quality:IssueGroupShape rdf:type sh:NodeShape ;
+    sh:targetClass ekg-data-quality:IssueGroup ;
+    sh:nodeKind sh:IRI ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:message "A group of issues needs a label."@en
+    ] , [
+        sh:path rdfs:comment ;
+        sh:minCount 1 ;
+        sh:message "A group of issues needs an explanation."@en
+    ] , [
+        sh:path skos:member ;
+        sh:minCount 1 ;
+        sh:class ekg-data-quality:IssueKind ;
+        sh:message "The members of a group of issues are kinds of issue."@en
+    ] ;
+    rdfs:label "Issue group shape"@en ;
+    rdfs:comment "Requires each group of issues to be an IRI with a label, an explanation and at least one member, and its members to be kinds of issue."@en ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+#################################################################
+#    Groups of kinds of issue
+#################################################################
+
+ekg-data-quality:ValuesAndDatatypes rdf:type owl:NamedIndividual , ekg-data-quality:IssueGroup ;
+    rdfs:label "Values and datatypes"@en ;
+    rdfs:comment "Values that do not fit their datatype, and datatypes used in ways that contradict their meaning."@en ;
+    skos:member ekg-data-quality:ValueOutsideDatatype , ekg-data-quality:DatatypeUsedAsValue ,
+        ekg-data-quality:FalseDatatypeInclusion , ekg-data-quality:NoCommonDatatypeValue ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+ekg-data-quality:EqualityAndDifference rdf:type owl:NamedIndividual , ekg-data-quality:IssueGroup ;
+    rdfs:label "Equality and difference"@en ;
+    rdfs:comment "Names or literals that are stated or derived to be the same while they cannot be."@en ;
+    skos:member ekg-data-quality:SameAndDifferent , ekg-data-quality:EqualLiteralsWithDifferentValues ,
+        ekg-data-quality:EqualTermsWithFixedMeanings , ekg-data-quality:UnresolvedContradictions ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+ekg-data-quality:ClassMembership rdf:type owl:NamedIndividual , ekg-data-quality:IssueGroup ;
+    rdfs:label "Membership of classes"@en ;
+    rdfs:comment "Things that are members of classes they cannot be in together, or of a class that can have no members."@en ;
+    skos:member ekg-data-quality:MemberOfDisjointClasses , ekg-data-quality:MemberOfClassAndComplement ,
+        ekg-data-quality:MemberOfNothing ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+ekg-data-quality:PropertyUse rdf:type owl:NamedIndividual , ekg-data-quality:IssueGroup ;
+    rdfs:label "Use of properties"@en ;
+    rdfs:comment "Statements that break the rules a property has, such as a property that may not relate something to itself."@en ;
+    skos:member ekg-data-quality:IrreflexivePropertyWithSelf , ekg-data-quality:AsymmetricPropertyBothWays ,
+        ekg-data-quality:DisjointPropertiesSharePair , ekg-data-quality:DeniedStatementHolds ,
+        ekg-data-quality:ValueWhereNoneAllowed ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+ekg-data-quality:PersonalData rdf:type owl:NamedIndividual , ekg-data-quality:IssueGroup ;
+    rdfs:label "Personal data"@en ;
+    rdfs:comment "Data about people that the description of the dataset does not mention."@en ;
+    skos:member ekg-data-quality:UndeclaredPersonalData ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+ekg-data-quality:CheckLimits rdf:type owl:NamedIndividual , ekg-data-quality:IssueGroup ;
+    rdfs:label "Limits of the check"@en ;
+    rdfs:comment "Parts of the data that a check did not examine. These are not flaws of the data."@en ;
+    skos:member ekg-data-quality:UncheckedLiteral ;
     rdfs:isDefinedBy ekg-data-quality: .
 
 #################################################################
@@ -133,11 +332,6 @@ ekg-data-quality:NoCommonDatatypeValue rdf:type owl:NamedIndividual , ekg-data-q
     rdfs:label "Datatypes without a common value"@en ;
     rdfs:comment "A resource is required to be in several datatypes that have no value in common, so no value can satisfy them all."@en ;
     dqv:inDimension ldqd:consistency ;
-    rdfs:isDefinedBy ekg-data-quality: .
-
-ekg-data-quality:UncheckedLiteral rdf:type owl:NamedIndividual , ekg-data-quality:IssueKind ;
-    rdfs:label "Literal not checked"@en ;
-    rdfs:comment "A literal was not checked against its datatype, for example because it is too large for the memory the check may use. This says nothing about whether the literal is valid. It has no quality dimension, because it is a limit of the check and not a flaw of the data."@en ;
     rdfs:isDefinedBy ekg-data-quality: .
 
 #################################################################
@@ -242,6 +436,15 @@ ekg-data-quality:UndeclaredPersonalData rdf:type owl:NamedIndividual , ekg-data-
     rdfs:label "Personal data that is not declared"@en ;
     rdfs:comment "The data appears to contain personal data, such as an email address, a bank account number or a user name in a file path, and no description of the dataset says so. This is a suspicion based on the form of the values, not proof. A report should name the kind of data and where it is, and not repeat the value."@en ;
     dqv:inDimension ldqd:security ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+#################################################################
+#    Kinds of issue: limits of the check
+#################################################################
+
+ekg-data-quality:UncheckedLiteral rdf:type owl:NamedIndividual , ekg-data-quality:IssueKind ;
+    rdfs:label "Literal not checked"@en ;
+    rdfs:comment "A literal was not checked against its datatype, for example because it is too large for the memory the check may use. This says nothing about whether the literal is valid. It has no quality dimension, because it is a limit of the check and not a flaw of the data."@en ;
     rdfs:isDefinedBy ekg-data-quality: .
 
 #################################################################
