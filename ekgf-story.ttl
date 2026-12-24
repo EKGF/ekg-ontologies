@@ -282,7 +282,7 @@ persona:Persona a owl:Class .
 	owl:propertyChainAxiom ( :outcomeContribution outcome:targetOutcome ) ;
 	rdfs:label "contributes to"@en ;
 	rdfs:comment "The business outcome this story contributes to. State it directly when there is nothing more to say, or use outcomeContribution to put the contribution into words. OWL derives this link from the contribution."@en .
-# 
+#
 # https://ekgf.org/ontology/story#outcomeContribution
 
 :outcomeContribution a owl:ObjectProperty , owl:InverseFunctionalProperty ;
