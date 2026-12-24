@@ -51,9 +51,11 @@ class OutcomeRelationshipTests(unittest.TestCase):
 
     def test_relationship_class_and_endpoint_cardinalities_are_declared(self):
         self.assertIn((OUTCOME.OutcomeRelationship, RDF.type, OWL.Class), self.outcome)
-        restrictions = set(self.outcome.objects(OUTCOME.OutcomeRelationship,
-                                               RDFS.subClassOf))
-        for predicate in (OUTCOME.useCase, OUTCOME.targetOutcome):
+        self.assertIn((OUTCOME.OutcomeRelationship, RDFS.subClassOf,
+                       OUTCOME.OutcomeContribution), self.outcome)
+        for kind, predicate in ((OUTCOME.OutcomeRelationship, OUTCOME.useCase),
+                                (OUTCOME.OutcomeContribution, OUTCOME.targetOutcome)):
+            restrictions = set(self.outcome.objects(kind, RDFS.subClassOf))
             with self.subTest(predicate=predicate):
                 self.assertTrue(any(
                     (node, OWL.onProperty, predicate) in self.outcome

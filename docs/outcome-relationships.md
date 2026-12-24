@@ -9,6 +9,10 @@ to one shared Outcome. The source is the Method's
 and its endpoint cardinalities. The relationship and its endpoints have
 separate identities.
 
+It is a subclass of `outcome:OutcomeContribution`, which a story uses to say
+[what it contributes to an outcome](outcome-contributions.md). A use case's
+contribution has extra rules: a UUID URN and exactly one use case.
+
 ## Model
 
 | Resource or property | Meaning |
@@ -17,6 +21,7 @@ separate identities.
 | `outcome:useCase` | Exactly one source Use Case. |
 | `outcome:targetOutcome` | Exactly one shared Outcome. |
 | `outcome:contributionDescription` | Optional nonblank plain or language-tagged text describing this contribution. |
+| `outcome:soThat` | Optional short clause after "so that". At most one per language. |
 | `outcome:hasOutcome` | An outcome of any resource. For a use case, OWL derives it from the relationship path. |
 
 Use a stable UUID URN for each relationship. Generate a fresh random UUIDv4
@@ -119,10 +124,12 @@ module, which does not refer back to Outcome. No network import loading is
 required.
 
 `OutcomeRelationshipShape` validates instances and subclasses, and subjects of
-relationship properties. Missing explicit
-relationship types therefore cannot hide incomplete contribution records.
-It checks UUID URNs, one source, one target, IRI endpoints, endpoint
-classes, separation of relationship and endpoint roles, and supplied text.
+`useCase`. It checks UUID URNs and one source use case, and includes
+`OutcomeContributionShape`. That shape also validates every subject of
+`targetOutcome`, `contributionDescription` and `soThat`: one target, IRI
+endpoints, endpoint classes, separation of contribution and endpoint roles, and
+supplied text. A record without an explicit type and without a `useCase` is
+checked as a contribution, not as a relationship.
 
 The validator and its nested shapes belong to the Outcome Ontology's shapes
 graph, the ontology IRI typed `sh:ShapesGraph`.

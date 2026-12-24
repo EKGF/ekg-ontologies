@@ -106,7 +106,7 @@
   ] ;
   owl:imports <https://ekgf.org/ontology/annotation#> , <https://ekgf.org/ontology/use-case#> ;
   rdfs:label "Outcome Ontology"@en ;
-  rdfs:comment "Business results, goals, benefits and themes, their optional classifications and priorities, and independently identified use-case contribution relationships. Outcome lifecycles are described with the Lifecycle Ontology."@en .
+  rdfs:comment "Business results, goals, benefits and themes, their optional classifications and priorities, and the contributions that stories and use cases make to them. Outcome lifecycles are described with the Lifecycle Ontology."@en .
 
 dc:creator a owl:AnnotationProperty .
 
@@ -125,17 +125,24 @@ dc:date a owl:AnnotationProperty .
   rdfs:isDefinedBy <https://ekgf.org/ontology/outcome#> .
 
 :targetOutcome a owl:ObjectProperty , owl:FunctionalProperty ;
-  rdfs:domain :OutcomeRelationship ;
+  rdfs:domain :OutcomeContribution ;
   rdfs:range :Outcome ;
   rdfs:label "target outcome"@en ;
-  rdfs:comment "The single outcome to which this relationship's source use case contributes. An outcome may be the target of several independently identified relationships."@en ;
+  rdfs:comment "The one outcome that a contribution is made to. An outcome may be the target of several contributions."@en ;
   rdfs:isDefinedBy <https://ekgf.org/ontology/outcome#> .
 
 :contributionDescription a owl:DatatypeProperty ;
-  rdfs:domain :OutcomeRelationship ;
+  rdfs:domain :OutcomeContribution ;
   rdfs:range rdfs:Literal ;
   rdfs:label "contribution description"@en ;
-  rdfs:comment "Optional nonblank text explaining how this relationship's source use case contributes to its target outcome. Language-tagged descriptions and multiple translations are supported."@en ;
+  rdfs:comment "Optional nonblank text explaining how a story or use case contributes to the target outcome. Language-tagged descriptions and multiple translations are supported."@en ;
+  rdfs:isDefinedBy <https://ekgf.org/ontology/outcome#> .
+
+:soThat a owl:DatatypeProperty ;
+  rdfs:domain :OutcomeContribution ;
+  rdfs:range rdfs:Literal ;
+  rdfs:label "so that"@en ;
+  rdfs:comment "Optional clause that follows 'so that' in the sentence of a story, such as 'we spend less time on manual reviews'. Written without 'so that' and without a final full stop. At most one per language."@en ;
   rdfs:isDefinedBy <https://ekgf.org/ontology/outcome#> .
 
 :stereotype a owl:ObjectProperty ;
@@ -160,19 +167,25 @@ dc:date a owl:AnnotationProperty .
   dc:date "2020-04-01T18:12:06Z"^^xsd:dateTime ;
   rdfs:isDefinedBy <https://ekgf.org/ontology/outcome#> .
 
-:OutcomeRelationship a owl:Class ;
+:OutcomeContribution a owl:Class ;
   rdfs:subClassOf [
-    a owl:Restriction ;
-    owl:onProperty :useCase ;
-    owl:cardinality "1"^^xsd:nonNegativeInteger
-  ] , [
     a owl:Restriction ;
     owl:onProperty :targetOutcome ;
     owl:cardinality "1"^^xsd:nonNegativeInteger
   ] ;
   owl:disjointWith :Outcome , use-case:UseCase ;
+  rdfs:label "Outcome Contribution"@en ;
+  rdfs:comment "One contribution to exactly one outcome, optionally put into words. It belongs to the story or use case that makes the contribution, while the outcome can be shared by many."@en ;
+  rdfs:isDefinedBy <https://ekgf.org/ontology/outcome#> .
+
+:OutcomeRelationship a owl:Class ;
+  rdfs:subClassOf :OutcomeContribution , [
+    a owl:Restriction ;
+    owl:onProperty :useCase ;
+    owl:cardinality "1"^^xsd:nonNegativeInteger
+  ] ;
   rdfs:label "Outcome Relationship"@en ;
-  rdfs:comment "An independently identified relationship describing one use case's contribution to one outcome. Relationship metadata describes that contribution, while the shared outcome retains its own meaning and identity."@en ;
+  rdfs:comment "The outcome contribution of a use case: an independently identified relationship describing one use case's contribution to one outcome. Relationship metadata describes that contribution, while the shared outcome retains its own meaning and identity."@en ;
   rdfs:isDefinedBy <https://ekgf.org/ontology/outcome#> .
 
 :OutcomeStereoType a owl:Class ;
@@ -376,24 +389,17 @@ dc:date a owl:AnnotationProperty .
 #    Outcome relationship validation
 #################################################################
 
-:OutcomeRelationshipShape a sh:NodeShape ;
-  sh:targetClass :OutcomeRelationship ;
-  sh:targetSubjectsOf :useCase , :targetOutcome , :contributionDescription ;
-  sh:nodeKind sh:IRI ;
-  sh:pattern "^urn:uuid:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$" ;
+:OutcomeContributionShape a sh:NodeShape ;
+  sh:targetClass :OutcomeContribution ;
+  sh:targetSubjectsOf :targetOutcome , :contributionDescription , :soThat ;
+  sh:nodeKind sh:BlankNodeOrIRI ;
   sh:not [ sh:class :Outcome ] ;
   sh:not [ sh:class use-case:UseCase ] ;
-  sh:property [
-    sh:path :useCase ;
-    sh:minCount 1 ; sh:maxCount 1 ;
-    sh:nodeKind sh:IRI ; sh:class use-case:UseCase ;
-    sh:message "An outcome relationship must identify exactly one UseCase IRI."@en
-  ] ;
   sh:property [
     sh:path :targetOutcome ;
     sh:minCount 1 ; sh:maxCount 1 ;
     sh:nodeKind sh:IRI ; sh:class :Outcome ;
-    sh:message "An outcome relationship must identify exactly one target Outcome IRI."@en
+    sh:message "An outcome contribution must identify exactly one target Outcome IRI."@en
   ] ;
   sh:property [
     sh:path :contributionDescription ;
@@ -401,8 +407,48 @@ dc:date a owl:AnnotationProperty .
     sh:pattern "\\S" ;
     sh:message "A supplied contribution description must be nonblank plain or language-tagged text."@en
   ] ;
+  sh:property [
+    sh:path :soThat ;
+    sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+    sh:pattern "\\S" ;
+    sh:message "A supplied soThat phrase must be nonblank plain or language-tagged text."@en
+  ] ;
+  sh:property [
+    sh:path :soThat ;
+    sh:uniqueLang true ;
+    sh:qualifiedValueShape [ sh:datatype xsd:string ] ;
+    sh:qualifiedMaxCount 1 ;
+    sh:message "A contribution must have at most one phrase per language, and at most one without a language."@en
+  ] ;
+  rdfs:label "Outcome Contribution Shape"@en ;
+  rdfs:comment "Validates one outcome, optional nonblank texts, at most one soThat phrase per language, and separation from outcomes and use cases. Predicate targets also validate incomplete contributions without an explicit type."@en ;
+  rdfs:isDefinedBy <https://ekgf.org/ontology/outcome#> .
+
+:OutcomeContributionWordingShape a sh:PropertyShape ;
+  sh:targetSubjectsOf :soThat ;
+  sh:path :soThat ;
+  sh:severity sh:Warning ;
+  sh:not [ sh:pattern "^\\s*so that(\\s|$)" ; sh:flags "i" ] ;
+  sh:not [ sh:pattern "\\.\\s*$" ] ;
+  sh:message "Write the soThat phrase without 'so that' and without a final full stop. The sentence of the story adds them."@en ;
+  rdfs:label "Outcome Contribution Wording Shape"@en ;
+  rdfs:comment "Warns when a soThat phrase starts with 'so that' or ends with a full stop. It recognizes the English words only."@en ;
+  rdfs:isDefinedBy <https://ekgf.org/ontology/outcome#> .
+
+:OutcomeRelationshipShape a sh:NodeShape ;
+  sh:targetClass :OutcomeRelationship ;
+  sh:targetSubjectsOf :useCase ;
+  sh:node :OutcomeContributionShape ;
+  sh:nodeKind sh:IRI ;
+  sh:pattern "^urn:uuid:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$" ;
+  sh:property [
+    sh:path :useCase ;
+    sh:minCount 1 ; sh:maxCount 1 ;
+    sh:nodeKind sh:IRI ; sh:class use-case:UseCase ;
+    sh:message "An outcome relationship must identify exactly one UseCase IRI."@en
+  ] ;
   rdfs:label "Outcome Relationship Shape"@en ;
-  rdfs:comment "Validates UUID URN relationship identities, separation from endpoint roles, one use case, one outcome, and optional nonblank contribution text. Predicate targets also validate incomplete untyped relationship descriptions."@en ;
+  rdfs:comment "Validates the contribution of a use case: a UUID URN identity and exactly one use case, in addition to the rules for every outcome contribution."@en ;
   rdfs:isDefinedBy <https://ekgf.org/ontology/outcome#> .
 
 #################################################################
@@ -410,9 +456,11 @@ dc:date a owl:AnnotationProperty .
 #################################################################
 
 <https://ekgf.org/ontology/outcome#> annotation:markdownDescription """
-An Outcome records a shared business result. An OutcomeRelationship records
-one use case's contribution to that result, with its own UUID URN identity,
-one `useCase`, one `targetOutcome`, and optional `contributionDescription`.
+An Outcome records a shared business result. An OutcomeContribution records one
+contribution to that result: one `targetOutcome`, an optional `soThat` phrase and
+an optional `contributionDescription`. A story refers to its contributions with
+`story:outcomeContribution`. An OutcomeRelationship is the contribution of a use
+case, with its own UUID URN identity and one `useCase`.
 Several use cases can contribute to the same outcome with separate descriptions.
 
 The [Method's Outcome Relationship](https://ekgf.org/method/concept/outcome/outcome-relationship/#ontology)
@@ -424,7 +472,8 @@ resource terms, identifiers and text; validate before OWL identity reasoning.
 the `useCase` and `targetOutcome` of a relationship. The summary does not identify
 a relationship, record its contribution, or establish ownership. Direct summary
 assertions do not manufacture relationship objects. Any resource can carry
-`hasOutcome`; it and `story:contributesTo` refer directly to an outcome.
+`hasOutcome`; it and `story:contributesTo` refer directly to an outcome. OWL derives
+`story:contributesTo` from the contributions of a story in the same way.
 
 Relationships referencing an ancestor's outcome must be stated explicitly.
 Use-case parentage and reuse create no automatic outcome links, contributions
@@ -435,7 +484,30 @@ properties and an explicit outcome-ownership model remain separate decisions.
 All entry and nested validators belong to this ontology's shapes graph, the
 ontology IRI typed `sh:ShapesGraph`.
 See the [relationship guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/outcome-relationships.md)
-for a complete example, query, validation command and snapshot semantics.
+for a complete example, query, validation command and snapshot semantics, and the
+[contribution guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/outcome-contributions.md)
+for stories.
+"""@en .
+
+:OutcomeContribution annotation:markdownDescription """
+An outcome such as "Operational efficiency" is broad, and many stories share it.
+What one story adds to it is narrower. The contribution holds that narrower part:
+
+> As a KYC analyst, I want to see a customer in one view, so that **we spend less
+> time on manual reviews** (Operational efficiency).
+
+The contribution of a story can be a blank node or have any IRI. The contribution of
+a use case is an `OutcomeRelationship`, which needs a UUID URN and one `useCase`.
+A contribution belongs to one story or one use case and is not shared; the outcome is.
+"""@en .
+
+:soThat annotation:markdownDescription """
+The clause that follows "so that" in the sentence of a story, such as
+`"we spend less time on manual reviews"@en`. Leave out "so that" and the final full
+stop, because the sentence adds them. Use at most one phrase per language.
+
+Without a phrase, the sentence can use the label of the outcome instead. Use
+`contributionDescription` for a longer explanation in full sentences.
 """@en .
 
 :OutcomeRelationship annotation:markdownDescription """
@@ -487,34 +559,35 @@ relationship when recording a contribution.
 """@en .
 
 :targetOutcome annotation:markdownDescription """
-Identifies exactly one Outcome for this relationship. Many relationships can
-target that same Outcome, including contributions from different use cases.
+Identifies exactly one Outcome for this contribution. Many contributions can
+target that same Outcome, including those of different stories and use cases.
 The outcome's definition, classification, lifecycle and outcome-level priority
 remain on the shared Outcome; the contribution description stays on each
-OutcomeRelationship.
+contribution. The property says nothing about who makes the contribution.
 
 This property is functional, not inverse-functional. It does not limit an
-outcome to one contributing use case or equate relationships sharing a target.
+outcome to one contribution or equate contributions sharing a target.
 The validator requires one supplied Outcome IRI and rejects multiple target
 terms before OWL functionality could equate those names.
 """@en .
 
 :contributionDescription annotation:markdownDescription """
-Optional text describing the source use case's contribution to the target
+Optional text describing the contribution of a story or use case to the target
 outcome. Use plain strings or language-tagged literals. Multiple translations
 are supported. Every supplied value must contain a non-whitespace character;
 numbers, resource IRIs, empty strings and whitespace-only text fail validation.
 
-This description belongs to the relationship. Different use cases can share
+This description belongs to the contribution. Different stories and use cases can share
 one outcome while explaining different contributions, and an absent description
-does not invalidate an otherwise complete relationship. The text does not
+does not invalidate an otherwise complete contribution. The text does not
 assert that an outcome has been achieved, assign ownership or execute metrics.
 """@en .
 
 :OutcomeRelationshipShape annotation:markdownDescription """
-Targets OutcomeRelationship instances and subclasses, subjects of `useCase`,
-`targetOutcome` and `contributionDescription`. Predicate targets prevent incomplete records from
-escaping validation merely by omitting an explicit relationship type.
+Targets OutcomeRelationship instances and subclasses, and subjects of `useCase`.
+The predicate target prevents an incomplete record from escaping validation merely by
+omitting an explicit relationship type. Includes `OutcomeContributionShape`, which
+checks the target outcome and the texts of every contribution.
 
 Requires a UUID URN identifier, exactly one source UseCase IRI, exactly one target Outcome IRI, and nonblank text for every supplied
 description. Relationship resources cannot also be UseCases or Outcomes.
