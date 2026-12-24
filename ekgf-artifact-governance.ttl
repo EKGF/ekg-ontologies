@@ -10,6 +10,11 @@
 @prefix annotation: <https://ekgf.org/ontology/annotation#> .
 @prefix artgov: <https://ekgf.org/ontology/artifact-governance#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix dprod: <https://www.omg.org/spec/DPROD/dprod/> .
+@prefix use-case: <https://ekgf.org/ontology/use-case#> .
 @prefix ekg-artgov: <https://ekgf.org/ontology/artifact-governance#> .
 @base <https://ekgf.org/ontology/artifact-governance#> .
 
@@ -20,13 +25,14 @@
         sh:namespace "https://ekgf.org/ontology/artifact-governance#"^^xsd:anyURI
     ] ;
     rdfs:label "Artifact Governance Ontology"@en ;
-    rdfs:comment "Who governs a semantic artifact and which family it belongs to. One vocabulary for OWL ontologies, SHACL shapes graphs, SKOS taxonomies and concept sets. Replaces the Ontology Ontology (https://ekgf.org/ontology/ontology#)."@en ;
+    rdfs:comment "Who governs a semantic artifact, which family it belongs to and which policy it follows. One vocabulary for OWL ontologies, SHACL shapes graphs, SKOS taxonomies, concept sets, datasets and data products. Replaces the Ontology Ontology (https://ekgf.org/ontology/ontology#)."@en ;
     owl:imports cmns-cls: ,
                 cmns-dsg: ,
                 cmns-org: ,
                 cmns-pts: ,
                 cmns-rlcmp: ,
-                annotation:  .
+                annotation: ,
+                use-case: .
 
 #################################################################
 #    Classes
@@ -73,7 +79,7 @@ artgov:OrganizationCategory rdf:type owl:Class ;
 artgov:governedBy rdf:type owl:ObjectProperty ;
     rdfs:range artgov:Authority ;
     rdfs:label "Governed by"@en ;
-    rdfs:comment "Relates an artifact, a reference or a family to an authority that governs it. It has no domain because it applies to every artifact type."@en .
+    rdfs:comment "Relates an artifact, a reference, a family or a use case to an authority that governs it. On a use case, the authority also governs the use cases below it, up to a use case with its own authority. It has no domain because it applies to every artifact type."@en .
 
 artgov:inFamily rdf:type owl:ObjectProperty ;
     rdfs:range artgov:Family ;
@@ -323,6 +329,593 @@ artgov:StandardsStaffRole rdf:type owl:NamedIndividual ,
     annotation:slug "standards-staff" ;
     rdfs:label "standards staff"@en .
 
+
+#################################################################
+#    Policies
+#################################################################
+
+artgov:SemanticArtifactPolicy rdf:type owl:Class ;
+    rdfs:label "Semantic artifact policy"@en ;
+    rdfs:comment "Practical rules that an authority sets for its own semantic artifacts, such as how their namespaces are built and which annotations they need. The subclass says which kind of artifact the policy is for; a policy for several kinds has several of these types. Every rule is optional, and a rule that is absent is not checked. An artifact that breaks a rule gets a warning."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:OntologyPolicy rdf:type owl:Class ;
+    rdfs:subClassOf artgov:SemanticArtifactPolicy ;
+    artgov:appliesToType owl:Ontology ;
+    rdfs:label "Ontology policy"@en ;
+    rdfs:comment "A policy for OWL ontologies."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:ShapesPolicy rdf:type owl:Class ;
+    rdfs:subClassOf artgov:SemanticArtifactPolicy ;
+    artgov:appliesToType sh:ShapesGraph ;
+    rdfs:label "Shapes policy"@en ;
+    rdfs:comment "A policy for SHACL shapes graphs."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:TaxonomyPolicy rdf:type owl:Class ;
+    rdfs:subClassOf artgov:SemanticArtifactPolicy ;
+    artgov:appliesToType skos:ConceptScheme ;
+    rdfs:label "Taxonomy policy"@en ;
+    rdfs:comment "A policy for SKOS concept schemes."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:DatasetPolicy rdf:type owl:Class ;
+    rdfs:subClassOf artgov:SemanticArtifactPolicy ;
+    artgov:appliesToType dcat:Dataset ;
+    rdfs:label "Dataset policy"@en ;
+    rdfs:comment "A policy for DCAT datasets."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:DistributionPolicy rdf:type owl:Class ;
+    rdfs:subClassOf artgov:SemanticArtifactPolicy ;
+    artgov:appliesToType dcat:Distribution ;
+    rdfs:label "Distribution policy"@en ;
+    rdfs:comment "A policy for DCAT distributions."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:DataProductPolicy rdf:type owl:Class ;
+    rdfs:subClassOf artgov:SemanticArtifactPolicy ;
+    artgov:appliesToType dprod:DataProduct ;
+    rdfs:label "Data product policy"@en ;
+    rdfs:comment "A policy for DPROD data products."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:NameStyle rdf:type owl:Class ;
+    rdfs:label "Name style"@en ;
+    rdfs:comment "A way to write a name, defined by a pattern. An authority can define its own style next to the ones given here."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+sh:ShapesGraph rdf:type owl:Class .
+skos:ConceptScheme rdf:type owl:Class .
+dcat:Dataset rdf:type owl:Class .
+dcat:Distribution rdf:type owl:Class .
+dprod:DataProduct rdf:type owl:Class .
+dcterms:conformsTo rdf:type owl:ObjectProperty .
+
+artgov:appliesToType rdf:type owl:AnnotationProperty ;
+    rdfs:label "Applies to type"@en ;
+    rdfs:comment "On a subclass of Semantic artifact policy: the class of the artifacts that the policy is for. To support another kind of artifact, define a subclass with this annotation. It is an annotation, because its value can be a built-in OWL term such as owl:Ontology."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:statesPolicy rdf:type owl:ObjectProperty ;
+    rdfs:domain artgov:Authority ;
+    rdfs:range artgov:SemanticArtifactPolicy ;
+    rdfs:label "States policy"@en ;
+    rdfs:comment "Links an authority to a policy that it sets for its own artifacts. An authority states at most one policy for each kind of artifact. External artifacts, such as those of FIBO or W3C, follow the policy of their own authority, if any."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:conformsToPolicy rdf:type owl:ObjectProperty ;
+    rdfs:subPropertyOf dcterms:conformsTo ;
+    rdfs:range artgov:SemanticArtifactPolicy ;
+    rdfs:label "Conforms to policy"@en ;
+    rdfs:comment "Names a policy that this artifact follows. Use it on an ontology, shapes graph, concept scheme, dataset, distribution or data product. It takes precedence over the policy of the authority that governs the artifact. The policy must be for this kind of artifact. The link says which rules to check the artifact against; it does not prove that the artifact passes. It has no domain because it applies to every artifact type."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:partOfUseCase rdf:type owl:ObjectProperty ;
+    rdfs:subPropertyOf use-case:attachedTo ;
+    rdfs:range use-case:UseCase ;
+    rdfs:label "Part of use case"@en ;
+    rdfs:comment "The one use case that owns this artifact, if any. The artifact follows the policy of the nearest authority at or above this use case, unless it names its own policy or authority. An artifact that several branches share belongs to a use case above them all. It has no domain because it applies to every artifact type."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:namespaceBaseIri rdf:type owl:DatatypeProperty ;
+    rdfs:domain artgov:SemanticArtifactPolicy ;
+    rdfs:range xsd:anyURI ;
+    rdfs:label "Namespace base IRI"@en ;
+    rdfs:comment "The first part of the namespace of each artifact, including its last separator, such as https://example.org/ontology/. The name of the artifact and the namespace separator follow it. Ontologies, shapes graphs and taxonomies can have different values, or share one."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:namespaceSeparator rdf:type owl:DatatypeProperty ;
+    rdfs:domain artgov:SemanticArtifactPolicy ;
+    rdfs:range xsd:string ;
+    rdfs:label "Namespace separator"@en ;
+    rdfs:comment "The character between the namespace and the local name of a term: # or / or, for a URN, a colon. The namespace includes it."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:artifactIriIncludesSeparator rdf:type owl:DatatypeProperty ;
+    rdfs:domain artgov:SemanticArtifactPolicy ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "Artifact IRI includes separator"@en ;
+    rdfs:comment "True when the IRI of the artifact is the same as its namespace, and false when that IRI leaves out the namespace separator. When absent, both are accepted."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:prefixStart rdf:type owl:DatatypeProperty ;
+    rdfs:domain artgov:SemanticArtifactPolicy ;
+    rdfs:range xsd:string ;
+    rdfs:label "Prefix start"@en ;
+    rdfs:comment "What the prefix that an artifact declares for its own namespace starts with, such as ekg-."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:nameStyle rdf:type owl:ObjectProperty ;
+    rdfs:domain artgov:SemanticArtifactPolicy ;
+    rdfs:range artgov:NameStyle ;
+    rdfs:label "Name style"@en ;
+    rdfs:comment "How the name of an artifact is written: the part of its IRI after the namespace base IRI."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:classNameStyle rdf:type owl:ObjectProperty ;
+    rdfs:domain artgov:OntologyPolicy ;
+    rdfs:range artgov:NameStyle ;
+    rdfs:label "Class name style"@en ;
+    rdfs:comment "How the local names of the classes of an ontology are written."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:propertyNameStyle rdf:type owl:ObjectProperty ;
+    rdfs:domain artgov:OntologyPolicy ;
+    rdfs:range artgov:NameStyle ;
+    rdfs:label "Property name style"@en ;
+    rdfs:comment "How the local names of the properties of an ontology are written."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:owlProfile rdf:type owl:ObjectProperty ;
+    rdfs:domain artgov:OntologyPolicy ;
+    rdfs:label "OWL profile"@en ;
+    rdfs:comment "The OWL 2 profile that an ontology must stay within, identified by its W3C IRI, such as http://www.w3.org/ns/owl-profile/RL. SHACL cannot check this; use an OWL profile validator."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:requiredAnnotation rdf:type owl:AnnotationProperty ;
+    rdfs:domain artgov:SemanticArtifactPolicy ;
+    rdfs:label "Required annotation"@en ;
+    rdfs:comment "A property that every artifact must have, such as rdfs:label or dcterms:license. It is an annotation, because its value can be a built-in term such as rdfs:label."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:requiredTermAnnotation rdf:type owl:AnnotationProperty ;
+    rdfs:domain artgov:SemanticArtifactPolicy ;
+    rdfs:label "Required term annotation"@en ;
+    rdfs:comment "A property that every term of the artifact must have, such as rdfs:label. The terms are those that name the artifact with rdfs:isDefinedBy."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:requiredLanguage rdf:type owl:DatatypeProperty ;
+    rdfs:domain artgov:SemanticArtifactPolicy ;
+    rdfs:range xsd:language ;
+    rdfs:label "Required language"@en ;
+    rdfs:comment "A language in which the text of every required annotation must be available, such as en. It also accepts a regional variant such as en-GB."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:allowedLicense rdf:type owl:ObjectProperty ;
+    rdfs:domain artgov:SemanticArtifactPolicy ;
+    rdfs:label "Allowed license"@en ;
+    rdfs:comment "A license that an artifact may have. With several values, any of them is allowed. To require a license, also make dcterms:license a required annotation."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:namePattern rdf:type owl:DatatypeProperty ;
+    rdfs:domain artgov:NameStyle ;
+    rdfs:range xsd:string ;
+    rdfs:label "Name pattern"@en ;
+    rdfs:comment "The regular expression that a complete name in this style matches."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:KebabCase rdf:type owl:NamedIndividual , artgov:NameStyle ;
+    artgov:namePattern "^[a-z0-9]+(-[a-z0-9]+)*$" ;
+    rdfs:label "kebab-case"@en ;
+    rdfs:comment "Lowercase words with hyphens between them, such as use-case."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:PascalCase rdf:type owl:NamedIndividual , artgov:NameStyle ;
+    artgov:namePattern "^[A-Z][A-Za-z0-9]*$" ;
+    rdfs:label "PascalCase"@en ;
+    rdfs:comment "Words written together, each starting with a capital, such as UseCase."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:CamelCase rdf:type owl:NamedIndividual , artgov:NameStyle ;
+    artgov:namePattern "^[a-z][A-Za-z0-9]*$" ;
+    rdfs:label "camelCase"@en ;
+    rdfs:comment "Words written together, each after the first starting with a capital, such as partOf."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:SnakeCase rdf:type owl:NamedIndividual , artgov:NameStyle ;
+    artgov:namePattern "^[a-z0-9]+(_[a-z0-9]+)*$" ;
+    rdfs:label "snake_case"@en ;
+    rdfs:comment "Lowercase words with underscores between them, such as use_case."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+#################################################################
+#    Policy validation
+#################################################################
+
+artgov:SemanticArtifactPolicyShape a sh:NodeShape ;
+    sh:targetClass artgov:SemanticArtifactPolicy ;
+    sh:property [
+        sh:path artgov:namespaceBaseIri ; sh:maxCount 1 ; sh:datatype xsd:anyURI ;
+        sh:message "A policy has at most one namespace base IRI, typed xsd:anyURI."@en
+    ] ;
+    sh:property [
+        sh:path artgov:namespaceSeparator ; sh:maxCount 1 ; sh:in ( "#" "/" ":" ) ;
+        sh:message "A policy has at most one namespace separator: # or / or a colon."@en
+    ] ;
+    sh:property [
+        sh:path artgov:artifactIriIncludesSeparator ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Whether the artifact IRI includes the separator is one yes or no value."@en
+    ] ;
+    sh:property [
+        sh:path artgov:prefixStart ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ;
+        sh:message "A policy has at most one start for prefixes, which is not empty."@en
+    ] ;
+    sh:property [
+        sh:path artgov:nameStyle ; sh:maxCount 1 ; sh:class artgov:NameStyle ;
+        sh:message "A policy has at most one name style."@en
+    ] ;
+    sh:property [
+        sh:path artgov:classNameStyle ; sh:maxCount 1 ; sh:class artgov:NameStyle ;
+        sh:message "A policy has at most one name style for classes."@en
+    ] ;
+    sh:property [
+        sh:path artgov:propertyNameStyle ; sh:maxCount 1 ; sh:class artgov:NameStyle ;
+        sh:message "A policy has at most one name style for properties."@en
+    ] ;
+    sh:property [
+        sh:path artgov:owlProfile ; sh:maxCount 1 ;
+        sh:in ( <http://www.w3.org/ns/owl-profile/DL> <http://www.w3.org/ns/owl-profile/EL>
+                <http://www.w3.org/ns/owl-profile/QL> <http://www.w3.org/ns/owl-profile/RL> ) ;
+        sh:message "A policy has at most one OWL profile, identified by its W3C IRI."@en
+    ] ;
+    sh:property [
+        sh:path artgov:requiredAnnotation ; sh:nodeKind sh:IRI ;
+        sh:message "A required annotation is the IRI of a property."@en
+    ] ;
+    sh:property [
+        sh:path artgov:requiredTermAnnotation ; sh:nodeKind sh:IRI ;
+        sh:message "A required term annotation is the IRI of a property."@en
+    ] ;
+    sh:property [
+        sh:path artgov:requiredLanguage ; sh:datatype xsd:language ;
+        sh:message "A required language is a language tag, typed xsd:language."@en
+    ] ;
+    sh:property [
+        sh:path artgov:allowedLicense ; sh:nodeKind sh:IRI ;
+        sh:message "An allowed license is an IRI."@en
+    ] ;
+    sh:sparql [
+        sh:message "Say which kind of artifact this policy is for, with a type such as OntologyPolicy."@en ;
+        sh:select """
+            PREFIX artgov: <https://ekgf.org/ontology/artifact-governance#>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            SELECT $this WHERE {
+                FILTER NOT EXISTS { $this a/rdfs:subClassOf*/artgov:appliesToType ?type }
+            }
+        """
+    ] ;
+    rdfs:label "Semantic Artifact Policy Shape"@en ;
+    rdfs:comment "Validates a policy: it says which kinds of artifact it is for, and each rule has a usable value."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:NameStyleShape a sh:NodeShape ;
+    sh:targetClass artgov:NameStyle ;
+    sh:property [
+        sh:path artgov:namePattern ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ;
+        sh:message "A name style has exactly one pattern."@en
+    ] ;
+    rdfs:label "Name Style Shape"@en ;
+    rdfs:comment "Validates that a name style has exactly one pattern."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:StatesPolicyShape a sh:NodeShape ;
+    sh:targetSubjectsOf artgov:statesPolicy ;
+    sh:property [
+        sh:path artgov:statesPolicy ; sh:class artgov:SemanticArtifactPolicy ;
+        sh:message "An authority states a semantic artifact policy."@en
+    ] ;
+    sh:sparql [
+        sh:message "An authority states at most one policy for each kind of artifact, but {?policy} and {?other} are both for {?type}."@en ;
+        sh:select """
+            PREFIX artgov: <https://ekgf.org/ontology/artifact-governance#>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            SELECT $this ?policy ?other ?type WHERE {
+                $this artgov:statesPolicy ?policy , ?other .
+                FILTER (STR(?policy) < STR(?other))
+                ?policy a/rdfs:subClassOf*/artgov:appliesToType ?type .
+                ?other a/rdfs:subClassOf*/artgov:appliesToType ?type .
+            }
+        """
+    ] ;
+    rdfs:label "States Policy Shape"@en ;
+    rdfs:comment "Validates that an authority states at most one policy for each kind of artifact."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:ConformsToPolicyShape a sh:NodeShape ;
+    sh:targetSubjectsOf artgov:conformsToPolicy ;
+    sh:property [
+        sh:path artgov:conformsToPolicy ; sh:class artgov:SemanticArtifactPolicy ;
+        sh:message "An artifact conforms to a semantic artifact policy."@en
+    ] ;
+    sh:sparql [
+        sh:message "Policy {?value} is not for this kind of artifact."@en ;
+        sh:select """
+            PREFIX artgov: <https://ekgf.org/ontology/artifact-governance#>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            SELECT $this ?value WHERE {
+                $this artgov:conformsToPolicy ?value .
+                FILTER EXISTS { ?value a/rdfs:subClassOf*/artgov:appliesToType ?any }
+                FILTER NOT EXISTS {
+                    ?value a/rdfs:subClassOf*/artgov:appliesToType ?type .
+                    $this a/rdfs:subClassOf* ?type .
+                }
+            }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "This artifact names two policies for {?type}: {?policy} and {?other}."@en ;
+        sh:select """
+            PREFIX artgov: <https://ekgf.org/ontology/artifact-governance#>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            SELECT $this ?policy ?other ?type WHERE {
+                $this artgov:conformsToPolicy ?policy , ?other .
+                FILTER (STR(?policy) < STR(?other))
+                ?policy a/rdfs:subClassOf*/artgov:appliesToType ?type .
+                ?other a/rdfs:subClassOf*/artgov:appliesToType ?type .
+                $this a/rdfs:subClassOf* ?type .
+            }
+        """
+    ] ;
+    rdfs:label "Conforms To Policy Shape"@en ;
+    rdfs:comment "Validates that an artifact names policies for its own kind, and at most one for each kind."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:ArtifactSingleUseCaseShape a sh:NodeShape ;
+    sh:targetSubjectsOf artgov:partOfUseCase ;
+    sh:property [
+        sh:path artgov:partOfUseCase ; sh:maxCount 1 ; sh:nodeKind sh:IRI ; sh:class use-case:UseCase ;
+        sh:message "An artifact is part of at most one use case. When several branches share it, make it part of a use case above them all."@en
+    ] ;
+    rdfs:label "Artifact Single Use Case Shape"@en ;
+    rdfs:comment "Validates that an artifact is part of at most one use case."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:PolicyComplianceShape a sh:NodeShape ;
+    sh:targetSubjectsOf artgov:conformsToPolicy ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        sh:message "The IRI should start with {?base}, says policy {?policy}."@en ;
+        sh:select """
+            PREFIX artgov: <https://ekgf.org/ontology/artifact-governance#>
+            SELECT $this ?policy ?base WHERE {
+                $this artgov:conformsToPolicy ?policy .
+                ?policy artgov:namespaceBaseIri ?base .
+                FILTER (!STRSTARTS(STR($this), STR(?base)))
+            }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "The name {?name} should be written in the style {?style}, says policy {?policy}."@en ;
+        sh:select """
+            PREFIX artgov: <https://ekgf.org/ontology/artifact-governance#>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            SELECT $this ?policy ?name ?style WHERE {
+                $this artgov:conformsToPolicy ?policy .
+                ?policy artgov:namespaceBaseIri ?base ;
+                    artgov:nameStyle ?nameStyle .
+                ?nameStyle artgov:namePattern ?pattern ;
+                    rdfs:label ?style .
+                OPTIONAL { ?policy artgov:namespaceSeparator ?separator }
+                FILTER (STRSTARTS(STR($this), STR(?base)))
+                BIND (SUBSTR(STR($this), STRLEN(STR(?base)) + 1) AS ?rest)
+                BIND (IF(BOUND(?separator) && STRENDS(?rest, ?separator), SUBSTR(?rest, 1, STRLEN(?rest) - 1), ?rest) AS ?name)
+                FILTER (!REGEX(?name, ?pattern))
+            }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "The IRI should end with {?separator}, says policy {?policy}."@en ;
+        sh:select """
+            PREFIX artgov: <https://ekgf.org/ontology/artifact-governance#>
+            SELECT $this ?policy ?separator WHERE {
+                $this artgov:conformsToPolicy ?policy .
+                ?policy artgov:namespaceSeparator ?separator ;
+                    artgov:artifactIriIncludesSeparator true .
+                FILTER (!STRENDS(STR($this), ?separator))
+            }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "The IRI should not end with {?separator}, says policy {?policy}."@en ;
+        sh:select """
+            PREFIX artgov: <https://ekgf.org/ontology/artifact-governance#>
+            SELECT $this ?policy ?separator WHERE {
+                $this artgov:conformsToPolicy ?policy .
+                ?policy artgov:namespaceSeparator ?separator ;
+                    artgov:artifactIriIncludesSeparator false .
+                FILTER (STRENDS(STR($this), ?separator))
+            }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "This artifact declares prefixes, but none for its own namespace {?namespace}."@en ;
+        sh:select """
+            PREFIX artgov: <https://ekgf.org/ontology/artifact-governance#>
+            PREFIX sh: <http://www.w3.org/ns/shacl#>
+            SELECT $this ?policy ?namespace WHERE {
+                $this artgov:conformsToPolicy ?policy .
+                ?policy artgov:namespaceSeparator ?separator .
+                BIND (STR($this) AS ?iri)
+                BIND (IF(STRENDS(?iri, ?separator), ?iri, CONCAT(?iri, ?separator)) AS ?namespace)
+                FILTER EXISTS { $this sh:declare ?anyDeclaration }
+                FILTER NOT EXISTS {
+                    $this sh:declare/sh:namespace ?declared .
+                    FILTER (STR(?declared) = ?namespace)
+                }
+            }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "Declare a prefix for {?namespace} that starts with {?start}, says policy {?policy}."@en ;
+        sh:select """
+            PREFIX artgov: <https://ekgf.org/ontology/artifact-governance#>
+            PREFIX sh: <http://www.w3.org/ns/shacl#>
+            SELECT $this ?policy ?namespace ?start WHERE {
+                $this artgov:conformsToPolicy ?policy .
+                ?policy artgov:namespaceSeparator ?separator .
+                BIND (STR($this) AS ?iri)
+                BIND (IF(STRENDS(?iri, ?separator), ?iri, CONCAT(?iri, ?separator)) AS ?namespace)
+                ?policy artgov:prefixStart ?start .
+                FILTER NOT EXISTS {
+                    $this sh:declare ?declaration .
+                    ?declaration sh:namespace ?declared ;
+                        sh:prefix ?prefix .
+                    FILTER (STR(?declared) = ?namespace && STRSTARTS(STR(?prefix), ?start))
+                }
+            }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "The term {?value} should be the namespace {?namespace} followed by a local name without # or /, says policy {?policy}."@en ;
+        sh:select """
+            PREFIX artgov: <https://ekgf.org/ontology/artifact-governance#>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            SELECT $this ?value ?policy ?namespace WHERE {
+                $this artgov:conformsToPolicy ?policy .
+                ?policy artgov:namespaceSeparator ?separator .
+                BIND (STR($this) AS ?iri)
+                BIND (IF(STRENDS(?iri, ?separator), ?iri, CONCAT(?iri, ?separator)) AS ?namespace)
+                ?value rdfs:isDefinedBy $this .
+                FILTER (isIRI(?value) && ?value != $this)
+                BIND (IF(STRSTARTS(STR(?value), ?namespace), SUBSTR(STR(?value), STRLEN(?namespace) + 1), "") AS ?local)
+                FILTER (!REGEX(?local, "^[^/#]+$"))
+            }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "The name of class {?value} should be written in the style {?style}, says policy {?policy}."@en ;
+        sh:select """
+            PREFIX artgov: <https://ekgf.org/ontology/artifact-governance#>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            PREFIX owl: <http://www.w3.org/2002/07/owl#>
+            SELECT DISTINCT $this ?value ?policy ?style WHERE {
+                $this artgov:conformsToPolicy ?policy .
+                ?policy artgov:namespaceSeparator ?separator .
+                BIND (STR($this) AS ?iri)
+                BIND (IF(STRENDS(?iri, ?separator), ?iri, CONCAT(?iri, ?separator)) AS ?namespace)
+                ?value rdfs:isDefinedBy $this .
+                FILTER (isIRI(?value) && ?value != $this)
+                ?value a ?type .
+                FILTER (?type IN (owl:Class))
+                ?policy artgov:classNameStyle ?nameStyle .
+                ?nameStyle artgov:namePattern ?pattern ;
+                    rdfs:label ?style .
+                FILTER (STRSTARTS(STR(?value), ?namespace))
+                FILTER (!REGEX(SUBSTR(STR(?value), STRLEN(?namespace) + 1), ?pattern))
+            }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "The name of property {?value} should be written in the style {?style}, says policy {?policy}."@en ;
+        sh:select """
+            PREFIX artgov: <https://ekgf.org/ontology/artifact-governance#>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            PREFIX owl: <http://www.w3.org/2002/07/owl#>
+            SELECT DISTINCT $this ?value ?policy ?style WHERE {
+                $this artgov:conformsToPolicy ?policy .
+                ?policy artgov:namespaceSeparator ?separator .
+                BIND (STR($this) AS ?iri)
+                BIND (IF(STRENDS(?iri, ?separator), ?iri, CONCAT(?iri, ?separator)) AS ?namespace)
+                ?value rdfs:isDefinedBy $this .
+                FILTER (isIRI(?value) && ?value != $this)
+                ?value a ?type .
+                FILTER (?type IN (owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty))
+                ?policy artgov:propertyNameStyle ?nameStyle .
+                ?nameStyle artgov:namePattern ?pattern ;
+                    rdfs:label ?style .
+                FILTER (STRSTARTS(STR(?value), ?namespace))
+                FILTER (!REGEX(SUBSTR(STR(?value), STRLEN(?namespace) + 1), ?pattern))
+            }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "This artifact needs {?annotation}, says policy {?policy}."@en ;
+        sh:select """
+            PREFIX artgov: <https://ekgf.org/ontology/artifact-governance#>
+            SELECT $this ?policy ?annotation WHERE {
+                $this artgov:conformsToPolicy ?policy .
+                ?policy artgov:requiredAnnotation ?annotation .
+                FILTER NOT EXISTS { $this ?annotation ?any }
+            }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "The term {?value} needs {?annotation}, says policy {?policy}."@en ;
+        sh:select """
+            PREFIX artgov: <https://ekgf.org/ontology/artifact-governance#>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            SELECT $this ?value ?policy ?annotation WHERE {
+                $this artgov:conformsToPolicy ?policy .
+                ?policy artgov:requiredTermAnnotation ?annotation .
+                ?value rdfs:isDefinedBy $this .
+                FILTER (isIRI(?value) && ?value != $this)
+                FILTER NOT EXISTS { ?value ?annotation ?any }
+            }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "The text of {?annotation} should be available in language {?language}, says policy {?policy}."@en ;
+        sh:select """
+            PREFIX artgov: <https://ekgf.org/ontology/artifact-governance#>
+            SELECT $this ?policy ?annotation ?language WHERE {
+                $this artgov:conformsToPolicy ?policy .
+                ?policy artgov:requiredAnnotation ?annotation ;
+                    artgov:requiredLanguage ?language .
+                FILTER EXISTS { $this ?annotation ?text . FILTER (isLiteral(?text)) }
+                FILTER NOT EXISTS {
+                    $this ?annotation ?translation .
+                    FILTER (LANGMATCHES(LANG(?translation), STR(?language)))
+                }
+            }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "The text of {?annotation} on term {?value} should be available in language {?language}, says policy {?policy}."@en ;
+        sh:select """
+            PREFIX artgov: <https://ekgf.org/ontology/artifact-governance#>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            SELECT $this ?value ?policy ?annotation ?language WHERE {
+                $this artgov:conformsToPolicy ?policy .
+                ?policy artgov:requiredTermAnnotation ?annotation ;
+                    artgov:requiredLanguage ?language .
+                ?value rdfs:isDefinedBy $this .
+                FILTER (isIRI(?value) && ?value != $this)
+                FILTER EXISTS { ?value ?annotation ?text . FILTER (isLiteral(?text)) }
+                FILTER NOT EXISTS {
+                    ?value ?annotation ?translation .
+                    FILTER (LANGMATCHES(LANG(?translation), STR(?language)))
+                }
+            }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "The license {?value} is not one that policy {?policy} allows."@en ;
+        sh:select """
+            PREFIX artgov: <https://ekgf.org/ontology/artifact-governance#>
+            PREFIX dcterms: <http://purl.org/dc/terms/>
+            SELECT $this ?value ?policy WHERE {
+                $this artgov:conformsToPolicy ?policy .
+                $this dcterms:license ?value .
+                FILTER EXISTS { ?policy artgov:allowedLicense ?any }
+                FILTER NOT EXISTS { ?policy artgov:allowedLicense ?value }
+            }
+        """
+    ] ;
+    rdfs:label "Policy Compliance Shape"@en ;
+    rdfs:comment "Checks an artifact against the policies that it names, and warns about each rule it breaks. The OWL profile is not checked here."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
 
 #################################################################
 #    Module validation

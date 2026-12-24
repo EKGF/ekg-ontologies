@@ -58,6 +58,13 @@ The authority UUIDs replace the former host-derived UUIDs. Consumers
 must load the registered identifiers and updated references instead
 of computing identities from hosts.
 
+## Policies
+
+An authority can state practical rules for its own artifacts, such as how their
+namespaces are built. See [policies](policies.md). A use case can also have an
+authority, through `ekg-artgov:governedBy`. That authority then covers the use
+cases below it, up to one that has its own.
+
 ## Artifact references
 
 An `ekg-artgov:Reference` gives an artifact a stable registry identity

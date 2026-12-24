@@ -1,0 +1,43 @@
+# Find the policy of each artifact that does not name one with
+# artgov:conformsToPolicy. For each kind of artifact, use the first of these
+# authorities that states a policy for that kind:
+#   1. the authority that governs the artifact, or its reference
+#   2. the authority of the nearest use case, from its own use case up the tree
+#   3. the authority of its family
+# Add the result to a copy of the data before you validate it with SHACL. Do not
+# store it: it changes when an authority or its policy changes.
+PREFIX artgov: <https://ekgf.org/ontology/artifact-governance#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX use-case: <https://ekgf.org/ontology/use-case#>
+
+CONSTRUCT { ?artifact artgov:conformsToPolicy ?policy }
+WHERE {
+    ?kind artgov:appliesToType ?type .
+    ?artifact a/rdfs:subClassOf* ?type .
+    FILTER NOT EXISTS { ?artifact artgov:conformsToPolicy/a/rdfs:subClassOf* ?kind }
+    {
+        ?artifact (^artgov:refersTo?)/artgov:governedBy/artgov:statesPolicy ?policy .
+        ?policy a/rdfs:subClassOf* ?kind .
+    } UNION {
+        ?artifact artgov:partOfUseCase/use-case:partOf* ?useCase .
+        ?useCase artgov:governedBy/artgov:statesPolicy ?policy .
+        ?policy a/rdfs:subClassOf* ?kind .
+        FILTER NOT EXISTS {
+            ?artifact artgov:partOfUseCase/use-case:partOf* ?nearer .
+            ?nearer use-case:partOf+ ?useCase ;
+                artgov:governedBy/artgov:statesPolicy/a/rdfs:subClassOf* ?kind .
+        }
+        FILTER NOT EXISTS {
+            ?artifact (^artgov:refersTo?)/artgov:governedBy/artgov:statesPolicy/a/rdfs:subClassOf* ?kind .
+        }
+    } UNION {
+        ?artifact (^artgov:refersTo?)/artgov:inModule*/artgov:inFamily/artgov:governedBy/artgov:statesPolicy ?policy .
+        ?policy a/rdfs:subClassOf* ?kind .
+        FILTER NOT EXISTS {
+            ?artifact (^artgov:refersTo?)/artgov:governedBy/artgov:statesPolicy/a/rdfs:subClassOf* ?kind .
+        }
+        FILTER NOT EXISTS {
+            ?artifact artgov:partOfUseCase/use-case:partOf*/artgov:governedBy/artgov:statesPolicy/a/rdfs:subClassOf* ?kind .
+        }
+    }
+}

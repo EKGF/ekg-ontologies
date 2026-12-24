@@ -26,7 +26,7 @@
 :SemanticArtifact
   rdf:type owl:Class ;
   rdfs:label "Semantic artifact"@en ;
-  rdfs:comment "A Semantic Modelling artifact that can depend on another artifact, including OWL ontologies, SHACL shapes graphs, SKOS taxonomies, and concept sets."@en .
+  rdfs:comment "A Semantic Modelling artifact that can depend on another artifact, including OWL ontologies, SHACL shapes graphs, SKOS taxonomies, concept sets, DCAT datasets and distributions, and data products."@en .
 
 :Dependency
   rdf:type owl:Class ;

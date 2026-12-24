@@ -79,6 +79,8 @@ The Data Product Ontology is maintained in the separate
 - [Families and artifact recognition](docs/families.md): optional
   membership, IRI and source path matching, conflict handling and the
   reference matcher.
+- [Policies for semantic artifacts](docs/policies.md): the practical rules that an
+  authority sets for names, annotations and licenses, and how to check them.
 - [Publication, releases and approvals](docs/publication.md): family
   or artifact scopes, versioned releases, approval records and SHACL
   validation.
@@ -96,6 +98,8 @@ references to an authority, organization, family or artifact.
   that play authority roles or host their communities.
 - [Families](dataset/well-known-families.ttl): optional groupings of
   artifacts, such as FIBO, and their recognition prefixes.
+- [Policies](dataset/well-known-policies.ttl): the rules that authorities
+  set for their own artifacts.
 - [Lifecycles](dataset/well-known-lifecycles.ttl): reusable lifecycles,
   phases and states.
 - [Lifecycle bindings](dataset/lifecycle-bindings.ttl): default
