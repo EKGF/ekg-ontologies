@@ -302,7 +302,7 @@ ekg-data-quality:PersonalData rdf:type owl:NamedIndividual , ekg-data-quality:Is
 ekg-data-quality:CheckLimits rdf:type owl:NamedIndividual , ekg-data-quality:IssueGroup ;
     rdfs:label "Limits of the check"@en ;
     rdfs:comment "Parts of the data that a check did not examine. These are not flaws of the data."@en ;
-    skos:member ekg-data-quality:UncheckedLiteral ;
+    skos:member ekg-data-quality:UncheckedLiteral , ekg-data-quality:StatementWithoutEffect ;
     rdfs:isDefinedBy ekg-data-quality: .
 
 #################################################################
@@ -445,6 +445,11 @@ ekg-data-quality:UndeclaredPersonalData rdf:type owl:NamedIndividual , ekg-data-
 ekg-data-quality:UncheckedLiteral rdf:type owl:NamedIndividual , ekg-data-quality:IssueKind ;
     rdfs:label "Literal not checked"@en ;
     rdfs:comment "A literal was not checked against its datatype, for example because it is too large for the memory the check may use. This says nothing about whether the literal is valid. It has no quality dimension, because it is a limit of the check and not a flaw of the data."@en ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+ekg-data-quality:StatementWithoutEffect rdf:type owl:NamedIndividual , ekg-data-quality:IssueKind ;
+    rdfs:label "Statement without effect"@en ;
+    rdfs:comment "An OWL statement had no effect on the result, because none of the rules that the check applied reads it. For example, the rules do not read owl:hasSelf, or the check was run without the rules that read owl:TransitiveProperty. This says nothing about whether the statement is right. It has no quality dimension, because it is a limit of the check and not a flaw of the data."@en ;
     rdfs:isDefinedBy ekg-data-quality: .
 
 #################################################################
