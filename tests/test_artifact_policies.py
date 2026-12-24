@@ -21,11 +21,6 @@ KINDS = {
 }
 LOAN = URIRef("https://example.test/ontology/loan#")
 MIT = URIRef("https://opensource.org/licenses/MIT")
-# Fixing these would change published IRIs.
-KNOWN_EXCEPTIONS = {
-    "https://ekgf.org/ontology/raw#25pct", "https://ekgf.org/ontology/raw#50pct",
-    "https://ekgf.org/ontology/raw#75pct", "https://ekgf.org/ontology/ekgf-maturity-model",
-}
 
 
 class ArtifactPolicyTests(unittest.TestCase):
@@ -329,15 +324,9 @@ class ArtifactPolicyTests(unittest.TestCase):
         for artifact, policy in links:
             data.add((artifact, ARTGOV.conformsToPolicy, policy))
         _, report, _ = validate(data, shacl_graph=self.ontology, inference="none", do_owl_imports=False)
-        found = {}
-        for node in report.subjects(RDF.type, SH.ValidationResult):
-            self.assertEqual(report.value(node, SH.resultSeverity), SH.Warning,
-                             report.value(node, SH.resultMessage))
-            message = str(report.value(node, SH.resultMessage))
-            term = next((term for term in KNOWN_EXCEPTIONS if term in message
-                         or term == str(report.value(node, SH.focusNode))), message)
-            found[term] = message
-        self.assertEqual(set(found), KNOWN_EXCEPTIONS, found)
+        found = [str(report.value(node, SH.resultMessage))
+                 for node in report.subjects(RDF.type, SH.ValidationResult)]
+        self.assertEqual(found, [])
 
 
 if __name__ == "__main__":

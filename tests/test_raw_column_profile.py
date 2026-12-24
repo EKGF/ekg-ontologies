@@ -13,7 +13,7 @@ SH = Namespace("http://www.w3.org/ns/shacl#")
 EX = Namespace("https://example.test/")
 
 COUNTS = ("count", "nullCount", "unique", "freq", "conformingCount")
-DOUBLES = ("mean", "std", "25pct", "50pct", "75pct")
+DOUBLES = ("mean", "std", "percentile25", "percentile50", "percentile75")
 PROFILE = COUNTS + DOUBLES + ("top", "min", "max", "inferredDatatype")
 
 
@@ -46,7 +46,7 @@ class RawColumnProfileTests(unittest.TestCase):
             "inferredDatatype": XSD.integer, "conformingCount": Literal(9),
             "min": Literal(1), "max": Literal(40),
             "mean": d(12.5), "std": d(4.0),
-            "25pct": d(5.0), "50pct": d(11.0), "75pct": d(20.0),
+            "percentile25": d(5.0), "percentile50": d(11.0), "percentile75": d(20.0),
         }
         values.update(props)
         for name, value in values.items():
@@ -101,7 +101,7 @@ class RawColumnProfileTests(unittest.TestCase):
             inferredDatatype=XSD.date,
             min=Literal("2020-01-01", datatype=XSD.date),
             max=Literal("2026-12-31", datatype=XSD.date),
-            mean=None, std=None, **{"25pct": None, "50pct": None, "75pct": None},
+            mean=None, std=None, **{"percentile25": None, "percentile50": None, "percentile75": None},
         ))
 
     # -- invalid profiles ---------------------------------------------------
@@ -131,7 +131,7 @@ class RawColumnProfileTests(unittest.TestCase):
         self.assert_valid(self.column(conformingCount=None), False)
         self.assert_valid(self.column(
             inferredDatatype=None, min=None, max=None, mean=None, std=None,
-            **{"25pct": None, "50pct": None, "75pct": None},
+            **{"percentile25": None, "percentile50": None, "percentile75": None},
         ), False)
 
     def test_top_and_freq_come_together(self):
@@ -143,8 +143,8 @@ class RawColumnProfileTests(unittest.TestCase):
 
     def test_extremes_and_percentiles_are_ordered(self):
         self.assert_valid(self.column(min=Literal(50)), False)
-        self.assert_valid(self.column(**{"25pct": d(15.0)}), False)
-        self.assert_valid(self.column(**{"75pct": d(41.0)}), False)
+        self.assert_valid(self.column(**{"percentile25": d(15.0)}), False)
+        self.assert_valid(self.column(**{"percentile75": d(41.0)}), False)
 
     # -- omitted measures ---------------------------------------------------
 

@@ -254,8 +254,8 @@
     rdfs:comment "The 0-based sequence number of the Row in the given View as it was encountered in the Source"@en .
 
 
-###  https://ekgf.org/ontology/raw#25pct
-:25pct
+###  https://ekgf.org/ontology/raw#percentile25
+:percentile25
     a owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:domain :Column ;
     rdfs:range xsd:double ;
@@ -264,8 +264,8 @@
     rdfs:isDefinedBy : .
 
 
-###  https://ekgf.org/ontology/raw#50pct
-:50pct
+###  https://ekgf.org/ontology/raw#percentile50
+:percentile50
     a owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:domain :Column ;
     rdfs:range xsd:double ;
@@ -274,8 +274,8 @@
     rdfs:isDefinedBy : .
 
 
-###  https://ekgf.org/ontology/raw#75pct
-:75pct
+###  https://ekgf.org/ontology/raw#percentile75
+:percentile75
     a owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:domain :Column ;
     rdfs:range xsd:double ;
@@ -611,7 +611,7 @@
     rdfs:domain :Column ;
     rdfs:range rdf:Property ;
     rdfs:label "Omitted measure"@en ;
-    rdfs:comment "A column profile measure, such as unique or 50pct, that the capture step normally computes but left out for this column. The value is the property that would have stated the measure. A measure is either stated or omitted, never both. A measure that is neither stated nor omitted was not applicable or not part of the profile."@en ;
+    rdfs:comment "A column profile measure, such as unique or percentile50, that the capture step normally computes but left out for this column. The value is the property that would have stated the measure. A measure is either stated or omitted, never both. A measure that is neither stated nor omitted was not applicable or not part of the profile."@en ;
     rdfs:isDefinedBy : .
 
 :omissionReason
@@ -1332,7 +1332,7 @@
 :ColumnProfileShape a sh:NodeShape ;
     sh:targetSubjectsOf :count , :nullCount , :unique , :top , :freq ,
         :inferredDatatype , :conformingCount , :min , :max , :mean , :std ,
-        :25pct , :50pct , :75pct , :omittedMeasure , :omissionReason ;
+        :percentile25 , :percentile50 , :percentile75 , :omittedMeasure , :omissionReason ;
     sh:class :Column ;
     sh:property [ sh:path :count ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ] ;
     sh:property [ sh:path :nullCount ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ] ;
@@ -1341,9 +1341,9 @@
     sh:property [ sh:path :conformingCount ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ] ;
     sh:property [ sh:path :mean ; sh:maxCount 1 ; sh:datatype xsd:double ] ;
     sh:property [ sh:path :std ; sh:maxCount 1 ; sh:datatype xsd:double ] ;
-    sh:property [ sh:path :25pct ; sh:maxCount 1 ; sh:datatype xsd:double ] ;
-    sh:property [ sh:path :50pct ; sh:maxCount 1 ; sh:datatype xsd:double ] ;
-    sh:property [ sh:path :75pct ; sh:maxCount 1 ; sh:datatype xsd:double ] ;
+    sh:property [ sh:path :percentile25 ; sh:maxCount 1 ; sh:datatype xsd:double ] ;
+    sh:property [ sh:path :percentile50 ; sh:maxCount 1 ; sh:datatype xsd:double ] ;
+    sh:property [ sh:path :percentile75 ; sh:maxCount 1 ; sh:datatype xsd:double ] ;
     sh:property [ sh:path :top ; sh:maxCount 1 ; sh:nodeKind sh:Literal ] ;
     sh:property [ sh:path :min ; sh:maxCount 1 ; sh:nodeKind sh:Literal ] ;
     sh:property [ sh:path :max ; sh:maxCount 1 ; sh:nodeKind sh:Literal ] ;
@@ -1351,7 +1351,7 @@
     sh:property [
         sh:path :omittedMeasure ;
         sh:in ( :count :nullCount :unique :top :freq :inferredDatatype :conformingCount
-            :min :max :mean :std :25pct :50pct :75pct ) ;
+            :min :max :mean :std :percentile25 :percentile50 :percentile75 ) ;
         sh:message "An omitted measure is one of the column profile measures."@en
     ] ;
     sh:property [ sh:path :omissionReason ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
@@ -1386,21 +1386,21 @@
         sh:message "min, max, mean, std and percentiles describe conforming values and require an inferredDatatype."@en ;
         sh:select """
             SELECT $this WHERE {
-                $this <https://ekgf.org/ontology/raw#min>|<https://ekgf.org/ontology/raw#max>|<https://ekgf.org/ontology/raw#mean>|<https://ekgf.org/ontology/raw#std>|<https://ekgf.org/ontology/raw#25pct>|<https://ekgf.org/ontology/raw#50pct>|<https://ekgf.org/ontology/raw#75pct> ?stat .
+                $this <https://ekgf.org/ontology/raw#min>|<https://ekgf.org/ontology/raw#max>|<https://ekgf.org/ontology/raw#mean>|<https://ekgf.org/ontology/raw#std>|<https://ekgf.org/ontology/raw#percentile25>|<https://ekgf.org/ontology/raw#percentile50>|<https://ekgf.org/ontology/raw#percentile75> ?stat .
                 FILTER NOT EXISTS { $this <https://ekgf.org/ontology/raw#inferredDatatype> ?t }
             }
         """
     ] , [
-        sh:message "min, 25pct, 50pct, 75pct and max must be in non-decreasing order."@en ;
+        sh:message "min, percentile25, percentile50, percentile75 and max must be in non-decreasing order."@en ;
         sh:select """
             SELECT $this WHERE {
-                { $this <https://ekgf.org/ontology/raw#min> ?a ; <https://ekgf.org/ontology/raw#25pct> ?b }
+                { $this <https://ekgf.org/ontology/raw#min> ?a ; <https://ekgf.org/ontology/raw#percentile25> ?b }
                 UNION
-                { $this <https://ekgf.org/ontology/raw#25pct> ?a ; <https://ekgf.org/ontology/raw#50pct> ?b }
+                { $this <https://ekgf.org/ontology/raw#percentile25> ?a ; <https://ekgf.org/ontology/raw#percentile50> ?b }
                 UNION
-                { $this <https://ekgf.org/ontology/raw#50pct> ?a ; <https://ekgf.org/ontology/raw#75pct> ?b }
+                { $this <https://ekgf.org/ontology/raw#percentile50> ?a ; <https://ekgf.org/ontology/raw#percentile75> ?b }
                 UNION
-                { $this <https://ekgf.org/ontology/raw#75pct> ?a ; <https://ekgf.org/ontology/raw#max> ?b }
+                { $this <https://ekgf.org/ontology/raw#percentile75> ?a ; <https://ekgf.org/ontology/raw#max> ?b }
                 UNION
                 { $this <https://ekgf.org/ontology/raw#min> ?a ; <https://ekgf.org/ontology/raw#max> ?b }
                 FILTER (?b < ?a)

@@ -246,9 +246,9 @@ occurrences. `ColumnProfileShape` validates the profile.
   exceptions. The candidate datatypes and the required share are capture policy.
 - **Statistics.** These cover the occurrences that conform to the inferred
   datatype. `min` and `max` are literals of that datatype. `mean`, `std`
-  (sample standard deviation) and the `25pct`, `50pct` and `75pct` percentiles
-  (linear interpolation, Hyndman and Fan type 7) are `xsd:double` values and
-  apply only to numeric datatypes.
+  (sample standard deviation) and the percentiles `percentile25`,
+  `percentile50` and `percentile75` (linear interpolation, Hyndman and Fan type 7)
+  are `xsd:double` values and apply only to numeric datatypes.
 - **Omitted measures.** `omittedMeasure` names each measure that the capture
   step left out for this column, and `omissionReason` says why, for example
   `MemoryBudgetReached` when an exact result needed too much memory. Consumers

@@ -352,8 +352,7 @@ imports form a cycle. `tests/test_import_closure.py` and
 
 An import names the exact ontology IRI, including a trailing `#`:
 `https://ekgf.org/ontology/use-case#` resolves and
-`https://ekgf.org/ontology/use-case` does not. The maturity model is the
-exception: its ontology IRI is `https://ekgf.org/ontology/ekgf-maturity-model`.
+`https://ekgf.org/ontology/use-case` does not.
 
 The check does not cover the SHACL vocabulary used by shapes, or terms from the
 OMG Commons ontologies, which are imported but not stored here.
