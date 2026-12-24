@@ -1,4 +1,4 @@
-"""Story-owned concept usages preserve reusable meanings and input defaults."""
+"""Story-owned data element usages preserve reusable meanings and input defaults."""
 
 from itertools import combinations, product
 from pathlib import Path
@@ -15,23 +15,23 @@ from story_data import in_use_case
 
 ROOT = Path(__file__).resolve().parents[1]
 STORY = Namespace("https://ekgf.org/ontology/story#")
-CONCEPT = Namespace("https://ekgf.org/ontology/concept#")
+DATA_ELEMENT = Namespace("https://ekgf.org/ontology/data-element#")
 SH = Namespace("http://www.w3.org/ns/shacl#")
 EX = Namespace("https://example.test/")
 ERROR = URIRef("http://www.daml.org/2002/03/agents/agent-ont#error")
 ROLES = (
-    (STORY.hasInputConcept, STORY.StoryInput),
-    (STORY.hasOutputConcept, STORY.StoryOutput),
-    (STORY.hasDependentConcept, STORY.StoryDependent),
+    (STORY.input, STORY.StoryInput),
+    (STORY.output, STORY.StoryOutput),
+    (STORY.dependent, STORY.StoryDependent),
 )
 FLAGS = (STORY.isMandatory, STORY.isServerProvided)
 
 
-class StoryConceptUsageTests(unittest.TestCase):
+class StoryDataElementUsageTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.story = Graph().parse(ROOT / "ekgf-story.ttl", format="turtle")
-        cls.ontology = cls.story + Graph().parse(ROOT / "ekgf-concept.ttl", format="turtle")
+        cls.ontology = cls.story + Graph().parse(ROOT / "ekgf-data-element.ttl", format="turtle")
 
     def reason(self, data):
         graph = self.ontology + data
@@ -46,14 +46,14 @@ class StoryConceptUsageTests(unittest.TestCase):
         )
         self.assertEqual(conforms, expected, report)
 
-    def fixture(self, predicate=STORY.hasInputConcept, kind=STORY.StoryInput,
+    def fixture(self, predicate=STORY.input, kind=STORY.StoryInput,
                 usage=EX.usage):
         data = Graph()
         data.add((EX.story, RDF.type, STORY.Story))
         data.add((EX.story, predicate, usage))
         data.add((usage, RDF.type, kind))
-        data.add((usage, CONCEPT.hasConcept, EX.concept))
-        data.add((EX.concept, RDF.type, CONCEPT.DataElementConcept))
+        data.add((usage, DATA_ELEMENT.dataElement, EX.data_element))
+        data.add((EX.data_element, RDF.type, DATA_ELEMENT.DataElement))
         return data
 
     def test_specific_links_infer_usage_types_and_general_link(self):
@@ -63,17 +63,17 @@ class StoryConceptUsageTests(unittest.TestCase):
             usage = BNode()
             usages.append((usage, kind))
             data.add((EX.story, predicate, usage))
-            data.add((usage, CONCEPT.hasConcept, EX.concept))
+            data.add((usage, DATA_ELEMENT.dataElement, EX.data_element))
         graph = self.reason(data)
         self.assertIn((EX.story, RDF.type, STORY.Story), graph)
-        self.assertIn((EX.concept, RDF.type, CONCEPT.DataElementConcept), graph)
-        self.assertNotIn((EX.concept, RDF.type, STORY.StoryConceptUsage), graph)
+        self.assertIn((EX.data_element, RDF.type, DATA_ELEMENT.DataElement), graph)
+        self.assertNotIn((EX.data_element, RDF.type, STORY.StoryDataElementUsage), graph)
         for usage, kind in usages:
             with self.subTest(kind=kind):
                 self.assertIn((usage, RDF.type, kind), graph)
-                self.assertIn((usage, RDF.type, STORY.StoryConceptUsage), graph)
-                self.assertIn((EX.story, STORY.hasConceptUsage, usage), graph)
-                self.assertNotIn((usage, RDF.type, CONCEPT.DataElementConcept), graph)
+                self.assertIn((usage, RDF.type, STORY.StoryDataElementUsage), graph)
+                self.assertIn((EX.story, STORY.dataElementUsage, usage), graph)
+                self.assertNotIn((usage, RDF.type, DATA_ELEMENT.DataElement), graph)
         self.assertFalse(list(graph.objects(None, ERROR)))
 
     def test_named_and_blank_usages_validate_for_each_role(self):
@@ -85,23 +85,23 @@ class StoryConceptUsageTests(unittest.TestCase):
     def test_general_link_requires_one_resolved_role(self):
         for _, kind in ROLES:
             with self.subTest(kind=kind):
-                self.assert_valid(self.fixture(STORY.hasConceptUsage, kind))
-        data = self.fixture(STORY.hasConceptUsage, STORY.StoryConceptUsage)
+                self.assert_valid(self.fixture(STORY.dataElementUsage, kind))
+        data = self.fixture(STORY.dataElementUsage, STORY.StoryDataElementUsage)
         self.assert_valid(data, False)
 
     def test_input_flags_infer_the_role_of_a_general_usage_link(self):
         for flag in FLAGS:
             with self.subTest(flag=flag):
-                data = self.fixture(STORY.hasConceptUsage, STORY.StoryConceptUsage)
+                data = self.fixture(STORY.dataElementUsage, STORY.StoryDataElementUsage)
                 data.add((EX.usage, flag, Literal(False)))
                 self.assert_valid(data)
                 graph = self.reason(data)
                 self.assertIn((EX.usage, RDF.type, STORY.StoryInput), graph)
                 self.assertFalse(list(graph.objects(None, ERROR)))
 
-    def test_missing_owner_or_concept_is_rejected_including_subclasses(self):
+    def test_missing_owner_or_data_element_is_rejected_including_subclasses(self):
         for predicate, kind in ROLES:
-            for missing in ("owner", "concept"):
+            for missing in ("owner", "data element"):
                 with self.subTest(kind=kind, missing=missing):
                     data = self.fixture(predicate, kind)
                     data.remove((EX.usage, RDF.type, kind))
@@ -110,11 +110,11 @@ class StoryConceptUsageTests(unittest.TestCase):
                     if missing == "owner":
                         data.remove((EX.story, predicate, EX.usage))
                     else:
-                        data.remove((EX.usage, CONCEPT.hasConcept, EX.concept))
+                        data.remove((EX.usage, DATA_ELEMENT.dataElement, EX.data_element))
                     self.assert_valid(data, False)
 
     def test_multiple_owners_are_rejected_across_specialized_and_general_links(self):
-        for second_predicate in (STORY.hasInputConcept, STORY.hasConceptUsage):
+        for second_predicate in (STORY.input, STORY.dataElementUsage):
             with self.subTest(second_predicate=second_predicate):
                 data = self.fixture()
                 data.add((EX.otherStory, RDF.type, STORY.Story))
@@ -123,31 +123,31 @@ class StoryConceptUsageTests(unittest.TestCase):
 
     def test_repeated_links_from_one_owner_count_once(self):
         data = self.fixture()
-        data.add((EX.story, STORY.hasConceptUsage, EX.usage))
+        data.add((EX.story, STORY.dataElementUsage, EX.usage))
         self.assert_valid(data)
 
-    def test_multiple_concepts_are_rejected(self):
+    def test_multiple_data_elements_are_rejected(self):
         data = self.fixture()
-        data.add((EX.usage, CONCEPT.hasConcept, EX.otherConcept))
-        data.add((EX.otherConcept, RDF.type, CONCEPT.DataElementConcept))
+        data.add((EX.usage, DATA_ELEMENT.dataElement, EX.otherDataElement))
+        data.add((EX.otherDataElement, RDF.type, DATA_ELEMENT.DataElement))
         self.assert_valid(data, False)
 
-    def test_owl_rejects_explicitly_distinct_owners_or_concepts(self):
-        for conflict in ("owners", "concepts"):
+    def test_owl_rejects_explicitly_distinct_owners_or_data_elements(self):
+        for conflict in ("owners", "data elements"):
             with self.subTest(conflict=conflict):
                 data = self.fixture()
                 if conflict == "owners":
-                    data.add((EX.otherStory, STORY.hasConceptUsage, EX.usage))
+                    data.add((EX.otherStory, STORY.dataElementUsage, EX.usage))
                     data.add((EX.story, OWL.differentFrom, EX.otherStory))
                 else:
-                    data.add((EX.usage, CONCEPT.hasConcept, EX.otherConcept))
-                    data.add((EX.concept, OWL.differentFrom, EX.otherConcept))
+                    data.add((EX.usage, DATA_ELEMENT.dataElement, EX.otherDataElement))
+                    data.add((EX.data_element, OWL.differentFrom, EX.otherDataElement))
                 self.assertTrue(list(self.reason(data).objects(None, ERROR)))
 
-    def test_shared_concept_does_not_merge_stories_or_their_usages(self):
+    def test_shared_data_element_does_not_merge_stories_or_their_usages(self):
         data = self.fixture()
-        data.add((EX.otherStory, STORY.hasInputConcept, EX.otherUsage))
-        data.add((EX.otherUsage, CONCEPT.hasConcept, EX.concept))
+        data.add((EX.otherStory, STORY.input, EX.otherUsage))
+        data.add((EX.otherUsage, DATA_ELEMENT.dataElement, EX.data_element))
         data.add((EX.story, OWL.differentFrom, EX.otherStory))
         data.add((EX.usage, OWL.differentFrom, EX.otherUsage))
         self.assert_valid(data)
@@ -156,10 +156,10 @@ class StoryConceptUsageTests(unittest.TestCase):
         self.assertNotIn((EX.usage, OWL.sameAs, EX.otherUsage), graph)
         self.assertFalse(list(graph.objects(None, ERROR)))
 
-    def test_usages_of_one_concept_on_one_story_keep_distinct_flags(self):
+    def test_usages_of_one_data_element_on_one_story_keep_distinct_flags(self):
         data = self.fixture()
-        data.add((EX.story, STORY.hasInputConcept, EX.otherUsage))
-        data.add((EX.otherUsage, CONCEPT.hasConcept, EX.concept))
+        data.add((EX.story, STORY.input, EX.otherUsage))
+        data.add((EX.otherUsage, DATA_ELEMENT.dataElement, EX.data_element))
         data.add((EX.usage, OWL.differentFrom, EX.otherUsage))
         for usage, mandatory, provided in ((EX.usage, True, False),
                                             (EX.otherUsage, False, True)):
@@ -177,8 +177,8 @@ class StoryConceptUsageTests(unittest.TestCase):
                 self.assertEqual(set(graph.objects(usage, STORY.isServerProvided)),
                                  {Literal(provided)})
 
-    def test_a_concept_cannot_double_as_its_usage(self):
-        data = self.fixture(usage=EX.concept)
+    def test_a_data_element_cannot_double_as_its_usage(self):
+        data = self.fixture(usage=EX.data_element)
         self.assert_valid(data, False)
         self.assertTrue(list(self.reason(data).objects(None, ERROR)))
 
@@ -191,7 +191,7 @@ class StoryConceptUsageTests(unittest.TestCase):
                 self.assertTrue(list(self.reason(data).objects(None, ERROR)))
                 data.remove((EX.story, second_predicate, EX.usage))
                 data.add((EX.story, second_predicate, EX.otherUsage))
-                data.add((EX.otherUsage, CONCEPT.hasConcept, EX.concept))
+                data.add((EX.otherUsage, DATA_ELEMENT.dataElement, EX.data_element))
                 self.assert_valid(data)
 
     def test_input_flags_accept_independent_boolean_values(self):
@@ -234,23 +234,23 @@ class StoryConceptUsageTests(unittest.TestCase):
                     data.add((EX.usage, flag, Literal(False)))
                     self.assert_valid(data, False)
 
-    def test_input_flags_cannot_bypass_owner_and_concept_validation(self):
+    def test_input_flags_cannot_bypass_owner_and_data_element_validation(self):
         for flag in FLAGS:
             with self.subTest(flag=flag):
                 data = Graph()
                 data.add((EX.usage, flag, Literal(True)))
                 self.assert_valid(data, False)
 
-    def test_literal_usage_and_concept_links_are_rejected(self):
+    def test_literal_usage_and_data_element_links_are_rejected(self):
         for predicate, kind in ROLES:
-            for endpoint in ("usage", "concept"):
+            for endpoint in ("usage", "data element"):
                 with self.subTest(kind=kind, endpoint=endpoint):
                     data = self.fixture(predicate, kind)
                     if endpoint == "usage":
                         data.add((EX.story, predicate, Literal("usage")))
                     else:
-                        data.remove((EX.usage, CONCEPT.hasConcept, EX.concept))
-                        data.add((EX.usage, CONCEPT.hasConcept, Literal("concept")))
+                        data.remove((EX.usage, DATA_ELEMENT.dataElement, EX.data_element))
+                        data.add((EX.usage, DATA_ELEMENT.dataElement, Literal("data element")))
                     self.assert_valid(data, False)
 
     def test_retired_predicates_are_undeclared_and_rejected(self):
@@ -272,19 +272,19 @@ class StoryConceptUsageTests(unittest.TestCase):
                 data.add((EX.usage, RDF.type, kind))
                 self.assert_valid(data, False)
 
-    def test_general_has_concept_does_not_impose_story_usage_or_local_cardinality(self):
-        self.assertFalse(list(self.ontology.objects(CONCEPT.hasConcept, RDFS.domain)))
+    def test_general_has_data_element_does_not_impose_story_usage_or_local_cardinality(self):
+        self.assertFalse(list(self.ontology.objects(DATA_ELEMENT.dataElement, RDFS.domain)))
         data = Graph()
-        data.add((EX.resource, CONCEPT.hasConcept, EX.firstConcept))
-        data.add((EX.resource, CONCEPT.hasConcept, EX.secondConcept))
-        data.add((EX.firstConcept, OWL.differentFrom, EX.secondConcept))
+        data.add((EX.resource, DATA_ELEMENT.dataElement, EX.firstDataElement))
+        data.add((EX.resource, DATA_ELEMENT.dataElement, EX.secondDataElement))
+        data.add((EX.firstDataElement, OWL.differentFrom, EX.secondDataElement))
         self.assert_valid(data)
         graph = self.reason(data)
-        self.assertNotIn((EX.resource, RDF.type, STORY.StoryConceptUsage), graph)
+        self.assertNotIn((EX.resource, RDF.type, STORY.StoryDataElementUsage), graph)
         self.assertFalse(list(graph.objects(None, ERROR)))
 
     def test_documented_example_validates_and_reuses_one_template_manifestation(self):
-        document = (ROOT / "docs/story-concept-usages.md").read_text()
+        document = (ROOT / "docs/story-data-element-usages.md").read_text()
         examples = re.findall(r"```turtle\n(.*?)```", document, re.DOTALL)
         self.assertEqual(len(examples), 1)
         data = Graph().parse(data=examples[0], format="turtle")
@@ -293,17 +293,17 @@ class StoryConceptUsageTests(unittest.TestCase):
             inference="rdfs", do_owl_imports=False,
         )
         self.assertTrue(conforms, report)
-        manifestations = set(data.subjects(RDF.type, CONCEPT.TemplateParameterManifestation))
+        manifestations = set(data.subjects(RDF.type, DATA_ELEMENT.TemplateParameterManifestation))
         self.assertEqual(len(manifestations), 1)
         manifestation, = manifestations
         self.assertEqual(set(data.objects(manifestation, RDFS.label)),
                          {Literal("$m")})
-        self.assertEqual(set(data.objects(manifestation, CONCEPT.manifestationValue)),
+        self.assertEqual(set(data.objects(manifestation, DATA_ELEMENT.manifestationValue)),
                          {Literal("$m")})
-        self.assertEqual(len(set(data.subjects(CONCEPT.occurrenceOf, manifestation))), 2)
+        self.assertEqual(len(set(data.subjects(DATA_ELEMENT.occurrenceOf, manifestation))), 2)
         graph = self.reason(data)
-        self.assertIn((manifestation, RDF.type, CONCEPT.TemplateParameterManifestation), graph)
-        self.assertNotIn((manifestation, RDF.type, CONCEPT.SPARQLVariableManifestation), graph)
+        self.assertIn((manifestation, RDF.type, DATA_ELEMENT.TemplateParameterManifestation), graph)
+        self.assertNotIn((manifestation, RDF.type, DATA_ELEMENT.SPARQLVariableManifestation), graph)
         self.assertFalse(list(graph.objects(None, ERROR)))
 
 

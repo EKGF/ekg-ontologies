@@ -17,7 +17,7 @@
     ] ;
     owl:imports annotation: ;
     rdfs:label "Use Case Ontology"@en ;
-    rdfs:comment "The EKGF Use Case Ontology, based on the EKG/Method as documented on https://method.ekgf.org. It describes the use case, its stereotype and its place in the use case tree. Stories, outcomes, personas, concepts and anything else attach to a use case from their own ontologies. The lifecycle of a use case is described with the Lifecycle Ontology."@en .
+    rdfs:comment "The EKGF Use Case Ontology, based on the EKG/Method as documented on https://method.ekgf.org. It describes the use case, its stereotype and its place in the use case tree. Stories, outcomes, personas, data elements and anything else attach to a use case from their own ontologies. The lifecycle of a use case is described with the Lifecycle Ontology."@en .
 
 #################################################################
 #    Classes
@@ -62,7 +62,7 @@ use-case:usedIn rdf:type owl:ObjectProperty ,
     rdfs:subPropertyOf use-case:attachedTo ;
     rdfs:range use-case:UseCase ;
     rdfs:label "used in"@en ;
-    rdfs:comment "A use case in which something is used without being exclusive to it, such as a shared use case or a concept. It has no domain, so anything can be used in any number of use cases."@en ;
+    rdfs:comment "A use case in which something is used without being exclusive to it, such as a shared use case or a data element. It has no domain, so anything can be used in any number of use cases."@en ;
     dc:date "2020-04-08T00:02:11Z"^^xsd:dateTime .
 
 use-case:allowedChildStereoType rdf:type owl:ObjectProperty ;
@@ -139,7 +139,7 @@ use-case:UseCaseStereoTypeDataDomain rdf:type owl:NamedIndividual ,
         use-case:UseCaseStereoType ;
     annotation:slug "data-domain" ;
     rdfs:label "Data Domain"@en ;
-    rdfs:comment "A top-level data domain in the enterprise data landscape. A data domain owns and manages concept sets and their concepts, and usually has no stories."@en ;
+    rdfs:comment "A top-level data domain in the enterprise data landscape. A data domain owns and manages data element sets and their data elements, and usually has no stories."@en ;
     use-case:hexColor "#0f766e" .
 
 use-case:UseCaseStereoTypeDataSubdomain rdf:type owl:NamedIndividual ,
@@ -418,7 +418,7 @@ defines the use case, its stereotype and its place in the tree, and imports only
 the Annotation Ontology.
 
 Everything else attaches to a use case from its own ontology. The EKGF
-ontologies for stories, outcomes, personas and concepts work this way. So can
+ontologies for stories, outcomes, personas and data elements work this way. So can
 your own, for a project, a business process or a product:
 
 1. Import this ontology.
@@ -462,7 +462,7 @@ Places a use case in the tree. It is an exclusive whole/part relationship: a use
 case has one parent, which is its home. It is drawn vertically, and a use case is
 drawn once, under its parent.
 
-A use case inherits the concept vocabularies of its parent and the parent's
+A use case inherits the data element vocabularies of its parent and the parent's
 ancestors. When the parent is deleted, its parts are deleted too, unless they
 move to another parent first. Applications carry out the deletion; neither OWL
 nor SHACL does.
@@ -489,7 +489,7 @@ use case is deleted, the thing used stays.
 
 Between two use cases it records a shared component. It is drawn horizontally,
 across branches of the tree, and does not move either use case. The component
-keeps its home, given by `partOf`, and gets no access to the concept vocabularies
+keeps its home, given by `partOf`, and gets no access to the data element vocabularies
 of the use case that uses it. Do not delete the home of a component that is still
 used elsewhere; move the component to another home first.
 
@@ -502,7 +502,7 @@ used in one of them adds nothing, and turns a horizontal link into a vertical
 one. Being used in its own descendant, or in itself, is equally meaningless.
 
 Use between different branches is valid at any level of the tree. Stories,
-concepts and other things that are not in the tree always pass.
+data elements and other things that are not in the tree always pass.
 """@en .
 
 use-case:UseCaseStereoType annotation:markdownDescription """

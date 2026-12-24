@@ -5,10 +5,10 @@
   <g transform="translate(12 12)">
     <path fill="none" stroke="#244eaa" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" transform="translate(266 48)" d="M 0 0h 175.02953252" />
     <path fill="#244eaa" fill-rule="nonzero" transform="translate(430.025225447 42.185657563)" d="M 0 0m 0 11.628684873l 15.974774553 -5.814342437l -15.974774553 -5.814342437" />
-    <g transform="translate(276.087031885 19.631835934)">
+    <g transform="translate(290.256465475 19.631835934)">
       <g transform="translate(3 3)">
         <g>
-          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0v 22.168945313h 148.85546875v -22.168945313Z " />
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0v 22.168945313h 120.516601563v -22.168945313Z " />
         </g>
       </g>
     </g>
@@ -89,10 +89,10 @@
     </g>
   </g>
   <g font-family="Arial, Liberation Sans, sans-serif">
-    <text x="296.09" y="51.80" font-size="17" fill="#244eaa" font-weight="bold">hasManifestation</text>
+    <text x="310.26" y="51.80" font-size="17" fill="#244eaa" font-weight="bold">manifestation</text>
     <text x="535.73" y="165.47" font-size="17" fill="#62439a" font-weight="bold">occurrenceOf</text>
     <text x="339.33" y="245.80" font-size="17" fill="#62439a" font-weight="bold">foundIn</text>
-    <text x="27.00" y="43.16" font-size="20" fill="#244eaa" font-weight="bold">Data element concept</text>
+    <text x="27.00" y="43.16" font-size="20" fill="#244eaa" font-weight="bold">Data element</text>
     <text x="27.00" y="91.52" font-size="21" fill="#192f48">Customer identifier</text>
     <text x="473.00" y="43.16" font-size="20" fill="#086858" font-weight="bold">Python variable</text>
     <text x="473.00" y="91.52" font-size="21" fill="#192f48">customer_id</text>

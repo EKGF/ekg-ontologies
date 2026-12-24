@@ -14,9 +14,9 @@ The family connects the meanings an enterprise uses with the use cases,
 stories and artifacts that put them to work. Its vocabularies also describe
 governance, publication and lifecycles.
 
-[Understanding concepts](concepts.md) follows a customer identifier from a
-form to two query templates. See how the same meaning can have several names
-and how two stories can use it differently.
+[Understanding data elements](data-elements.md) follows a customer identifier
+from a form to two query templates. See how the same meaning can have several
+names and how two stories can use it differently.
 
 ## Browse the family
 
@@ -32,8 +32,8 @@ publication does not imply approval of an ontology release.
 ## Use the ontologies
 
 Start with [Using the ontologies](using-the-ontologies.md) for namespaces,
-source files and validation. The [EKG Method](https://ekgf.org/method/)
-explains the use case tree and the concepts behind its stories and outcomes.
+source files and validation. The [EKG Method](https://ekgf.org/method/) explains
+the use case tree and the data elements behind its stories and outcomes.
 
 The [source repository](https://github.com/EKGF/ekg-ontologies) contains the
 Turtle ontologies, registry datasets, modeling guides and tests. Each generated

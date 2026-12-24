@@ -2,7 +2,7 @@
 
 #figure("One meaning, three manifestations",
   "The customer identifier appears as a business term, a Python variable and a template placeholder.", {
-  card((0, 0), 352, "Data element concept", "Customer identifier", palette: (blue, sky))
+  card((0, 0), 352, "Data element", "Customer identifier", palette: (blue, sky))
   card((-244, -202), 224, "Business term", "Customer ID")
   card((0, -202), 224, "Python variable", "customer_id")
   card((244, -202), 224, "Placeholder", "$m")
@@ -15,5 +15,5 @@
     arrow((x, -107), (x, -154), "-|>", stroke: 1.7pt + blue)
   }
   item((0, -77), box(inset: 5pt, fill: white,
-    label("hasManifestation", size: 17, color: blue, bold: true)))
+    label("manifestation", size: 17, color: blue, bold: true)))
 })

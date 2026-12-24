@@ -16,7 +16,7 @@ Ontology never imports a satellite or mentions its terms.
 | [Story](../ekgf-story.ttl) | `story:partOfUseCase` |
 | [Outcome](../ekgf-outcome.ttl) | `outcome:useCase`, on the outcome relationship |
 | [Persona](../ekgf-persona.ttl) | `persona:involvedInUseCase`, or `persona:useCase` on the [involvement](persona-involvement.md) |
-| [Concept](../ekgf-concept.ttl) | `concept:usedInUseCase` |
+| [Data element](../ekgf-data-element.ttl) | `data-element:usedInUseCase` |
 | [Artifact governance](../ekgf-artifact-governance.ttl) | `artgov:partOfUseCase`, on an [ontology, dataset or other artifact](policies.md) |
 
 ## Share a use case, not a story
@@ -33,7 +33,7 @@ reasons and an example.
 Attach a project, business process or product in the same way. Import the Use
 Case Ontology, define your class, and define a link that is a subproperty of
 `use-case:attachedTo`. No EKGF ontology changes, and Outcome, Persona, Story and
-Concept are not needed.
+Data element are not needed.
 
 ```turtle
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
@@ -102,8 +102,8 @@ The limits are:
 - An outcome contribution is found as its `outcome:OutcomeRelationship`. Follow
   `outcome:targetOutcome` to reach the outcome itself, which can be shared by
   several use cases.
-- `concept:ownsConceptSet` points from the use case to the concept set, so concept
-  sets are not found.
+- `data-element:ownsDataElementSet` points from the use case to the data element
+  set, so data element sets are not found.
 
 `attachedTo` says only that there is a link, not that the use case owns the
 satellite. State the specific link in your data, and use `attachedTo` to ask what

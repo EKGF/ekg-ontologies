@@ -19,13 +19,14 @@ not produce a combined PDF, so the PDF edition is a separate target. Its
 
 The [website](https://ekgf.org/ekg-ontologies/) uses the shared EKGF header,
 footer, typography and theme controls, as other EKGF websites do. Its authored
-introduction, concept guide and usage page live in [`publication/site/`](../publication/site/).
-The site's primary navigation places **Ontology family** and **PDF** in the
-second bar beside the site name. The top bar carries shared EKGF navigation.
-These links are relative to the website root, so the deployment location
-comes from the hosting profile rather than the definitions. Links between
-publications, such as the reference's download links, name the target IRI and
-GraphArch resolves its published location.
+introduction, data element guide and usage page live in
+[`publication/site/`](../publication/site/). The site's primary navigation
+places **Ontology family** and **PDF** in the second bar beside the site name.
+The top bar carries shared EKGF navigation. These links are relative to the
+website root, so the deployment location comes from the hosting profile rather
+than the definitions. Links between publications, such as the reference's
+download links, name the target IRI and GraphArch resolves its published
+location.
 
 The [family reference](https://ekgf.org/ekg-ontologies/spec/main/)
 uses the same `ga:SpecificationPagesRenderer` as GraphArch's Commons showcase:
@@ -37,14 +38,14 @@ contains the complete reference as a book. The reference's
 [documentation graph](https://ekgf.org/ekg-ontologies/spec/main/documentation.nq)
 is available as a restorable RDF archive.
 
-## Concept Ontology figures
+## Data Element Ontology figures
 
-The [introductory guide](../publication/site/concepts.md) and the HTML and PDF
-chapters share [four SVGs](../publication/site/figures/). GraphArch reads the
-website images from Markdown. The family build discovers
-[the ordered figures and captions](../publication/concept-figures.ttl) as RDF.
-Keep this file excluded from the website's data discovery because the
-website renderer does not support family image collectors.
+The [introductory guide](../publication/site/data-elements.md) and the HTML and
+PDF chapters share [four SVGs](../publication/site/figures/). GraphArch reads
+the website images from Markdown. The family build discovers [the ordered
+figures and captions](../publication/data-element-figures.ttl) as RDF. Keep this
+file excluded from the website's data discovery because the website renderer
+does not support family image collectors.
 
 To change a figure, edit its [Typst source](../publication/diagrams/) or the
 shared `style.typ`. With Typst 0.15.1, Fletcher 0.6.0 and Arial available,

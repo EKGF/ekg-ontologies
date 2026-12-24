@@ -1,25 +1,25 @@
-@prefix :     <https://ekgf.org/ontology/concept#> .
+@prefix :     <https://ekgf.org/ontology/data-element#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
-@prefix ekg-concept: <https://ekgf.org/ontology/concept#> .
+@prefix ekg-data-element: <https://ekgf.org/ontology/data-element#> .
 @prefix use-case: <https://ekgf.org/ontology/use-case#> .
 @prefix annotation: <https://ekgf.org/ontology/annotation#> .
-@base         <https://ekgf.org/ontology/concept#> .
+@base         <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#>
+<https://ekgf.org/ontology/data-element#>
   rdf:type     owl:Ontology ;
   sh:declare [
-      sh:prefix "ekg-concept" ;
-      sh:namespace "https://ekgf.org/ontology/concept#"^^xsd:anyURI
+      sh:prefix "ekg-data-element" ;
+      sh:namespace "https://ekgf.org/ontology/data-element#"^^xsd:anyURI
   ] ;
   owl:imports  <https://ekgf.org/ontology/annotation#> , <https://ekgf.org/ontology/use-case#> , rdf: ;
-  rdfs:label   "Concept Ontology"@en ;
+  rdfs:label   "Data Element Ontology"@en ;
   rdfs:comment
-    "Data element concepts, called data elements for short, describe logical data elements with all their various forms of physical manifestations, as business and technical terms, and their sightings. The scope includes individual data elements and compound data constructs such as whole classes and shapes. ManifestationOccurrence records each sighting: the artifacts in which a manifestation was found and, within a statement, the positions in which it appears."@en .
+    "Describes logical data elements with all their various forms of physical manifestations, as business and technical terms, and their sightings. The scope includes individual data elements and compound data constructs such as whole classes and shapes. ManifestationOccurrence records each sighting: the artifacts in which a manifestation was found and, within a statement, the positions in which it appears."@en .
 
 #################################################################
 #    Datatype properties
@@ -29,14 +29,14 @@
   rdfs:range xsd:string ;
   rdfs:label "taxonomy kind"@en ;
   rdfs:comment "What kind of taxonomy a SKOS concept scheme is, such as thesaurus."@en ;
-  rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> ;
+  rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> ;
   annotation:markdownDescription """
 Use a string such as `thesaurus` to describe the kind of a SKOS concept scheme.
 This metadata concerns the scheme's organization; it does not identify a data
-element concept or classify an individual SKOS concept as a data element.
+element or classify an individual SKOS concept as a data element.
 
 The property retains its string range and has no domain inference or closed
-list of permitted kinds. Moving it into the Concept Ontology does not introduce
+list of permitted kinds. Moving it into the Data Element Ontology does not introduce
 a new classification model or change the types of resources carrying it.
 """@en .
 
@@ -46,53 +46,53 @@ a new classification model or change the types of resources carrying it.
 
 
 
-:hasConcept
+:dataElement
   rdf:type      owl:ObjectProperty ;
-  rdfs:range    :DataElementConcept ;
-  rdfs:label    "has concept"@en .
+  rdfs:range    :DataElement ;
+  rdfs:label    "data element"@en .
 
-:inConceptSet
+:inDataElementSet
   rdf:type      owl:ObjectProperty ;
-  rdfs:domain   :DataElementConcept ;
-  rdfs:range    :ConceptSet ;
-  rdfs:label    "in concept set"@en .
+  rdfs:domain   :DataElement ;
+  rdfs:range    :DataElementSet ;
+  rdfs:label    "in data element set"@en .
 
-:hasManifestation
+:manifestation
   rdf:type      owl:ObjectProperty ;
-  rdfs:domain   :DataElementConcept ;
-  rdfs:range    :ConceptManifestation ;
-  rdfs:label    "has manifestation"@en ;
+  rdfs:domain   :DataElement ;
+  rdfs:range    :DataElementManifestation ;
+  rdfs:label    "manifestation"@en ;
   rdfs:comment
-    "Links a concept to a concrete manifestation such as a business term, API parameter, SPARQL variable, OWL class, SHACL shape, SKOS concept, source-code identifier, table, or column."@en .
+    "Links a data element to a concrete manifestation such as a business term, API parameter, SPARQL variable, OWL class, SHACL shape, SKOS concept, source-code identifier, table, or column."@en .
 
 :preferredManifestation
   rdf:type           owl:ObjectProperty ;
-  rdfs:subPropertyOf :hasManifestation ;
-  rdfs:domain        :DataElementConcept ;
-  rdfs:range         :ConceptManifestation ;
+  rdfs:subPropertyOf :manifestation ;
+  rdfs:domain        :DataElement ;
+  rdfs:range         :DataElementManifestation ;
   rdfs:label         "preferred manifestation"@en .
 
 :preferredBusinessTerm
   rdf:type           owl:ObjectProperty ;
   rdfs:subPropertyOf :preferredManifestation ;
-  rdfs:domain        :DataElementConcept ;
+  rdfs:domain        :DataElement ;
   rdfs:range         :BusinessTerm ;
   rdfs:label         "preferred business term"@en .
 
 :preferredQueryParameterManifestation
   rdf:type           owl:ObjectProperty ;
   rdfs:subPropertyOf :preferredManifestation ;
-  rdfs:domain        :DataElementConcept ;
+  rdfs:domain        :DataElement ;
   rdfs:range         :URIParameterManifestation ;
   rdfs:label         "preferred query parameter manifestation"@en .
 
 :preferredResultColumnManifestation
   rdf:type           owl:ObjectProperty ;
   rdfs:subPropertyOf :preferredManifestation ;
-  rdfs:domain        :DataElementConcept ;
+  rdfs:domain        :DataElement ;
   rdfs:range         :SPARQLResultColumnManifestation ;
   rdfs:label         "preferred result column manifestation"@en ;
-  rdfs:comment       "The manifestation whose label is the concept's public response-column name — what the edge projector renders in place of the SPARQL projection variable (story-signature design)."@en .
+  rdfs:comment       "The manifestation whose label is the data element's public response-column name — what the edge projector renders in place of the SPARQL projection variable (story-signature design)."@en .
 
 :manifestationResource
   rdf:type      owl:ObjectProperty ;
@@ -105,7 +105,7 @@ a new classification model or change the types of resources carrying it.
 :occurrenceOf
   rdf:type      owl:ObjectProperty ;
   rdfs:domain   :ManifestationOccurrence ;
-  rdfs:range    :ConceptManifestation ;
+  rdfs:range    :DataElementManifestation ;
   rdfs:label    "occurrence of"@en .
 
 :occursWithin
@@ -115,7 +115,7 @@ a new classification model or change the types of resources carrying it.
   rdfs:label    "occurs within"@en ;
   rdfs:comment
     "Links an observed manifestation occurrence to an occurrence that directly contains it in the same source context. A column occurrence can occur within a sheet occurrence, or a property-shape occurrence within a node-shape occurrence. Multiple containers are permitted; ancestor links are queried rather than inferred."@en ;
-  rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+  rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
 :sourceSystem
   rdf:type      owl:ObjectProperty ;
@@ -132,7 +132,7 @@ a new classification model or change the types of resources carrying it.
   rdfs:label    "found in"@en ;
   rdfs:comment
     "Identifies an artifact in which this occurrence was sighted, such as a dataset, a dataset file, a statement template, a story implementation, a raw-data view or a code file. An occurrence can identify containing artifacts at several granularities, for example a statement template, the story implementation using it and the dataset including its file. Containment between occurrences uses occursWithin; path and position literals locate the sighting within an artifact."@en ;
-  rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+  rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
 :statementPosition
   rdf:type      owl:ObjectProperty ;
@@ -140,50 +140,50 @@ a new classification model or change the types of resources carrying it.
   rdfs:range    :StatementPosition ;
   rdfs:label    "statement position"@en ;
   rdfs:comment
-    "Classifies a position in which this occurrence appears within a query or update statement, or within a statement template rendering one, identified through foundIn. One appearance can have several positions, such as a parameter appearing in a graph pattern. The position is evidence about the statement; it does not declare a story's concept usage."@en ;
-  rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+    "Classifies a position in which this occurrence appears within a query or update statement, or within a statement template rendering one, identified through foundIn. One appearance can have several positions, such as a parameter appearing in a graph pattern. The position is evidence about the statement; it does not declare a story's data element usage."@en ;
+  rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
 :templateLanguage a owl:ObjectProperty ;
   rdfs:range :TemplateLanguage ;
   rdfs:label "template language"@en ;
   rdfs:comment "Identifies the documented template language or substitution profile of a template document or placeholder manifestation. This general metadata property imposes no domain; each resource kind constrains its own language cardinality."@en ;
-  rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+  rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
 #################################################################
-#    Links between concepts and use cases
+#    Links between data elements and use cases
 #################################################################
 
 :usedInUseCase
   rdf:type      owl:ObjectProperty ;
   rdfs:subPropertyOf use-case:usedIn ;
-  rdfs:domain   :DataElementConcept ;
+  rdfs:domain   :DataElement ;
   rdfs:range    use-case:UseCase ;
   rdfs:label    "used in use case"@en ;
-  rdfs:comment  "The current data element concept is used in the given UseCase"@en ;
+  rdfs:comment  "A use case that uses this data element."@en ;
   <http://purl.org/dc/elements/1.1/date> "2020-06-20T12:40:56Z"^^xsd:dateTime ;
-  rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+  rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-:ownsConceptSet
+:ownsDataElementSet
   rdf:type      owl:ObjectProperty ;
   rdfs:domain   use-case:UseCase ;
-  rdfs:range    :ConceptSet ;
-  rdfs:label    "owns concept-set"@en ;
-  rdfs:comment  "Identifies a concept set owned by a use case, separating ownership of the set from use of individual concepts."@en ;
-  rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> ;
+  rdfs:range    :DataElementSet ;
+  rdfs:label    "owns data element set"@en ;
+  rdfs:comment  "Identifies a data element set owned by a use case, separating ownership of the set from use of individual data elements."@en ;
+  rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> ;
   annotation:markdownDescription """
 Under the [Use Case Tree Method](https://ekgf.org/method/concept/concept/concept-vocabulary/#ontology),
-each concept vocabulary is owned by exactly one use case; a use case can own
+each data element vocabulary is owned by exactly one use case; a use case can own
 several vocabularies. The vocabulary is represented here by
-`ConceptSet`, with concepts linked by `inConceptSet`.
+`DataElementSet`, with data elements linked by `inDataElementSet`.
 
-Stories can draw concepts from vocabularies owned by their use case and those
+Stories can draw data elements from vocabularies owned by their use case and those
 inherited from any ancestor through the `ekg-use-case:partOf` tree. The Method gives
 descendants read-only access to ancestor vocabularies. Inheritance makes
-concepts available without copying them or transferring vocabulary ownership.
+data elements available without copying them or transferring vocabulary ownership.
 
-The story owns the particular usage relationship, including how the concept
+The story owns the particular usage relationship, including how the data element
 is used as input, output, or dependent. Deleting a story does not delete the
-shared concept.
+shared data element.
 
 This annotation records the Method's ownership and access policy. The current
 OWL domain and range do not enforce unique ownership, compute inherited
@@ -196,7 +196,7 @@ availability, or grant application access.
 
 :manifestationValue
   rdf:type      owl:DatatypeProperty ;
-  rdfs:domain   :ConceptManifestation ;
+  rdfs:domain   :DataElementManifestation ;
   rdfs:range    xsd:string ;
   rdfs:label    "manifestation value"@en ;
   rdfs:comment
@@ -236,34 +236,34 @@ availability, or grant application access.
 #    Classes
 #################################################################
 
-:DataElementConcept
+:DataElement
   rdf:type      owl:Class ;
-  rdfs:label    "Data Element Concept"@en ;
+  rdfs:label    "Data Element"@en ;
   rdfs:comment
-    """A logical data element with all its various forms of physical manifestations and their sightings. Called a data element for short. It is not a skos:Concept: a SKOS concept is an entry in a taxonomy or thesaurus, and such an entry can be one of the data element's manifestations.
+    """A logical data element with all its various forms of physical manifestations and their sightings. It is not a skos:Concept: a SKOS concept is an entry in a taxonomy or thesaurus, and such an entry can be one of the data element's manifestations.
 
-The concept resource identifies the reusable meaning. Its manifestations record how that meaning is expressed, as business terms or as technical terms of many kinds, such as API parameters, SPARQL variables, template placeholders, OWL classes, SHACL shapes, table columns and source-code identifiers. ManifestationOccurrence resources record where each manifestation was observed physically: the systems and artifacts, such as datasets, files, statements and story implementations, in which it was sighted, and the positions in which it appears within a statement. The meaning, its manifestations and their occurrences keep separate identities; renaming a term or recording another sighting does not create a new concept.
+The data element resource identifies the reusable meaning. Its manifestations record how that meaning is expressed, as business terms or as technical terms of many kinds, such as API parameters, SPARQL variables, template placeholders, OWL classes, SHACL shapes, table columns and source-code identifiers. ManifestationOccurrence resources record where each manifestation was observed physically: the systems and artifacts, such as datasets, files, statements and story implementations, in which it was sighted, and the positions in which it appears within a statement. The meaning, its manifestations and their occurrences keep separate identities; renaming a term or recording another sighting does not create a new data element.
 
-This class follows the distinction between meaning and representation in ISO/IEC 11179, while extending beyond its object-class/property combinations to encompass compound data constructs. Manifestations may include business terms, programming-language identifiers, query variables, whole OWL classes, or SHACL shapes.
+This is not the data element of ISO/IEC 11179. In ISO, a data element is a meaning together with one representation, and the meaning alone is called a data element concept. Here, a data element is the meaning, and each representation is a separate DataElementManifestation. It also covers compound data constructs, beyond the object-class/property combinations of ISO. Manifestations may include business terms, programming-language identifiers, query variables, whole OWL classes, or SHACL shapes.
 
-Reuse across contexts is encouraged. A concept is not inherently scoped to a particular context, although separate concepts may be created where needed. Independently created concepts may later be merged when their owners establish that they represent the same meaning. The concept identifies the shared meaning; its manifestations and graph relationships express and describe that meaning."""@en ;
+Reuse across contexts is encouraged. A data element is not inherently scoped to a particular context, although separate data elements may be created where needed. Independently created data elements may later be merged when their owners establish that they represent the same meaning. The data element identifies the shared meaning; its manifestations and graph relationships express and describe that meaning."""@en ;
   rdfs:seeAlso  <https://www.iso.org/standard/78925.html> ;
   dct:created   "2020-04-22T17:56:44Z"^^xsd:dateTime .
 
-:ConceptSet
+:DataElementSet
   rdf:type      owl:Class ;
-  rdfs:label    "Concept Set"@en ;
-  rdfs:comment  "A governed set of related data element concepts."@en .
+  rdfs:label    "Data Element Set"@en ;
+  rdfs:comment  "A governed set of related data elements."@en .
 
-:ConceptManifestation
+:DataElementManifestation
   rdf:type      owl:Class ;
-  rdfs:label    "Concept Manifestation"@en ;
+  rdfs:label    "Data Element Manifestation"@en ;
   rdfs:comment
-    "A business or technical expression of a data element concept: a human term, abbreviation, synonym, API parameter, variable name, RDF resource, OWL class, OWL axiom, SHACL shape, SKOS concept, table, column, or source-code identifier. Its appearances in sources are recorded as ManifestationOccurrence instances."@en .
+    "A business or technical expression of a data element: a human term, abbreviation, synonym, API parameter, variable name, RDF resource, OWL class, OWL axiom, SHACL shape, SKOS concept, table, column, or source-code identifier. Its appearances in sources are recorded as ManifestationOccurrence instances."@en .
 
 :BusinessTerm
   rdf:type         owl:Class ;
-  rdfs:subClassOf  :ConceptManifestation ;
+  rdfs:subClassOf  :DataElementManifestation ;
   rdfs:label       "Business Term"@en ;
   rdfs:comment     "A human-facing manifestation such as a preferred label, synonym, or abbreviation."@en .
 
@@ -281,23 +281,23 @@ Reuse across contexts is encouraged. A concept is not inherently scoped to a par
   rdf:type         owl:Class ;
   rdfs:subClassOf  :BusinessTerm ;
   rdfs:label       "Full Plural Business Term"@en ;
-  rdfs:comment     "The plural noun form of a concept's business term — what a column header or collection heading shows."@en .
+  rdfs:comment     "The plural noun form of a data element's business term — what a column header or collection heading shows."@en .
 
 :Tagline
   rdf:type         owl:Class ;
   rdfs:subClassOf  :BusinessTerm ;
   rdfs:label       "Tagline"@en ;
-  rdfs:comment     "A short subtitle or tagline shown beneath a concept's title."@en .
+  rdfs:comment     "A short subtitle or tagline shown beneath a data element's title."@en .
 
 :Description
   rdf:type         owl:Class ;
   rdfs:subClassOf  :BusinessTerm ;
   rdfs:label       "Description"@en ;
-  rdfs:comment     "A longer human-facing description of a concept — hover text, tooltips, and detail panes."@en .
+  rdfs:comment     "A longer human-facing description of a data element — hover text, tooltips, and detail panes."@en .
 
 :TechnicalManifestation
   rdf:type         owl:Class ;
-  rdfs:subClassOf  :ConceptManifestation ;
+  rdfs:subClassOf  :DataElementManifestation ;
   rdfs:label       "Technical Manifestation"@en ;
   rdfs:comment     "A machine-facing manifestation such as an API token, query variable, code identifier, RDF resource, schema object, table, or column."@en .
 
@@ -328,12 +328,12 @@ Reuse across contexts is encouraged. A concept is not inherently scoped to a par
     owl:maxCardinality "1"^^xsd:nonNegativeInteger
   ] ;
   rdfs:label       "Template Parameter Manifestation"@en ;
-  rdfs:comment     "A concept's appearance as a placeholder in a statement template. A template processor substitutes validated input values before the resulting statement is parsed and executed. The template language determines the token syntax; its spelling alone does not identify a language or a native query variable."@en .
+  rdfs:comment     "A data element's appearance as a placeholder in a statement template. A template processor substitutes validated input values before the resulting statement is parsed and executed. The template language determines the token syntax; its spelling alone does not identify a language or a native query variable."@en .
 
 :TemplateLanguage a owl:Class ;
   rdfs:label "Template Language"@en ;
   rdfs:comment "A documented template language or substitution profile defining how a template document is interpreted. Its identity is distinct from a renderer implementing it and from the language of the rendered output. Declaring a profile does not approve it for execution."@en ;
-  rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+  rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
 :OWLClassManifestation
   rdf:type         owl:Class ;
@@ -438,18 +438,18 @@ Reuse across contexts is encouraged. A concept is not inherently scoped to a par
 
 :ManifestationOccurrence
   rdf:type      owl:Class ;
-  owl:disjointWith :DataElementConcept , :ConceptManifestation ;
+  owl:disjointWith :DataElement , :DataElementManifestation ;
   rdfs:label    "Manifestation Occurrence"@en ;
   rdfs:comment
-    "A concrete sighting of a concept manifestation in a system, source repository, dataset, statement, RDF file, OWL file, SHACL file, SPARQL query, SQL statement, Cypher statement, story implementation, or code file. foundIn identifies the artifacts in which it was sighted, and statementPosition classifies its positions within a statement."@en .
+    "A concrete sighting of a data element manifestation in a system, source repository, dataset, statement, RDF file, OWL file, SHACL file, SPARQL query, SQL statement, Cypher statement, story implementation, or code file. foundIn identifies the artifacts in which it was sighted, and statementPosition classifies its positions within a statement."@en .
 
 :StatementPosition
   rdf:type      owl:Class ;
-  owl:disjointWith :DataElementConcept , :ConceptManifestation , :ManifestationOccurrence ;
+  owl:disjointWith :DataElement , :DataElementManifestation , :ManifestationOccurrence ;
   rdfs:label    "Statement Position"@en ;
   rdfs:comment
-    "A classification of a syntactic position in which a manifestation occurrence appears within a query or update statement, or within a statement template rendering one. Positions classify observed appearances; they do not declare a story's concept usages. The built-in positions are ParameterPosition, ProjectionPosition, GraphTemplatePosition and GraphPatternPosition. Applications can define further positions as labeled and defined IRIs."@en ;
-  rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+    "A classification of a syntactic position in which a manifestation occurrence appears within a query or update statement, or within a statement template rendering one. Positions classify observed appearances; they do not declare a story's data element usages. The built-in positions are ParameterPosition, ProjectionPosition, GraphTemplatePosition and GraphPatternPosition. Applications can define further positions as labeled and defined IRIs."@en ;
+  rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
 :ParameterPosition
   rdf:type      owl:NamedIndividual , :StatementPosition ;
@@ -457,7 +457,7 @@ Reuse across contexts is encouraged. A concept is not inherently scoped to a par
   rdfs:label    "Parameter"@en ;
   rdfs:comment
     "An appearance whose value is supplied for an invocation rather than matched or produced by the statement: a template placeholder substituted before the statement is parsed, or a statement variable that the executing service pre-binds under its documented binding profile. Spelling does not establish this position; SPARQL treats $name and ?name as the same variable."@en ;
-  rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+  rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
 :ProjectionPosition
   rdf:type      owl:NamedIndividual , :StatementPosition ;
@@ -465,7 +465,7 @@ Reuse across contexts is encouraged. A concept is not inherently scoped to a par
   rdfs:label    "Projection"@en ;
   rdfs:comment
     "An appearance as a result the statement returns: a variable or expression alias projected by its SELECT clause, or a DESCRIBE target. A projection inside a subquery belongs to the enclosing graph pattern, not to the statement's results."@en ;
-  rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+  rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
 :GraphTemplatePosition
   rdf:type      owl:NamedIndividual , :StatementPosition ;
@@ -473,214 +473,214 @@ Reuse across contexts is encouraged. A concept is not inherently scoped to a par
   rdfs:label    "Graph Template"@en ;
   rdfs:comment
     "An appearance in a graph template whose instantiations the statement returns or adds: a CONSTRUCT template, an INSERT template, or INSERT DATA. This is the statement's own SPARQL graph template, not a template document in a template language. Terms in DELETE templates and DELETE DATA are not classified by this position."@en ;
-  rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+  rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
 :GraphPatternPosition
   rdf:type      owl:NamedIndividual , :StatementPosition ;
   rdfs:label    "Graph Pattern"@en ;
   rdfs:comment
     "An appearance in the graph pattern that the statement matches against data: its WHERE clause, including filters, bindings, inline data, optional, union, negation and subquery patterns, and the solution modifiers applied to those solutions."@en ;
-  rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+  rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
 
 #################################################################
 #    Documentation annotations
 #################################################################
 
-<https://ekgf.org/ontology/concept#>
+<https://ekgf.org/ontology/data-element#>
     <http://purl.org/dc/terms/license> <https://opensource.org/licenses/MIT> ;
     <https://www.omg.org/spec/Commons/AnnotationVocabulary/copyright> "Copyright (c) 2020-2024 agnos.ai U.K. Ltd" , "Copyright (c) 2025-2026 EDM Association" ,
         "Copyright (c) 2024-2026 DataRoad Inc, Delaware USA, operating under the name Legra" ;
     <http://purl.org/dc/terms/creator> <http://orcid.org/0000-0003-2309-5068> ;
     <http://purl.org/dc/terms/rightsHolder> <urn:uuid:4cdd2ad4-9f4b-4923-b5b5-b48fc94cccfb> , <urn:uuid:c2c98445-9dac-4515-bd06-ce6c5bdace11> , <urn:uuid:6387b30f-8473-4fe0-b8d5-6f4257c1e25f> .
 
-<https://ekgf.org/ontology/concept#Abbreviation>
-    rdfs:comment "A shortened business term used as a business-language manifestation of a data element concept."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#Abbreviation>
+    rdfs:comment "A shortened business term used as a business-language manifestation of a data element."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#BusinessTerm>
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#BusinessTerm>
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#ConceptManifestation>
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#DataElementManifestation>
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#ConceptSet>
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#DataElementSet>
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#CypherIdentifierManifestation>
-    rdfs:comment "A technical manifestation expressing a data element concept through an identifier in Cypher source or queries. The manifestation is distinct from the reusable meaning of the concept and from its occurrences in source files."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#CypherIdentifierManifestation>
+    rdfs:comment "A technical manifestation expressing a data element through an identifier in Cypher source or queries. The manifestation is distinct from the reusable meaning of the data element and from its occurrences in source files."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#DataElementConcept>
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#DataElement>
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#Description>
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#Description>
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#FullPluralBusinessTerm>
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#FullPluralBusinessTerm>
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#FullSingularBusinessTerm>
-    rdfs:comment "A business term expressing the full name of a data element concept in singular form."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#FullSingularBusinessTerm>
+    rdfs:comment "A business term expressing the full name of a data element in singular form."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#JSONFieldManifestation>
-    rdfs:comment "A technical manifestation expressing a data element concept through a field in a JSON document or interface. The manifestation is distinct from the reusable meaning of the concept and from its occurrences in source files."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#JSONFieldManifestation>
+    rdfs:comment "A technical manifestation expressing a data element through a field in a JSON document or interface. The manifestation is distinct from the reusable meaning of the data element and from its occurrences in source files."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#JavaIdentifierManifestation>
-    rdfs:comment "A technical manifestation expressing a data element concept through an identifier in Java source code. The manifestation is distinct from the reusable meaning of the concept and from its occurrences in source files."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#JavaIdentifierManifestation>
+    rdfs:comment "A technical manifestation expressing a data element through an identifier in Java source code. The manifestation is distinct from the reusable meaning of the data element and from its occurrences in source files."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#JavaScriptIdentifierManifestation>
-    rdfs:comment "A technical manifestation expressing a data element concept through an identifier in JavaScript source code. The manifestation is distinct from the reusable meaning of the concept and from its occurrences in source files."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#JavaScriptIdentifierManifestation>
+    rdfs:comment "A technical manifestation expressing a data element through an identifier in JavaScript source code. The manifestation is distinct from the reusable meaning of the data element and from its occurrences in source files."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#LiteralDatatypeManifestation>
-    rdfs:comment "A technical manifestation expressing a data element concept through a literal datatype. The manifestation is distinct from the reusable meaning of the concept and from its occurrences in source files."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#LiteralDatatypeManifestation>
+    rdfs:comment "A technical manifestation expressing a data element through a literal datatype. The manifestation is distinct from the reusable meaning of the data element and from its occurrences in source files."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#ManifestationOccurrence>
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#ManifestationOccurrence>
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#OWLAxiomManifestation>
-    rdfs:comment "A technical manifestation expressing a data element concept through an OWL axiom. The manifestation is distinct from the reusable meaning of the concept and from its occurrences in source files."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#OWLAxiomManifestation>
+    rdfs:comment "A technical manifestation expressing a data element through an OWL axiom. The manifestation is distinct from the reusable meaning of the data element and from its occurrences in source files."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#OWLClassManifestation>
-    rdfs:comment "A technical manifestation expressing a data element concept through an OWL class. The manifestation is distinct from the reusable meaning of the concept and from its occurrences in source files."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#OWLClassManifestation>
+    rdfs:comment "A technical manifestation expressing a data element through an OWL class. The manifestation is distinct from the reusable meaning of the data element and from its occurrences in source files."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#OWLNamedIndividualManifestation>
-    rdfs:comment "A technical manifestation expressing a data element concept through an OWL named individual. The manifestation is distinct from the reusable meaning of the concept and from its occurrences in source files."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#OWLNamedIndividualManifestation>
+    rdfs:comment "A technical manifestation expressing a data element through an OWL named individual. The manifestation is distinct from the reusable meaning of the data element and from its occurrences in source files."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#OWLPropertyManifestation>
-    rdfs:comment "A technical manifestation expressing a data element concept through an OWL property. The manifestation is distinct from the reusable meaning of the concept and from its occurrences in source files."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#OWLPropertyManifestation>
+    rdfs:comment "A technical manifestation expressing a data element through an OWL property. The manifestation is distinct from the reusable meaning of the data element and from its occurrences in source files."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#PythonIdentifierManifestation>
-    rdfs:comment "A technical manifestation expressing a data element concept through an identifier in Python source code. The manifestation is distinct from the reusable meaning of the concept and from its occurrences in source files."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#PythonIdentifierManifestation>
+    rdfs:comment "A technical manifestation expressing a data element through an identifier in Python source code. The manifestation is distinct from the reusable meaning of the data element and from its occurrences in source files."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#RDFPredicateManifestation>
-    rdfs:comment "A technical manifestation expressing a data element concept through a predicate used in RDF statements. The manifestation is distinct from the reusable meaning of the concept and from its occurrences in source files."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#RDFPredicateManifestation>
+    rdfs:comment "A technical manifestation expressing a data element through a predicate used in RDF statements. The manifestation is distinct from the reusable meaning of the data element and from its occurrences in source files."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#RDFSClassManifestation>
-    rdfs:comment "A technical manifestation expressing a data element concept through an RDFS class. The manifestation is distinct from the reusable meaning of the concept and from its occurrences in source files."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#RDFSClassManifestation>
+    rdfs:comment "A technical manifestation expressing a data element through an RDFS class. The manifestation is distinct from the reusable meaning of the data element and from its occurrences in source files."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#RawSourceFieldManifestation>
-    rdfs:comment "A technical manifestation expressing a data element concept through a field in captured raw source data. The manifestation is distinct from the reusable meaning of the concept and from its occurrences in source files."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#RawSourceFieldManifestation>
+    rdfs:comment "A technical manifestation expressing a data element through a field in captured raw source data. The manifestation is distinct from the reusable meaning of the data element and from its occurrences in source files."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#SHACLShapeManifestation>
-    rdfs:comment "A technical manifestation expressing a data element concept through a SHACL shape. The manifestation is distinct from the reusable meaning of the concept and from its occurrences in source files."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#SHACLShapeManifestation>
+    rdfs:comment "A technical manifestation expressing a data element through a SHACL shape. The manifestation is distinct from the reusable meaning of the data element and from its occurrences in source files."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#SHACLShapeSetManifestation>
-    rdfs:comment "A technical manifestation expressing a data element concept through a collection of SHACL shapes. The manifestation is distinct from the reusable meaning of the concept and from its occurrences in source files."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#SHACLShapeSetManifestation>
+    rdfs:comment "A technical manifestation expressing a data element through a collection of SHACL shapes. The manifestation is distinct from the reusable meaning of the data element and from its occurrences in source files."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#SKOSConceptManifestation>
-    rdfs:comment "A technical manifestation expressing a data element concept through a SKOS concept. The manifestation is distinct from the reusable meaning of the concept and from its occurrences in source files."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#SKOSConceptManifestation>
+    rdfs:comment "A technical manifestation expressing a data element through a SKOS concept. The manifestation is distinct from the reusable meaning of the data element and from its occurrences in source files."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#SKOSConceptSchemeManifestation>
-    rdfs:comment "A technical manifestation expressing a data element concept through a SKOS concept scheme. The manifestation is distinct from the reusable meaning of the concept and from its occurrences in source files."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#SKOSConceptSchemeManifestation>
+    rdfs:comment "A technical manifestation expressing a data element through a SKOS concept scheme. The manifestation is distinct from the reusable meaning of the data element and from its occurrences in source files."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#SPARQLResultColumnManifestation>
-    rdfs:comment "A technical manifestation expressing a data element concept through a column in a SPARQL query result. The manifestation is distinct from the reusable meaning of the concept and from its occurrences in source files."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#SPARQLResultColumnManifestation>
+    rdfs:comment "A technical manifestation expressing a data element through a column in a SPARQL query result. The manifestation is distinct from the reusable meaning of the data element and from its occurrences in source files."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#SPARQLVariableManifestation>
-    rdfs:comment "A technical manifestation expressing a data element concept through a variable in a SPARQL statement. The manifestation is distinct from the reusable meaning of the concept and from its occurrences in source files."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#SPARQLVariableManifestation>
+    rdfs:comment "A technical manifestation expressing a data element through a variable in a SPARQL statement. The manifestation is distinct from the reusable meaning of the data element and from its occurrences in source files."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#SQLColumnManifestation>
-    rdfs:comment "A technical manifestation expressing a data element concept through a column in a relational database schema. The manifestation is distinct from the reusable meaning of the concept and from its occurrences in source files."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#SQLColumnManifestation>
+    rdfs:comment "A technical manifestation expressing a data element through a column in a relational database schema. The manifestation is distinct from the reusable meaning of the data element and from its occurrences in source files."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#SQLTableManifestation>
-    rdfs:comment "A technical manifestation expressing a data element concept through a table in a relational database schema. The manifestation is distinct from the reusable meaning of the concept and from its occurrences in source files."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#SQLTableManifestation>
+    rdfs:comment "A technical manifestation expressing a data element through a table in a relational database schema. The manifestation is distinct from the reusable meaning of the data element and from its occurrences in source files."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#SourceCodeIdentifierManifestation>
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#SourceCodeIdentifierManifestation>
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#Tagline>
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#Tagline>
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#TechnicalManifestation>
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#TechnicalManifestation>
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#TemplateParameterManifestation>
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#TemplateParameterManifestation>
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#URIParameterManifestation>
-    rdfs:comment "A technical manifestation expressing a data element concept through a URI parameter in an interface. The manifestation is distinct from the reusable meaning of the concept and from its occurrences in source files."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#URIParameterManifestation>
+    rdfs:comment "A technical manifestation expressing a data element through a URI parameter in an interface. The manifestation is distinct from the reusable meaning of the data element and from its occurrences in source files."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#hasConcept>
-    rdfs:comment "Associates a resource with a data element concept. It does not impose a domain on the resource using the concept."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#dataElement>
+    rdfs:comment "Associates a resource with a data element. It does not impose a domain on the resource using the data element."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#hasManifestation>
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#manifestation>
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#inConceptSet>
-    rdfs:comment "Associates a data element concept with a concept set containing it."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#inDataElementSet>
+    rdfs:comment "Associates a data element with a data element set containing it."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#manifestationResource>
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#manifestationResource>
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#manifestationValue>
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#manifestationValue>
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#occurrenceOf>
-    rdfs:comment "Identifies the concept manifestation that occurs at a particular source location."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#occurrenceOf>
+    rdfs:comment "Identifies the data element manifestation that occurs at a particular source location."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#preferredBusinessTerm>
-    rdfs:comment "Identifies a preferred business-language term for a data element concept."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#preferredBusinessTerm>
+    rdfs:comment "Identifies a preferred business-language term for a data element."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#preferredManifestation>
-    rdfs:comment "Identifies a preferred manifestation of a data element concept, specializing hasManifestation."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#preferredManifestation>
+    rdfs:comment "Identifies a preferred manifestation of a data element, specializing manifestation."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#preferredQueryParameterManifestation>
-    rdfs:comment "Identifies a preferred URI-parameter manifestation for a data element concept."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#preferredQueryParameterManifestation>
+    rdfs:comment "Identifies a preferred URI-parameter manifestation for a data element."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#preferredResultColumnManifestation>
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#preferredResultColumnManifestation>
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#sourceColumn>
+<https://ekgf.org/ontology/data-element#sourceColumn>
     rdfs:comment "Records the column position of a manifestation occurrence in its source. The ontology does not specify whether the position is zero-based or one-based."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#sourceCommit>
+<https://ekgf.org/ontology/data-element#sourceCommit>
     rdfs:comment "Records the source repository commit associated with a manifestation occurrence."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#sourceLine>
+<https://ekgf.org/ontology/data-element#sourceLine>
     rdfs:comment "Records the line position of a manifestation occurrence in its source. The ontology does not specify whether the position is zero-based or one-based."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#sourcePath>
+<https://ekgf.org/ontology/data-element#sourcePath>
     rdfs:comment "Records the source path at which a manifestation occurrence is located."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#sourceRepository>
+<https://ekgf.org/ontology/data-element#sourceRepository>
     rdfs:comment "Records the repository IRI associated with a manifestation occurrence as an xsd:anyURI literal."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#sourceSystem>
-    rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+<https://ekgf.org/ontology/data-element#sourceSystem>
+    rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
 #################################################################
 #    Occurrence containment validation
@@ -692,8 +692,8 @@ Reuse across contexts is encouraged. A concept is not inherently scoped to a par
   sh:nodeKind sh:BlankNodeOrIRI ;
   sh:class :ManifestationOccurrence ;
   sh:not [ sh:or (
-    [ sh:class :DataElementConcept ]
-    [ sh:class :ConceptManifestation ]
+    [ sh:class :DataElement ]
+    [ sh:class :DataElementManifestation ]
   ) ] ;
   sh:property [
     sh:path :occursWithin ;
@@ -703,15 +703,15 @@ Reuse across contexts is encouraged. A concept is not inherently scoped to a par
   sh:sparql [
     sh:message "Occurrence containment must be acyclic; an occurrence cannot contain itself directly or through other occurrences."@en ;
     sh:select """
-      PREFIX concept: <https://ekgf.org/ontology/concept#>
+      PREFIX data-element: <https://ekgf.org/ontology/data-element#>
       SELECT $this WHERE {
-        $this concept:occursWithin+ $this .
+        $this data-element:occursWithin+ $this .
       }
     """
   ] ;
   rdfs:label "Occurrence Containment Shape"@en ;
-  rdfs:comment "Validates resource-valued occurrence endpoints, separation from concepts and manifestations, and acyclic direct containment. Parent links are optional and may be multiple. Source-context correctness remains an observation made by the source analyzer."@en ;
-  rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+  rdfs:comment "Validates resource-valued occurrence endpoints, separation from data elements and manifestations, and acyclic direct containment. Parent links are optional and may be multiple. Source-context correctness remains an observation made by the source analyzer."@en ;
+  rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
 #################################################################
 #    Sighting source and position validation
@@ -722,19 +722,19 @@ Reuse across contexts is encouraged. A concept is not inherently scoped to a par
   sh:nodeKind sh:BlankNodeOrIRI ;
   sh:class :ManifestationOccurrence ;
   sh:not [ sh:or (
-    [ sh:class :DataElementConcept ]
-    [ sh:class :ConceptManifestation ]
+    [ sh:class :DataElement ]
+    [ sh:class :DataElementManifestation ]
   ) ] ;
   sh:property [
     sh:path :foundIn ;
     sh:nodeKind sh:BlankNodeOrIRI ;
     sh:not [ sh:or (
       [ sh:class :ManifestationOccurrence ]
-      [ sh:class :DataElementConcept ]
-      [ sh:class :ConceptManifestation ]
+      [ sh:class :DataElement ]
+      [ sh:class :DataElementManifestation ]
       [ sh:class :StatementPosition ]
     ) ] ;
-    sh:message "foundIn must identify an artifact resource, not a literal, occurrence, concept, manifestation or statement position. Containment between occurrences uses occursWithin."@en
+    sh:message "foundIn must identify an artifact resource, not a literal, occurrence, data element, manifestation or statement position. Containment between occurrences uses occursWithin."@en
   ] ;
   sh:property [
     sh:path :statementPosition ;
@@ -745,24 +745,24 @@ Reuse across contexts is encouraged. A concept is not inherently scoped to a par
   sh:sparql [
     sh:message "An occurrence with a statement position must identify, through foundIn, an artifact containing that statement."@en ;
     sh:select """
-      PREFIX concept: <https://ekgf.org/ontology/concept#>
+      PREFIX data-element: <https://ekgf.org/ontology/data-element#>
       SELECT $this WHERE {
-        $this concept:statementPosition ?position .
-        FILTER NOT EXISTS { $this concept:foundIn ?artifact }
+        $this data-element:statementPosition ?position .
+        FILTER NOT EXISTS { $this data-element:foundIn ?artifact }
       }
     """
   ] ;
   rdfs:label "Occurrence Sighting Shape"@en ;
-  rdfs:comment "Validates where an occurrence was found and the positions in which it appears. Artifacts are resources distinct from occurrences, concepts, manifestations and positions; positions are StatementPosition IRIs; and a positioned occurrence identifies at least one containing artifact. Both properties remain optional for other occurrences."@en ;
-  rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+  rdfs:comment "Validates where an occurrence was found and the positions in which it appears. Artifacts are resources distinct from occurrences, data elements, manifestations and positions; positions are StatementPosition IRIs; and a positioned occurrence identifies at least one containing artifact. Both properties remain optional for other occurrences."@en ;
+  rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
 :StatementPositionShape a sh:NodeShape ;
   sh:targetClass :StatementPosition ;
   sh:targetObjectsOf :statementPosition ;
   sh:nodeKind sh:IRI ;
   sh:not [ sh:or (
-    [ sh:class :DataElementConcept ]
-    [ sh:class :ConceptManifestation ]
+    [ sh:class :DataElement ]
+    [ sh:class :DataElementManifestation ]
     [ sh:class :ManifestationOccurrence ]
   ) ] ;
   sh:property [
@@ -779,8 +779,8 @@ Reuse across contexts is encouraged. A concept is not inherently scoped to a par
     [ sh:property [ sh:path annotation:markdownDescription ; sh:minCount 1 ] ]
   ) ;
   rdfs:label "Statement Position Shape"@en ;
-  rdfs:comment "Requires a statement position to be an IRI with a nonempty literal label and a nonempty literal definition in rdfs:comment or markdownDescription, distinct from concepts, manifestations and occurrences. Covers built-in and application-defined positions."@en ;
-  rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+  rdfs:comment "Requires a statement position to be an IRI with a nonempty literal label and a nonempty literal definition in rdfs:comment or markdownDescription, distinct from data elements, manifestations and occurrences. Covers built-in and application-defined positions."@en ;
+  rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
 #################################################################
 #    Template metadata validation
@@ -801,7 +801,7 @@ Reuse across contexts is encouraged. A concept is not inherently scoped to a par
   ] ;
   rdfs:label "Template Parameter Manifestation Shape"@en ;
   rdfs:comment "Requires a template-placeholder manifestation to identify its language and its exact nonempty token. A shared token is interpreted within that language, not from its punctuation alone."@en ;
-  rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+  rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
 :TemplateLanguageShape a sh:NodeShape ;
   sh:targetClass :TemplateLanguage ;
@@ -811,7 +811,7 @@ Reuse across contexts is encouraged. A concept is not inherently scoped to a par
   sh:property [ sh:path rdfs:seeAlso ; sh:minCount 1 ; sh:nodeKind sh:IRI ] ;
   rdfs:label "Template Language Shape"@en ;
   rdfs:comment "Requires a stable language/profile IRI, a human-readable name, and a reference to its documentation. These metadata do not certify renderer behavior or execution approval."@en ;
-  rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+  rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
 :LegacyTemplateManifestationShape a sh:NodeShape ;
   sh:targetClass :LegraDollarManifestation ;
@@ -819,15 +819,15 @@ Reuse across contexts is encouraged. A concept is not inherently scoped to a par
   sh:message "LegraDollarManifestation is retired. Replace that type with TemplateParameterManifestation and declare its documented templateLanguage profile."@en ;
   rdfs:label "Legacy Template Manifestation Shape"@en ;
   rdfs:comment "Rejects instances of the retired product-specific template-placeholder class, including instances also given the current type or a language. Migration must remove the retired type and identify the placeholder's language profile."@en ;
-  rdfs:isDefinedBy <https://ekgf.org/ontology/concept#> .
+  rdfs:isDefinedBy <https://ekgf.org/ontology/data-element#> .
 
-<https://ekgf.org/ontology/concept#> a sh:ShapesGraph .
+<https://ekgf.org/ontology/data-element#> a sh:ShapesGraph .
 
 #################################################################
 #    Markdown explanations
 #################################################################
 
-<https://ekgf.org/ontology/concept#>
+<https://ekgf.org/ontology/data-element#>
     annotation:markdownDescription """
 Every organization describes the same things in many ways. A form says
 "Customer ID", a spreadsheet has a `cust_no` column, an API takes
@@ -836,15 +836,15 @@ class. The reverse also happens: one word means different things in different
 departments. Without an explicit record of what each of these means, and where
 it appears, nobody can tell whether two systems talk about the same thing.
 
-The Concept Ontology gives each meaning its own identity: the **data element
-concept** (DEC), or **data element** for short. A DEC is a logical data element
-with all its various forms of physical manifestations and their sightings.
+The Data Element Ontology gives each meaning its own identity: the **data
+element**. It is a logical data element with all its various forms of physical
+manifestations and their sightings.
 
-Despite its name, a DEC is not a `skos:Concept`. A `skos:Concept` is an entry
+A data element is not a `skos:Concept`. A `skos:Concept` is an entry
 in a taxonomy or thesaurus. Such an entry can be one of a data element's
 manifestations, just like a column or an API parameter.
 
-The Concept Ontology lets an enterprise knowledge graph:
+The Data Element Ontology lets an enterprise knowledge graph:
 
 - **Preserve business language.** Capture terms as the business uses them, not
   as an external standard names them.
@@ -877,8 +877,8 @@ level of detail.
 
 | Layer | Resource | Answers |
 | --- | --- | --- |
-| Meaning | `DataElementConcept` | What does the data element mean? |
-| Manifestation | `ConceptManifestation` | How is it expressed, as a business term or as one of many kinds of technical term? |
+| Meaning | `DataElement` | What does the data element mean? |
+| Manifestation | `DataElementManifestation` | How is it expressed, as a business term or as one of many kinds of technical term? |
 | Sighting | `ManifestationOccurrence` | Where was each manifestation observed, and in which statement position? |
 
 A data element for a single attribute, such as a customer identifier, works the
@@ -909,8 +909,8 @@ domain, and link them to more appropriate ontology resources.
 
 ## Reuse across the use case tree
 
-Data elements are grouped into vocabularies, represented by `ConceptSet`.
-A use case owns its vocabularies through `ownsConceptSet`, and its
+Data elements are grouped into vocabularies, represented by `DataElementSet`.
+A use case owns its vocabularies through `ownsDataElementSet`, and its
 stories select data elements from those vocabularies and the ones of its
 ancestor use cases. Reuse an existing data element wherever its meaning fits,
 even when a new context needs a different name or technical form. Create a
@@ -929,12 +929,26 @@ an implementation but not declared by its story is reported for review.
 
 ## Relationship to ISO/IEC 11179
 
-`DataElementConcept` follows the distinction between meaning and representation
-in [ISO/IEC 11179-31:2023](https://www.iso.org/standard/78925.html), section
-3.25, where a data element concept combines an object class and a property,
-such as Customer and Identifier. This ontology extends that scope to compound
-data constructs. That broader scope does not claim formal equivalence to the
-ISO model.
+ISO/IEC 11179 also has data elements, but uses the name for something else:
+
+| | Here | In [ISO/IEC 11179-31:2023](https://www.iso.org/standard/78925.html) |
+| --- | --- | --- |
+| The meaning, such as "customer identifier" | `DataElement` | data element concept |
+| The meaning in one representation | `DataElementManifestation`, linked to its `DataElement` | data element: a data element concept with a value domain |
+
+- **We name the meaning a data element**, because that is what business and data
+  governance teams call it, for example when they list critical data elements.
+- **One data element here can match several in ISO.** When a customer identifier
+  is text in one system and a number in another, ISO has two data elements for one
+  data element concept. Here it is one `DataElement` with several manifestations.
+- **The scope here is wider.** In ISO, a data element concept combines an object
+  class and a property, such as Customer and Identifier. Here, a data element can
+  also be a compound construct, such as a whole customer record with an OWL class
+  or a SHACL shape as a manifestation.
+
+To map from an ISO metadata registry, map each data element concept to a
+`DataElement`, and each data element to a manifestation of it. This is a
+guideline for mapping, not a formal equivalence.
 
 The [EKG/Method](https://ekgf.org/method/concept/concept/) explains how
 data elements, vocabularies and stories fit into the Use Case Tree Method.
@@ -942,7 +956,7 @@ data elements, vocabularies and stories fit into the Use Case Tree Method.
 ## Vocabulary class labels
 
 Classes in this ontology have English title-case `rdfs:label` values, such as
-`Data Element Concept` and `Business Term`. Labels preserve acronyms such as
+`Data Element` and `Business Term`. Labels preserve acronyms such as
 OWL, RDF, SHACL and SPARQL, and language names such as JavaScript. These labels
 name the vocabulary classes. Business-term manifestations supply the names
 used for individual data elements in their business languages and contexts.
@@ -952,11 +966,11 @@ used for individual data elements in their business languages and contexts.
 A service agent asks for a “Customer ID”. A developer calls it `customer_id`.
 For example, a code scanner can trace the value from the form field to
 the Python variable and identify that variable as another technical
-manifestation of the same data element concept (DEC). The scanner records
+manifestation of the same data element. The scanner records
 the file and line on a separate sighting. A matching variable name alone
 would be insufficient evidence.
 
-In the [worked example](https://github.com/EKGF/ekg-ontologies/blob/main/docs/story-concept-usages.md),
+In the [worked example](https://github.com/EKGF/ekg-ontologies/blob/main/docs/story-data-element-usages.md),
 two stories also use the same template placeholder, `$m`, for this identifier.
 
 Follow the placeholder through the figures. Each template contributes a
@@ -964,48 +978,48 @@ separate sighting. Each story declares its own input, so one story can
 require the identifier while the other leaves it optional.
 """@en .
 
-:DataElementConcept annotation:markdownDescription """
-A data element concept describes a logical data element in three layers:
+:DataElement annotation:markdownDescription """
+A data element describes a logical data element in three layers:
 
 | Layer | Resource | Answers |
 | --- | --- | --- |
-| Meaning | `DataElementConcept` | What does the data element mean? |
-| Manifestation | `ConceptManifestation` | How is it expressed, as a business term or as one of many kinds of technical term? |
+| Meaning | `DataElement` | What does the data element mean? |
+| Manifestation | `DataElementManifestation` | How is it expressed, as a business term or as one of many kinds of technical term? |
 | Sighting | `ManifestationOccurrence` | Where was each manifestation observed physically, and in which statement position? |
 
-For example, one concept can manifest as the business term "Product category",
+For example, one data element can manifest as the business term "Product category",
 as a `product_category` column in a dataset and as a placeholder in a story's
 statement template. Each observed appearance is a separate occurrence:
 `foundIn` identifies the dataset, file, template or story implementation, and
 `statementPosition` records how the appearance is used within a statement.
 These sightings are the evidence of how and where the logical data element
-manifests physically. The concept keeps its identity when terms are renamed
+manifests physically. The data element keeps its identity when terms are renamed
 or new sightings are recorded.
 
 ## Reuse across stories
 
-For example, a customer-identifier concept can be an input to one story and an
-output from another. Both stories reference the same data element concept.
-Each story owns a separate usage object describing how it uses that concept.
+For example, a customer-identifier data element can be an input to one story and an
+output from another. Both stories reference the same data element.
+Each story owns a separate usage object describing how it uses that data element.
 Requiredness and server provision describe an input usage, rather than the
 reusable meaning.
 
 ## Vocabulary membership and ownership
 
-`inConceptSet` links a concept to its vocabularies. A use case owns a concept
-set through `ownsConceptSet`. Stories select concepts from their
+`inDataElementSet` links a data element to its vocabularies. A use case owns a data element
+set through `ownsDataElementSet`. Stories select data elements from their
 use case's own vocabularies and those inherited from ancestor use cases.
-Referencing a concept does not give the story ownership of the concept.
+Referencing a data element does not give the story ownership of the data element.
 
 ## Manifestations
 
 A business term, an API name, and a SPARQL variable can express the same
-concept in different ways. `ConceptManifestation` resources record those
+data element in different ways. `DataElementManifestation` resources record those
 expressions, and `ManifestationOccurrence` resources record their appearances
-in sources. A compound concept may also have a whole OWL class or SHACL shape
+in sources. A compound data element may also have a whole OWL class or SHACL shape
 as a manifestation.
 
-Reuse one manifestation for the same expression of the same concept within
+Reuse one manifestation for the same expression of the same data element within
 the same language across story implementations; record individual appearances
 as occurrences. For
 example, twenty statement templates using `$m` as a placeholder for the same
@@ -1026,9 +1040,9 @@ that an engine or its output is safe.
 
 `occursWithin` links one observed occurrence to another, preserving the context
 in which an attribute manifestation appears within a compound manifestation.
-The same attribute concept can occur in different compounds in different
+The same attribute data element can occur in different compounds in different
 sources; containment belongs to the occurrence records, not to the shared
-concepts or manifestations. A Story's concept usages declare its contract;
+data elements or manifestations. A Story's data element usages declare its contract;
 occurrences record observed appearances. Neither side is inferred from the other.
 See the [occurrence containment guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/occurrence-containment.md)
 for an executable example and the limits of declaration/observation comparisons.
@@ -1043,22 +1057,22 @@ declares template documents, renderers, and their implementation relationships.
 
 `LegraDollarManifestation` is retired. Replace that type assertion with
 `TemplateParameterManifestation` and declare the manifestation's documented
-`templateLanguage` profile. Keep the manifestation's identity, token, concept
+`templateLanguage` profile. Keep the manifestation's identity, token, data element
 links, and occurrence references. Do not infer its language from the `$`
 prefix. `LegacyTemplateManifestationShape` rejects the retired classification
 even when the current type and a language are also present.
 
-See the [Method's concept-vocabulary documentation](https://ekgf.org/method/concept/concept/concept-vocabulary/#ontology).
+See the [Method's concept vocabulary documentation](https://ekgf.org/method/concept/concept/concept-vocabulary/#ontology).
 """@en .
 
 :occursWithin annotation:markdownDescription """
 Links a ManifestationOccurrence to an occurrence directly containing it in the
 same observed source context. For example, a column occurrence can be contained
-in a worksheet occurrence. Following each endpoint's `occurrenceOf` and concept
+in a worksheet occurrence. Following each endpoint's `occurrenceOf` and data element
 links then relates the observed attribute meaning to the observed compound
 meaning in that context.
 
-Both endpoints are occurrences, not DataElementConcepts or ConceptManifestations.
+Both endpoints are occurrences, not DataElements or DataElementManifestations.
 One occurrence can have several observed containers, and a container can have
 several children. This property is neither functional nor inverse-functional;
 shared endpoints do not merge identities. It is irreflexive and not transitive.
@@ -1084,10 +1098,10 @@ identifies the manifestation. `foundIn` identifies the artifacts containing the
 sighting, such as a dataset, file, statement template or story implementation.
 Repository, system, path, commit and line/column metadata locate it further.
 Separate appearances of the same manifestation have separate occurrence
-records. An occurrence is disjoint from the reusable DataElementConcept and
-ConceptManifestation roles.
+records. An occurrence is disjoint from the reusable DataElement and
+DataElementManifestation roles.
 
-The manifestation's class records how the concept appears, for example as a
+The manifestation's class records how the data element appears, for example as a
 raw source field or a template placeholder. Within a query or update statement,
 `statementPosition` records the role of the appearance: a parameter, a
 projected result, a graph-template term or a graph-pattern term.
@@ -1118,10 +1132,10 @@ harvester has resolved. One sighting in a statement template can be found in
 the template, in the story implementation using it, and in the dataset
 containing the template's file. Querying `foundIn` for a dataset then finds
 both column sightings and statement sightings, while the manifestation class
-and `statementPosition` distinguish how the concept appears in each.
+and `statementPosition` distinguish how the data element appears in each.
 
 Values are IRIs or blank nodes representing artifacts. They are not
-occurrences, concepts, manifestations or statement positions; containment
+occurrences, data elements, manifestations or statement positions; containment
 between occurrences uses `occursWithin`. The property is not functional: an
 occurrence can be found in several containing artifacts at different
 granularities. Paths, lines and columns remain literals locating the sighting
@@ -1147,7 +1161,7 @@ binding profile, never from a token's spelling: SPARQL treats `$name` and
 `?name` as one variable.
 
 A positioned occurrence must identify at least one artifact through `foundIn`.
-Positions are evidence about a statement. They do not declare a story's concept
+Positions are evidence about a statement. They do not declare a story's data element
 usages; the Story Ontology maps each position to the usage role it leads an
 analysis to expect.
 """@en .
@@ -1166,8 +1180,8 @@ an open modeling decision, so analyzers must not record those terms as
 
 :OccurrenceSightingShape annotation:markdownDescription """
 Targets subjects of `foundIn` and `statementPosition`, which must be
-ManifestationOccurrences and not concepts or manifestations. Artifact values
-must be resources other than occurrences, concepts, manifestations and
+ManifestationOccurrences and not data elements or manifestations. Artifact values
+must be resources other than occurrences, data elements, manifestations and
 positions. Position values must be StatementPosition IRIs. An occurrence with a
 statement position must identify at least one artifact. RDFS inference supplies
 occurrence and position types from the property domains and ranges; without
@@ -1180,22 +1194,22 @@ that the asserted artifacts and positions match the source.
 :StatementPositionShape annotation:markdownDescription """
 Targets declared positions and every object of `statementPosition`. A position
 must be an IRI with a nonempty label and a nonempty definition in `rdfs:comment`
-or `markdownDescription`, and must not also be a concept, manifestation or
-occurrence. Load the Concept Ontology as the ontology graph to supply the
+or `markdownDescription`, and must not also be a data element, manifestation or
+occurrence. Load the Data Element Ontology as the ontology graph to supply the
 built-in definitions.
 """@en .
 
 :OccurrenceContainmentShape annotation:markdownDescription """
 Targets subjects and objects of `occursWithin`, including untyped endpoints.
 Endpoints must be IRI or blank-node ManifestationOccurrences and must not also
-be DataElementConcepts or ConceptManifestations. RDFS inference with the Concept
+be DataElements or DataElementManifestations. RDFS inference with the Data Element
 Ontology supplies endpoint types from the property's domain and range. Without
 inference, supply those occurrence types explicitly.
 
 A SPARQL property-path constraint rejects self-links and longer containment
 cycles without adding transitive property semantics. Roots without a container,
 multiple children and multiple direct parents remain valid. This validator and
-its nested constraints belong to the Concept Ontology's shapes graph.
+its nested constraints belong to the Data Element Ontology's shapes graph.
 
 The shape validates supplied graph structure. It does not inspect source files,
 infer containment from coordinates, enforce source-provenance equality or check

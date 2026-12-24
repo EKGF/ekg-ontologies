@@ -15,7 +15,7 @@ doc:project a ga:Project ;
     ga:contentSource "publication/site" ;
     # The website collects its own Markdown images. Keep the family chapter's
     # collectors out of the website's automatic RDF data discovery.
-    ga:excludeSourcePath "publication/concept-figures.ttl" ;
+    ga:excludeSourcePath "publication/data-element-figures.ttl" ;
     annotation:markdownDescription """
 The EKGF website introduces this **ontology family**. Its family browser has an
 overview, one reference page per ontology, and shared search. A separate book
@@ -70,7 +70,7 @@ doc:profile a ga:Profile, artpub:PublicationProfile ;
 
 doc:specification a ga:Target ;
     dct:title "EKGF Ontologies" ;
-    dct:description "An ontology family for enterprise knowledge graphs: concepts, use cases, stories, artifacts, governance, publication and lifecycles." ;
+    dct:description "An ontology family for enterprise knowledge graphs: data elements, use cases, stories, artifacts, governance, publication and lifecycles." ;
     rdfs:comment "This editor's draft is generated from the ontology sources and their registry. It is a documentation preview, not an approved standards release. Supplied source annotations are reproduced. Documentation gaps are reported explicitly; ontology imports are not fetched and this publication does not establish semantic correctness." ;
     ga:scope doc:scope ;
     ga:profile doc:profile ;
@@ -98,7 +98,7 @@ doc:downloadsRow dct:title "Downloads" ; ga:field "custom" ; ga:order 5 ;
 
 doc:pdf a ga:Target ;
     dct:title "EKGF Ontologies" ;
-    dct:description "An ontology family for enterprise knowledge graphs: concepts, use cases, stories, artifacts, governance, publication and lifecycles." ;
+    dct:description "An ontology family for enterprise knowledge graphs: data elements, use cases, stories, artifacts, governance, publication and lifecycles." ;
     rdfs:comment "This editor's draft is generated from the ontology sources and their registry. It is a documentation preview, not an approved standards release. Supplied source annotations are reproduced. Documentation gaps are reported explicitly; ontology imports are not fetched and this publication does not establish semantic correctness." ;
     ga:scope doc:scope ;
     ga:profile doc:pdfProfile ;
