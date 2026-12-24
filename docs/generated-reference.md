@@ -19,7 +19,7 @@ not produce a combined PDF, so the PDF edition is a separate target. Its
 
 The [website](https://ekgf.org/ekg-ontologies/) uses the shared EKGF header,
 footer, typography and theme controls, as other EKGF websites do. Its authored
-introduction, concept guide and usage page live in [`publication/site/`](../publication/site/).
+introduction, illustrated guides and usage page live in [`publication/site/`](../publication/site/).
 The site's primary navigation places **Ontology family** and **PDF** in the
 second bar beside the site name. The top bar carries shared EKGF navigation.
 These links are relative to the website root, so the deployment location
@@ -37,14 +37,22 @@ contains the complete reference as a book. The reference's
 [documentation graph](https://ekgf.org/ekg-ontologies/spec/main/documentation.nq)
 is available as a restorable RDF archive.
 
-## Concept Ontology figures
+## Illustrated ontology guides
 
-The [introductory guide](../publication/site/concepts.md) and the HTML and PDF
-chapters share [four SVGs](../publication/site/figures/). GraphArch reads the
-website images from Markdown. The family build discovers
-[the ordered figures and captions](../publication/concept-figures.ttl) as RDF.
-Keep this file excluded from the website's data discovery because the
-website renderer does not support family image collectors.
+The [guide index](../publication/site/guides/index.md) covers each ontology in
+the family. The website, HTML reference and PDF share the same
+[SVGs](../publication/site/figures/). GraphArch discovers website images from
+Markdown. The family build reads figure order and captions from
+[the Concept figures](../publication/concept-figures.ttl) and
+[the remaining chapter figures](../publication/family-figures.ttl).
+Both files are excluded from website data discovery because the website
+renderer collects images directly from the guides.
+
+Use `pair` for two related diagrams that fit on a single page. It gives
+each panel a numbered question. Use `figure` for a standalone diagram.
+GraphArch 0.2.67 counts all configured sources against a limit of 32.
+The current 32 SVGs contain 48 diagrams. When adding more diagrams, check
+that the complete chapter figure fits in the PDF and stays legible.
 
 To change a figure, edit its [Typst source](../publication/diagrams/) or the
 shared `style.typ`. With Typst 0.15.1, Fletcher 0.6.0 and Arial available,
@@ -53,6 +61,12 @@ run these commands from the repository root.
 ```sh
 python3 -B publication/diagrams/render.py
 python3 -B publication/diagrams/render.py --check
+```
+
+Check that the guide and chapter use the same ordered illustrations.
+
+```sh
+python3 -B -m unittest discover -s tests -p test_ontology_guides.py
 ```
 
 Keep the SVGs with the sources. They preserve native text labels and let

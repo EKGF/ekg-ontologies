@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 736 480" width="736pt" height="480pt" role="img" aria-labelledby="title desc">
+  <title id="title">What is the evidence?</title>
+  <desc id="desc">The Story Ontology has an explicit dependency on the Concept Ontology. Its import statement supplies the evidence.</desc>
+  <path fill="#ffffff" fill-rule="nonzero" d="M 0 0v 480h 736v -480Z " />
+  <g transform="translate(12 12)">
+    <path fill="none" stroke="#445d74" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" transform="translate(356 96)" d="M 0 0v 79.02953252" />
+    <path fill="#445d74" fill-rule="nonzero" transform="translate(350.185657563 164.025225447)" d="M 0 0l 5.814342437 15.974774553l 5.814342437 -15.974774553" />
+    <g transform="translate(282.80981445 119.64147524)">
+      <g transform="translate(3 3)">
+        <path fill="#ffffff" fill-rule="nonzero" transform="translate(-2 -2)" d="M 0 0v 26.168945313h 144.380371094v -26.168945313Z " />
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0v 22.168945313h 140.380371094v -22.168945313Z " />
+        </g>
+      </g>
+    </g>
+    <path fill="none" stroke="#244eaa" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" transform="translate(171 276)" d="M 0 0v 79.02953252" />
+    <path fill="#244eaa" fill-rule="nonzero" transform="translate(165.185657563 344.025225447)" d="M 0 0l 5.814342437 15.974774553l 5.814342437 -15.974774553" />
+    <g transform="translate(88.05639648 299.64147524)">
+      <g transform="translate(3 3)">
+        <path fill="#ffffff" fill-rule="nonzero" transform="translate(-2 -2)" d="M 0 0v 26.168945313h 163.887207031v -26.168945313Z " />
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0v 22.168945313h 159.887207031v -22.168945313Z " />
+        </g>
+      </g>
+    </g>
+    <path fill="none" stroke="#244eaa" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" transform="translate(541 276)" d="M 0 0v 79.02953252" />
+    <path fill="#244eaa" fill-rule="nonzero" transform="translate(535.185657563 344.025225447)" d="M 0 0l 5.814342437 15.974774553l 5.814342437 -15.974774553" />
+    <g transform="translate(446.07836914 299.64147524)">
+      <g transform="translate(3 3)">
+        <path fill="#ffffff" fill-rule="nonzero" transform="translate(-2 -2)" d="M 0 0v 26.168945313h 187.843261719v -26.168945313Z " />
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0v 22.168945313h 183.843261719v -22.168945313Z " />
+        </g>
+      </g>
+    </g>
+    <g transform="translate(104)">
+      <g>
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0m 0 8.2c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2h 487.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -487.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2Z " />
+          <path fill="none" stroke="#c4d3df" stroke-width="1.6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4" d="M 0 0m 8.2 0h 487.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -487.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2v -79.6c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2" />
+          <g>
+            <path fill="#eff4f8" fill-rule="nonzero" d="M 0 0m 0 9c 0 -4.970562748 4.029437252 -9 9 -9h 486c 4.970562748 0 9 4.029437252 9 9v 39h -504Z " />
+          </g>
+          <g transform="translate(0 48)">
+            <path fill="#ffffff" fill-rule="nonzero" d="M 0 0h 504v 39c 0 4.970562748 -4.029437252 9 -9 9h -486c -4.970562748 0 -9 -4.029437252 -9 -9Z " />
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(104 180)">
+      <g>
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0m 0 8.2c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2h 487.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -487.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2Z " />
+          <path fill="none" stroke="#c4d3df" stroke-width="1.6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4" d="M 0 0m 8.2 0h 487.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -487.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2v -79.6c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2" />
+          <g>
+            <path fill="#eaf1ff" fill-rule="nonzero" d="M 0 0m 0 9c 0 -4.970562748 4.029437252 -9 9 -9h 486c 4.970562748 0 9 4.029437252 9 9v 39h -504Z " />
+          </g>
+          <g transform="translate(0 48)">
+            <path fill="#ffffff" fill-rule="nonzero" d="M 0 0h 504v 39c 0 4.970562748 -4.029437252 9 -9 9h -486c -4.970562748 0 -9 -4.029437252 -9 -9Z " />
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(0 360)">
+      <g>
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0m 0 8.2c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2h 325.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -325.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2Z " />
+          <path fill="none" stroke="#c4d3df" stroke-width="1.6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4" d="M 0 0m 8.2 0h 325.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -325.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2v -79.6c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2" />
+          <g>
+            <path fill="#e3f5f1" fill-rule="nonzero" d="M 0 0m 0 9c 0 -4.970562748 4.029437252 -9 9 -9h 324c 4.970562748 0 9 4.029437252 9 9v 39h -342Z " />
+          </g>
+          <g transform="translate(0 48)">
+            <path fill="#ffffff" fill-rule="nonzero" d="M 0 0h 342v 39c 0 4.970562748 -4.029437252 9 -9 9h -324c -4.970562748 0 -9 -4.029437252 -9 -9Z " />
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(370 360)">
+      <g>
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0m 0 8.2c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2h 325.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -325.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2Z " />
+          <path fill="none" stroke="#c4d3df" stroke-width="1.6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4" d="M 0 0m 8.2 0h 325.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -325.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2v -79.6c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2" />
+          <g>
+            <path fill="#e3f5f1" fill-rule="nonzero" d="M 0 0m 0 9c 0 -4.970562748 4.029437252 -9 9 -9h 324c 4.970562748 0 9 4.029437252 9 9v 39h -342Z " />
+          </g>
+          <g transform="translate(0 48)">
+            <path fill="#ffffff" fill-rule="nonzero" d="M 0 0h 342v 39c 0 4.970562748 -4.029437252 9 -9 9h -324c -4.970562748 0 -9 -4.029437252 -9 -9Z " />
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+  <g font-family="Arial, Liberation Sans, sans-serif">
+    <text x="302.81" y="151.81" font-size="17" fill="#445d74" font-weight="bold">hasDependency</text>
+    <text x="108.06" y="331.81" font-size="17" fill="#244eaa" font-weight="bold">dependencyTarget</text>
+    <text x="466.08" y="331.81" font-size="17" fill="#244eaa" font-weight="bold">dependencyEvidence</text>
+    <text x="131.00" y="43.16" font-size="20" fill="#445d74" font-weight="bold">Semantic artifact</text>
+    <text x="131.00" y="91.52" font-size="21" fill="#192f48">Story Ontology</text>
+    <text x="131.00" y="223.16" font-size="20" fill="#244eaa" font-weight="bold">Explicit dependency</text>
+    <text x="131.00" y="271.52" font-size="21" fill="#192f48">Declared import</text>
+    <text x="27.00" y="403.16" font-size="20" fill="#086858" font-weight="bold">Import target</text>
+    <text x="27.00" y="451.52" font-size="21" fill="#192f48">Concept Ontology</text>
+    <text x="397.00" y="403.16" font-size="20" fill="#086858" font-weight="bold">Source evidence</text>
+    <text x="397.00" y="451.52" font-size="21" fill="#192f48">owl:imports triple</text>
+  </g>
+</svg>

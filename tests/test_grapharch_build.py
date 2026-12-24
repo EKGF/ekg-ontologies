@@ -7,6 +7,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from turtle_sources import turtle_sources
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
@@ -17,6 +19,19 @@ SPEC.loader.exec_module(BUILD)
 
 
 class GraphArchBuildTests(unittest.TestCase):
+    def test_turtle_sources_exclude_generated_data_pages_and_graphs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            source = root / "dataset/registry.ttl"
+            source.parent.mkdir()
+            source.touch()
+            # GraphArch uses the dataset filename as a directory in its URLs.
+            page = root / "_site/pages/static/data/datasets/dataset/registry.ttl"
+            page.mkdir(parents=True)
+            (page / "index.html").touch()
+            (root / "_site/generated.ttl").touch()
+            self.assertEqual(turtle_sources(root), [source])
+
     def test_builds_all_targets_and_retains_each_documentation_graph(self):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory).resolve()

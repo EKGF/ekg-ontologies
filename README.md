@@ -41,6 +41,8 @@ The Data Product Ontology is maintained in the separate
 - [Ontology catalog and prefixes](docs/ontologies.md): all ontologies,
   their preferred prefixes, namespace conventions and SHACL
   declarations.
+- [Illustrated guides](publication/site/guides/index.md) explain each ontology
+  through worked examples and diagrams shared with the reference and PDF.
 - [Understanding concepts](publication/site/concepts.md) follows a customer
   identifier from a form into Python code and two story templates.
 - [Data element concepts](docs/concepts.md): reusable meanings,

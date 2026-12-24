@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 736 484" width="736pt" height="484pt" role="img" aria-labelledby="title desc">
+  <title id="title">Why can two workspaces disagree?</title>
+  <desc id="desc">The same dependency is loaded in one example workspace and known but unloaded in another.</desc>
+  <path fill="#ffffff" fill-rule="nonzero" d="M 0 0v 484h 736v -484Z " />
+  <g transform="translate(12 12)">
+    <path fill="none" stroke="#244eaa" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" transform="translate(171 96)" d="M 0 0v 81.02953252" />
+    <path fill="#244eaa" fill-rule="nonzero" transform="translate(165.185657563 166.025225447)" d="M 0 0l 5.814342437 15.974774553l 5.814342437 -15.974774553" />
+    <g transform="translate(121.9152832 122.330684225)">
+      <g transform="translate(3 3)">
+        <path fill="#ffffff" fill-rule="nonzero" transform="translate(-2 -2)" d="M 0 0v 26.168945313h 96.169433594v -26.168945313Z " />
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0v 22.168945313h 92.169433594v -22.168945313Z " />
+        </g>
+      </g>
+    </g>
+    <path fill="none" stroke="#086858" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" transform="translate(171 278)" d="M 0 0v 81.02953252" />
+    <path fill="#086858" fill-rule="nonzero" transform="translate(165.185657563 348.025225447)" d="M 0 0l 5.814342437 15.974774553l 5.814342437 -15.974774553" />
+    <g transform="translate(95.93798828 304.322383445)">
+      <g transform="translate(3 3)">
+        <path fill="#ffffff" fill-rule="nonzero" transform="translate(-2 -2)" d="M 0 0v 26.168945313h 148.124023438v -26.168945313Z " />
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0v 22.168945313h 144.124023438v -22.168945313Z " />
+        </g>
+      </g>
+    </g>
+    <path fill="none" stroke="#244eaa" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" transform="translate(541 96)" d="M 0 0v 81.02953252" />
+    <path fill="#244eaa" fill-rule="nonzero" transform="translate(535.185657563 166.025225447)" d="M 0 0l 5.814342437 15.974774553l 5.814342437 -15.974774553" />
+    <g transform="translate(491.9152832 122.330684225)">
+      <g transform="translate(3 3)">
+        <path fill="#ffffff" fill-rule="nonzero" transform="translate(-2 -2)" d="M 0 0v 26.168945313h 96.169433594v -26.168945313Z " />
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0v 22.168945313h 92.169433594v -22.168945313Z " />
+        </g>
+      </g>
+    </g>
+    <path fill="none" stroke="#086858" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" transform="translate(541 278)" d="M 0 0v 81.02953252" />
+    <path fill="#086858" fill-rule="nonzero" transform="translate(535.185657563 348.025225447)" d="M 0 0l 5.814342437 15.974774553l 5.814342437 -15.974774553" />
+    <g transform="translate(465.93798828 304.322383445)">
+      <g transform="translate(3 3)">
+        <path fill="#ffffff" fill-rule="nonzero" transform="translate(-2 -2)" d="M 0 0v 26.168945313h 148.124023438v -26.168945313Z " />
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0v 22.168945313h 144.124023438v -22.168945313Z " />
+        </g>
+      </g>
+    </g>
+    <g transform="translate(96)">
+      <g>
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0m 0 8.2c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2h 503.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -503.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2Z " />
+          <path fill="none" stroke="#c4d3df" stroke-width="1.6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4" d="M 0 0m 8.2 0h 503.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -503.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2v -79.6c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2" />
+          <g>
+            <path fill="#eaf1ff" fill-rule="nonzero" d="M 0 0m 0 9c 0 -4.970562748 4.029437252 -9 9 -9h 502c 4.970562748 0 9 4.029437252 9 9v 39h -520Z " />
+          </g>
+          <g transform="translate(0 48)">
+            <path fill="#ffffff" fill-rule="nonzero" d="M 0 0h 520v 39c 0 4.970562748 -4.029437252 9 -9 9h -502c -4.970562748 0 -9 -4.029437252 -9 -9Z " />
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(0 182)">
+      <g>
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0m 0 8.2c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2h 325.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -325.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2Z " />
+          <path fill="none" stroke="#c4d3df" stroke-width="1.6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4" d="M 0 0m 8.2 0h 325.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -325.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2v -79.6c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2" />
+          <g>
+            <path fill="#e3f5f1" fill-rule="nonzero" d="M 0 0m 0 9c 0 -4.970562748 4.029437252 -9 9 -9h 324c 4.970562748 0 9 4.029437252 9 9v 39h -342Z " />
+          </g>
+          <g transform="translate(0 48)">
+            <path fill="#ffffff" fill-rule="nonzero" d="M 0 0h 342v 39c 0 4.970562748 -4.029437252 9 -9 9h -324c -4.970562748 0 -9 -4.029437252 -9 -9Z " />
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(0 364)">
+      <g>
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0m 0 8.2c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2h 325.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -325.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2Z " />
+          <path fill="none" stroke="#c4d3df" stroke-width="1.6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4" d="M 0 0m 8.2 0h 325.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -325.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2v -79.6c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2" />
+          <g>
+            <path fill="#f2edff" fill-rule="nonzero" d="M 0 0m 0 9c 0 -4.970562748 4.029437252 -9 9 -9h 324c 4.970562748 0 9 4.029437252 9 9v 39h -342Z " />
+          </g>
+          <g transform="translate(0 48)">
+            <path fill="#ffffff" fill-rule="nonzero" d="M 0 0h 342v 39c 0 4.970562748 -4.029437252 9 -9 9h -324c -4.970562748 0 -9 -4.029437252 -9 -9Z " />
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(370 182)">
+      <g>
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0m 0 8.2c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2h 325.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -325.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2Z " />
+          <path fill="none" stroke="#c4d3df" stroke-width="1.6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4" d="M 0 0m 8.2 0h 325.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -325.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2v -79.6c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2" />
+          <g>
+            <path fill="#e3f5f1" fill-rule="nonzero" d="M 0 0m 0 9c 0 -4.970562748 4.029437252 -9 9 -9h 324c 4.970562748 0 9 4.029437252 9 9v 39h -342Z " />
+          </g>
+          <g transform="translate(0 48)">
+            <path fill="#ffffff" fill-rule="nonzero" d="M 0 0h 342v 39c 0 4.970562748 -4.029437252 9 -9 9h -324c -4.970562748 0 -9 -4.029437252 -9 -9Z " />
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(370 364)">
+      <g>
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0m 0 8.2c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2h 325.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -325.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2Z " />
+          <path fill="none" stroke="#c4d3df" stroke-width="1.6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4" d="M 0 0m 8.2 0h 325.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 79.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -325.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2v -79.6c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2" />
+          <g>
+            <path fill="#f2edff" fill-rule="nonzero" d="M 0 0m 0 9c 0 -4.970562748 4.029437252 -9 9 -9h 324c 4.970562748 0 9 4.029437252 9 9v 39h -342Z " />
+          </g>
+          <g transform="translate(0 48)">
+            <path fill="#ffffff" fill-rule="nonzero" d="M 0 0h 342v 39c 0 4.970562748 -4.029437252 9 -9 9h -324c -4.970562748 0 -9 -4.029437252 -9 -9Z " />
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+  <g font-family="Arial, Liberation Sans, sans-serif">
+    <text x="141.92" y="154.50" font-size="17" fill="#244eaa" font-weight="bold">resolution</text>
+    <text x="115.94" y="336.49" font-size="17" fill="#086858" font-weight="bold">resolutionStatus</text>
+    <text x="511.92" y="154.50" font-size="17" fill="#244eaa" font-weight="bold">resolution</text>
+    <text x="485.94" y="336.49" font-size="17" fill="#086858" font-weight="bold">resolutionStatus</text>
+    <text x="123.00" y="43.16" font-size="20" fill="#244eaa" font-weight="bold">Dependency</text>
+    <text x="123.00" y="91.52" font-size="21" fill="#192f48">Import of Concept Ontology</text>
+    <text x="27.00" y="225.16" font-size="20" fill="#086858" font-weight="bold">Resolution</text>
+    <text x="27.00" y="273.52" font-size="21" fill="#192f48">Workspace A</text>
+    <text x="27.00" y="407.16" font-size="20" fill="#62439a" font-weight="bold">Status</text>
+    <text x="27.00" y="455.52" font-size="21" fill="#192f48">Loaded</text>
+    <text x="397.00" y="225.16" font-size="20" fill="#086858" font-weight="bold">Resolution</text>
+    <text x="397.00" y="273.52" font-size="21" fill="#192f48">Workspace B</text>
+    <text x="397.00" y="407.16" font-size="20" fill="#62439a" font-weight="bold">Status</text>
+    <text x="397.00" y="455.52" font-size="21" fill="#192f48">Unloaded</text>
+  </g>
+</svg>
