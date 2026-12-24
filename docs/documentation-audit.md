@@ -96,8 +96,13 @@ relationship path as an unqualified summary; direct summary assertions do not
 create contribution records. Existing story contribution links retain their
 direct-outcome meaning.
 
-`OutcomeRelationshipShape` checks supplied endpoint terms in both source
-directions, UUID URN syntax, endpoint classes and contribution text. Predicate
+`OutcomeRelationship` is a subclass of `OutcomeContribution`, which holds the target
+outcome and the texts. A story links to its own contributions with
+`story:outcomeContribution`, and OWL derives `story:contributesTo` from them. See
+[what a story contributes to an outcome](outcome-contributions.md).
+
+`OutcomeRelationshipShape` checks UUID URN syntax and the source use case, and
+includes `OutcomeContributionShape`, which checks the target outcome and the texts. Predicate
 targets cover incomplete records without explicit relationship types. The
 validator and its nested shapes belong to the Outcome Ontology's shapes
 graph. All new terms have

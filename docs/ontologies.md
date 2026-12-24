@@ -110,7 +110,8 @@ the ontology IRI without `#`; its declared term namespace retains `#`.
   [attaching your own things](attaching-to-use-cases.md).
 - [Story](../ekgf-story.ttl), `ekg-story`: stories, their inputs and outputs,
   and their implementations. A story is part of exactly one use case
-  (`partOfUseCase`). Optional [story stereotypes](story-stereotypes.md) classify
+  (`partOfUseCase`). It contributes to outcomes, optionally
+  [in its own words](outcome-contributions.md) (`outcomeContribution`). Optional [story stereotypes](story-stereotypes.md) classify
   primary purpose through an extensible vocabulary. Typed story-owned usages
   reference shared data elements; see [data element usages and
   migration](story-data-element-usages.md). `implementedBy` links each
@@ -146,7 +147,9 @@ the ontology IRI without `#`; its declared term namespace retains `#`.
   [own personas and inherit them](persona-ownership.md), and personas
   [play its stories](persona-stories.md).
 - [Outcome](../ekgf-outcome.ttl), `ekg-outcome`: outcomes that use cases
-  and stories contribute to, and identified use-case contribution relationships.
+  and stories contribute to. An `OutcomeContribution` puts
+  [what a story contributes](outcome-contributions.md) into words, and its
+  subclass `OutcomeRelationship` is the identified contribution of a use case.
   [Outcome relationships](outcome-relationships.md) have one source use case,
   one target outcome, optional contribution text and SHACL validation.
   `hasOutcome` provides an OWL-derived unqualified summary.

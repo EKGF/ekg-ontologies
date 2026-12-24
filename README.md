@@ -70,6 +70,8 @@ The Data Product Ontology is maintained in the separate
   defined, and how one hierarchy is put together for a use case.
 - [Outcome relationships](docs/outcome-relationships.md): identified use-case
   contributions to shared outcomes, endpoint validation and summary inference.
+- [What a story contributes to an outcome](docs/outcome-contributions.md): the
+  phrase after "so that", and the short form without one.
 - [Raw data capture](docs/raw-data.md): captured literals, original source text,
   explicit source nulls, physical source locations, validation and migration.
 - [Data quality issues](docs/data-quality.md): shared names for the kinds of
@@ -141,6 +143,9 @@ optionality, cardinality, and independence from implementation technology.
 Outcome-relationship checks cover UUID identities, endpoint cardinality in
 either source direction, shared outcomes, contribution text, summary inference,
 and explicit references independent of use-case hierarchy and ownership.
+Outcome-contribution checks cover the short form and contributions of stories,
+phrases in several languages, one owning story, the derived short form, and
+warnings for wording and for outcomes that the use case does not have.
 Template checks cover source languages, renderer support, separation of
 template documents from native SPARQL, and RDF-aware value substitution.
 Raw-data checks cover literal content, source text, explicit nulls, physical
