@@ -35,14 +35,14 @@ sbe:dataset rdf:type owl:ObjectProperty ;
 
 ###  https://ekgf.org/ontology/specification-by-example#given
 sbe:any rdf:type owl:NamedIndividual ;
-    rdfs:label "any" ;
+    rdfs:label "any"@en ;
     rdfs:comment
         """As an expected cell's value: any bound value satisfies it. For
         results a story derives at run time — an IRI minted with UUID(),
         a NOW() stamp — where the scenario asserts presence, not identity."""@en .
 
 sbe:capture rdf:type rdfs:Datatype ;
-    rdfs:label "capture" ;
+    rdfs:label "capture"@en ;
     rdfs:comment
         """A literal of this datatype in an expected cell names a capture:
         "id"^^sbe:capture binds the actual value on first sight and requires
@@ -53,7 +53,7 @@ sbe:capture rdf:type rdfs:Datatype ;
 sbe:ignore rdf:type owl:DatatypeProperty ;
     rdfs:domain sbe:Scenario ;
     rdfs:range xsd:boolean ;
-    rdfs:label "ignore" ;
+    rdfs:label "ignore"@en ;
     rdfs:comment
         """Skip this scenario. Kept in the model rather than as a
         runner flag so a scenario can be parked with its reason
@@ -62,7 +62,7 @@ sbe:ignore rdf:type owl:DatatypeProperty ;
 sbe:follows rdf:type owl:ObjectProperty ;
     rdfs:domain sbe:Scenario ;
     rdfs:range sbe:Scenario ;
-    rdfs:label "follows" ;
+    rdfs:label "follows"@en ;
     rdfs:comment
         """This scenario runs after the named scenario, on the same
         branch, with the predecessor's captures available: a value

@@ -54,6 +54,7 @@ property chain: `[ owl:inverseOf :playedBy ]`. That defines no new predicate.
 | `use-case:partOf` | exclusive part; one parent | the part goes too | vertical |
 | `story:partOfUseCase` | a story as an exclusive part; one use case | the story goes too | listed with the use case |
 | `persona:partOfUseCase` | a persona as an exclusive part; at most one use case | the persona goes too | listed with the use case |
+| `artgov:partOfUseCase` | an ontology, dataset or other artifact as an exclusive part; at most one use case | the artifact goes too | listed with the use case |
 | `use-case:usedIn` | shared; any number | the thing used stays | horizontal, across branches |
 
 - **`partOf` and `usedIn` are siblings.** If `partOf` were a subproperty of
@@ -65,9 +66,9 @@ property chain: `[ owl:inverseOf :playedBy ]`. That defines no new predicate.
 - **`usedIn` serves use cases and other things alike.** The type of the subject
   says which it is. Separate `usedIn` and `isUsedIn` predicates were easy to
   confuse.
-- **`story:partOfUseCase` and `persona:partOfUseCase` are not `partOf`.** `partOf` links use cases to each
+- **`story:partOfUseCase`, `persona:partOfUseCase` and `artgov:partOfUseCase` are not `partOf`.** `partOf` links use cases to each
   other. If these links were subproperties of it, a reasoner would conclude that
-  every story and every persona is a use case.
+  every story, persona and artifact is a use case.
 - **`partOf` decides where a use case is drawn.** A use case is drawn once, under
   its parent. `usedIn` adds a link between branches and moves nothing.
   `UseCaseHorizontalUseShape` rejects a use case that is used in its own

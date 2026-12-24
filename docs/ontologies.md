@@ -163,9 +163,10 @@ the ontology IRI without `#`; its declared term namespace retains `#`.
 ## Artifact ontologies
 
 - [Artifact governance](../ekgf-artifact-governance.ttl), `ekg-artgov`:
-  who governs an ontology, shapes graph, taxonomy or concept set, its
-  optional family membership and its module within the family. See
-  [governance](governance.md) and [families and modules](families.md).
+  who governs an ontology, shapes graph, taxonomy, dataset or data product,
+  its optional family membership, its module within the family and the policy
+  it follows. See [governance](governance.md),
+  [families and modules](families.md) and [policies](policies.md).
 - [Artifact publication](../ekgf-artifact-publication.ttl), `ekg-artpub`:
   publication by family or individual artifact references, with
   profiles, targets, runs, releases and approvals. See

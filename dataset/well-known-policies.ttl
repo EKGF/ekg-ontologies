@@ -1,0 +1,30 @@
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix artgov: <https://ekgf.org/ontology/artifact-governance#> .
+
+#
+# The policies that the well-known authorities state for their own artifacts.
+# Each IRI is a random UUIDv4 URN, minted once.
+#
+
+# ── EKGF ─────────────────────────────────────────────────────
+
+# An EKGF ontology and its shapes are in one file and share one namespace, so
+# one policy covers both.
+<urn:uuid:70cb3cc2-53b9-43e5-8173-4a7f00212182>
+    a artgov:OntologyPolicy , artgov:ShapesPolicy ;
+    rdfs:label "EKGF policy for ontologies and shapes"@en ;
+    artgov:namespaceBaseIri "https://ekgf.org/ontology/"^^xsd:anyURI ;
+    artgov:nameStyle artgov:KebabCase ;
+    artgov:namespaceSeparator "#" ;
+    artgov:artifactIriIncludesSeparator true ;
+    artgov:prefixStart "ekg-" ;
+    artgov:classNameStyle artgov:PascalCase ;
+    artgov:propertyNameStyle artgov:CamelCase ;
+    artgov:requiredAnnotation rdfs:label , rdfs:comment , dcterms:license ;
+    artgov:requiredTermAnnotation rdfs:label ;
+    artgov:requiredLanguage "en"^^xsd:language ;
+    artgov:allowedLicense <https://opensource.org/licenses/MIT> .
+
+<urn:uuid:6c1408aa-039c-42f9-8dee-9c3f0009d61a> artgov:statesPolicy <urn:uuid:70cb3cc2-53b9-43e5-8173-4a7f00212182> .
