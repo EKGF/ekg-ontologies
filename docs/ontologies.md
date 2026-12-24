@@ -58,10 +58,8 @@ concept-usage model and the false input-flag defaults applied by Story Services.
 ## Namespaces and prefixes
 
 Each ontology lives in `ekgf-<name>.ttl`. Its ontology IRI and term
-namespace are `https://ekgf.org/ontology/<name>#`, with one exception:
-the maturity model has ontology IRI
-`https://ekgf.org/ontology/ekgf-maturity-model` and term namespace
-`https://ekgf.org/ontology/ekgf-maturity-model#`.
+namespace are both `https://ekgf.org/ontology/<name>#`. The maturity model keeps
+`ekgf-` in its name: `https://ekgf.org/ontology/ekgf-maturity-model#`.
 
 Preferred prefixes start with `ekg-`, reflecting their use in Enterprise
 Knowledge Graphs. Source filenames retain `ekgf-`. A prefix is a local

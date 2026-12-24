@@ -45,8 +45,7 @@
 <urn:uuid:e75e688c-19a8-46d8-84fc-149ab691b392>
     rdf:type artgov:Reference ;
     annotation:slug "ekgf-maturity-model" ;
-    artgov:refersTo <https://ekgf.org/ontology/ekgf-maturity-model> ,
-                    <https://ekgf.org/ontology/ekgf-maturity-model#> ;
+    artgov:refersTo <https://ekgf.org/ontology/ekgf-maturity-model#> ;
     artgov:inFamily <urn:uuid:c0eda36a-f42a-4fa3-aea9-c7a5543207eb> ;
     artgov:governedBy <urn:uuid:6c1408aa-039c-42f9-8dee-9c3f0009d61a> .
 
