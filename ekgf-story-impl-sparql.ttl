@@ -6,7 +6,7 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix story: <https://ekgf.org/ontology/story#> .
-@prefix concept: <https://ekgf.org/ontology/concept#> .
+@prefix data-element: <https://ekgf.org/ontology/data-element#> .
 @prefix sparql-story: <https://ekgf.org/ontology/story-impl-sparql#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix ekg-story-impl-sparql: <https://ekgf.org/ontology/story-impl-sparql#> .
@@ -19,7 +19,7 @@
       sh:namespace "https://ekgf.org/ontology/story-impl-sparql#"^^xsd:anyURI
   ] ;
     owl:imports
-        <https://ekgf.org/ontology/annotation#> , concept:,
+        <https://ekgf.org/ontology/annotation#> , data-element:,
         story: ;
     rdfs:comment
         """The SPARQL Story Implementation Ontology defines story implementations using executable SPARQL queries or updates, or explicitly declared template documents and renderers that generate SPARQL.
@@ -55,7 +55,7 @@ sparql-story:flavor rdf:type owl:ObjectProperty ;
 
 :supportsTemplateLanguage a owl:ObjectProperty ;
     rdfs:domain :TemplateRenderer ;
-    rdfs:range concept:TemplateLanguage ;
+    rdfs:range data-element:TemplateLanguage ;
     rdfs:label "supports template language"@en ;
     rdfs:comment "Records a documented template-language profile implemented by a renderer. Support is an explicit capability assertion, not proof of safe RDF serialization or approval to execute."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story-impl-sparql#> .
@@ -208,10 +208,10 @@ sparql-story:StorySPARQLImplementation rdf:type owl:Class ;
 
 :StatementTemplate a owl:Class ;
     rdfs:subClassOf [
-        a owl:Restriction ; owl:onProperty concept:templateLanguage ;
+        a owl:Restriction ; owl:onProperty data-element:templateLanguage ;
         owl:minCardinality "1"^^xsd:nonNegativeInteger
     ] , [
-        a owl:Restriction ; owl:onProperty concept:templateLanguage ;
+        a owl:Restriction ; owl:onProperty data-element:templateLanguage ;
         owl:maxCardinality "1"^^xsd:nonNegativeInteger
     ] ;
     rdfs:label "Statement Template"@en ;
@@ -513,9 +513,9 @@ sparql-story:Virtuoso rdf:type
     sh:targetSubjectsOf :templateText , :templateFileName ;
     sh:nodeKind sh:BlankNodeOrIRI ;
     sh:property [
-        sh:path concept:templateLanguage ;
+        sh:path data-element:templateLanguage ;
         sh:minCount 1 ; sh:maxCount 1 ;
-        sh:nodeKind sh:IRI ; sh:class concept:TemplateLanguage
+        sh:nodeKind sh:IRI ; sh:class data-element:TemplateLanguage
     ] ;
     sh:or (
         [ sh:property [ sh:path :templateText ; sh:minCount 1 ] ]
@@ -540,7 +540,7 @@ sparql-story:Virtuoso rdf:type
     sh:nodeKind sh:BlankNodeOrIRI ;
     sh:property [
         sh:path :supportsTemplateLanguage ;
-        sh:minCount 1 ; sh:nodeKind sh:IRI ; sh:class concept:TemplateLanguage
+        sh:minCount 1 ; sh:nodeKind sh:IRI ; sh:class data-element:TemplateLanguage
     ] ;
     rdfs:label "Template Renderer Shape"@en ;
     rdfs:comment "Requires a renderer to explicitly identify the template-language profiles it supports. Execution approval and safe substitution remain application responsibilities."@en ;
@@ -572,7 +572,7 @@ sparql-story:Virtuoso rdf:type
             SELECT $this WHERE {
                 $this <https://ekgf.org/ontology/story-impl-sparql#hasTemplate> ?template ;
                       <https://ekgf.org/ontology/story-impl-sparql#usesRenderer> ?renderer .
-                ?template <https://ekgf.org/ontology/concept#templateLanguage> ?language .
+                ?template <https://ekgf.org/ontology/data-element#templateLanguage> ?language .
                 FILTER NOT EXISTS {
                     ?renderer <https://ekgf.org/ontology/story-impl-sparql#supportsTemplateLanguage> ?language .
                 }
@@ -590,7 +590,7 @@ A direct SPARQL implementation supplies executable query/update source with
 the selected `TemplateRenderer`.
 
 The template document supplies `templateText`, `templateFileName`, or both,
-and exactly one `concept:templateLanguage` profile. Its source is interpreted
+and exactly one `data-element:templateLanguage` profile. Its source is interpreted
 in that language. The renderer must explicitly declare matching
 `supportsTemplateLanguage` metadata. An execution service must also approve
 that profile and renderer; metadata alone does not certify safe execution.
@@ -601,19 +601,19 @@ before execution. It is a different artifact from the reusable template
 document and is not stored in the template implementation's native-source
 fields. The implementation still belongs to exactly one story.
 
-An input concept's placeholder is a `concept:TemplateParameterManifestation`
+An input data element's placeholder is a `data-element:TemplateParameterManifestation`
 with its own declared template language. A native query variable is a
-`concept:SPARQLVariableManifestation`. The source format and role determine
+`data-element:SPARQLVariableManifestation`. The source format and role determine
 the distinction: a dollar token can be native SPARQL syntax too, so a parser
 accepting unexpanded template text does not authorize executing it.
 
 `StatementTemplateShape`, `TemplateRendererShape`, and
 `StorySPARQLTemplateImplementationShape` validate these relationships. Load
-the local Concept and Story shapes as well when validating the full model.
+the local Data Element and Story shapes as well when validating the full model.
 All entry shapes belong to this ontology's shapes graph.
 
 See the repository's
-[template processing guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/story-concept-usages.md#template-processing-contract)
+[template processing guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/story-data-element-usages.md#template-processing-contract)
 for input serialization requirements and an executable metadata example.
 """@en .
 

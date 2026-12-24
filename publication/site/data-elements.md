@@ -1,11 +1,11 @@
 ---
-title: Understanding concepts
+title: Understanding data elements
 nav_order: 3
-permalink: /concepts/
+permalink: /data-elements/
 grapharch:
-  subject: urn:ekgf-ontologies:website:concepts
+  subject: urn:ekgf-ontologies:website:data-elements
 ---
-# Understanding concepts
+# Understanding data elements
 
 A service agent asks for a **Customer ID**. The developer calls it
 `customer_id`. How do they know they mean the same thing?
@@ -15,14 +15,14 @@ A service agent asks for a **Customer ID**. The developer calls it
 Start with the question the agent needs to answer. **Which customer are we
 talking about?** In this example, the agent and the developer agree that
 both names identify the same customer in the same system. They can share
-one **data element concept** (DEC), the customer identifier.
+one **data element**, the customer identifier.
 
 ![The customer identifier has three manifestations. Customer ID is a business term, customer_id is a Python variable and $m is a template placeholder.](figures/manifestations.svg)
 
 Each way of expressing that meaning is a **manifestation**. A short label
 on a form can be just as useful as a name in code. Conversely, if another
 team uses “Customer ID” to identify a billing account, the matching label
-alone is a poor reason to reuse the concept.
+alone is a poor reason to reuse the data element.
 
 ## What can a code scanner tell us?
 
@@ -33,8 +33,8 @@ from a form into this line of Python in `customers.py`.
 customer_id = form["Customer ID"]
 ```
 
-That connection lets the scanner identify the Python variable `customer_id`
-as another **technical manifestation** of the same DEC. The scanner also
+That connection lets the scanner identify the Python variable `customer_id` as
+another **technical manifestation** of the same data element. The scanner also
 records a **sighting** of that variable on line 42.
 
 ![The customer identifier has a Python manifestation, customer_id. The scanner sighting on line 42 points to that variable and to customers.py.](figures/code-scanner.svg)
@@ -70,8 +70,8 @@ customer identifier keeps the same meaning.
 
 ## Explore the model
 
-The [EKG/Method guide](https://ekgf.org/method/concept/concept/) explains
-how to capture business language in a use case. The
-[worked story example](https://github.com/EKGF/ekg-ontologies/blob/main/docs/story-concept-usages.md)
-gives the Turtle for both inputs and sightings. Open **Ontology family**
-and select **Concept Ontology** for the formal definitions.
+The [EKG/Method guide](https://ekgf.org/method/concept/concept/) explains how to
+capture business language in a use case. The [worked story
+example](https://github.com/EKGF/ekg-ontologies/blob/main/docs/story-data-element-usages.md)
+gives the Turtle for both inputs and sightings. Open **Ontology family** and
+select **Data Element Ontology** for the formal definitions.

@@ -5,7 +5,7 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix obda: <https://w3id.org/obda/vocabulary#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-@prefix concept: <https://ekgf.org/ontology/concept#> .
+@prefix data-element: <https://ekgf.org/ontology/data-element#> .
 @prefix outcome: <https://ekgf.org/ontology/outcome#> .
 @prefix persona: <https://ekgf.org/ontology/persona#> .
 @prefix story-svc: <https://ekgf.org/ontology/ekg-platform-story-service#> .
@@ -19,8 +19,8 @@
       sh:prefix "ekg-story" ;
       sh:namespace "https://ekgf.org/ontology/story#"^^xsd:anyURI
   ] ;
-	owl:imports <https://ekgf.org/ontology/annotation#> , <https://ekgf.org/ontology/use-case#> , <https://ekgf.org/ontology/persona#> , <https://ekgf.org/ontology/concept#> , <https://ekgf.org/ontology/outcome#> ;
-	rdfs:comment "Stories, their extensible primary-purpose stereotypes, story-owned input, output, and dependent concept usages, execution requirements, and implementation ownership."@en ;
+	owl:imports <https://ekgf.org/ontology/annotation#> , <https://ekgf.org/ontology/use-case#> , <https://ekgf.org/ontology/persona#> , <https://ekgf.org/ontology/data-element#> , <https://ekgf.org/ontology/outcome#> ;
+	rdfs:comment "Stories, their extensible primary-purpose stereotypes, story-owned input, output, and dependent data element usages, execution requirements, and implementation ownership."@en ;
 	rdfs:label "Story Ontology"@en .
 # 
 # 
@@ -48,7 +48,7 @@
 # #################################################################
 # 
 # 
-# https://ekgf.org/ontology/story#hasConceptUsage
+# https://ekgf.org/ontology/story#dataElementUsage
 
 :hasStereoType a owl:ObjectProperty , owl:FunctionalProperty ;
     rdfs:domain :Story ;
@@ -57,42 +57,42 @@
     rdfs:comment "Assigns a story's optional primary-purpose classification. A story has at most one stereotype; no default is inferred. Stereotypes classify the story's intent independently of implementation language, mechanism, and mutation flags."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
-:hasConceptUsage a owl:ObjectProperty , owl:InverseFunctionalProperty ;
+:dataElementUsage a owl:ObjectProperty , owl:InverseFunctionalProperty ;
     rdfs:domain :Story ;
-    rdfs:range :StoryConceptUsage ;
-    rdfs:label "has concept usage"@en ;
-    rdfs:comment "Links a story to a concept-usage object owned by that story. Different stories use separate usage objects when referencing the same reusable concept."@en ;
+    rdfs:range :StoryDataElementUsage ;
+    rdfs:label "data element usage"@en ;
+    rdfs:comment "Links a story to a data element usage object owned by that story. Different stories use separate usage objects when referencing the same reusable data element."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 # 
-# https://ekgf.org/ontology/story#hasInputConcept
+# https://ekgf.org/ontology/story#input
 
-:hasInputConcept a owl:ObjectProperty ;
-	rdfs:subPropertyOf :hasConceptUsage ;
+:input a owl:ObjectProperty ;
+	rdfs:subPropertyOf :dataElementUsage ;
 	rdfs:domain :Story ;
 	rdfs:range :StoryInput ;
 	<http://purl.org/dc/elements/1.1/date> "2026-02-23T00:00:00Z"^^xsd:dateTime ;
-	rdfs:comment "Links a story to its input-concept usage. The usage references a shared data element concept through concept:hasConcept and carries the story's input requirements."@en ;
-	rdfs:label "has input concept"@en .
+	rdfs:comment "Links a story to its input usage. The usage references a shared data element through data-element:dataElement and carries the story's input requirements."@en ;
+	rdfs:label "input"@en .
 # 
-# https://ekgf.org/ontology/story#hasOutputConcept
+# https://ekgf.org/ontology/story#output
 
-:hasOutputConcept a owl:ObjectProperty ;
-	rdfs:subPropertyOf :hasConceptUsage ;
+:output a owl:ObjectProperty ;
+	rdfs:subPropertyOf :dataElementUsage ;
 	rdfs:domain :Story ;
 	rdfs:range :StoryOutput ;
 	<http://purl.org/dc/elements/1.1/date> "2026-02-23T00:00:00Z"^^xsd:dateTime ;
-	rdfs:comment "Links a story to an output-concept usage referencing the shared data element concept produced by the story."@en ;
-	rdfs:label "has output concept"@en .
+	rdfs:comment "Links a story to an output usage referencing the shared data element produced by the story."@en ;
+	rdfs:label "output"@en .
 # 
-# https://ekgf.org/ontology/story#hasDependentConcept
+# https://ekgf.org/ontology/story#dependent
 
-:hasDependentConcept a owl:ObjectProperty ;
-	rdfs:subPropertyOf :hasConceptUsage ;
+:dependent a owl:ObjectProperty ;
+	rdfs:subPropertyOf :dataElementUsage ;
 	rdfs:domain :Story ;
 	rdfs:range :StoryDependent ;
 	<http://purl.org/dc/elements/1.1/date> "2026-02-23T00:00:00Z"^^xsd:dateTime ;
-	rdfs:comment "Links a story to a dependent-concept usage referencing a shared data element concept used internally rather than exposed as an input or output."@en ;
-	rdfs:label "has dependent concept"@en .
+	rdfs:comment "Links a story to a dependent usage referencing a shared data element used internally rather than exposed as an input or output."@en ;
+	rdfs:label "dependent"@en .
 # 
 # https://ekgf.org/ontology/story#playedBy
 
@@ -151,14 +151,14 @@ persona:involvedInUseCase owl:propertyChainAxiom ( [ owl:inverseOf :playedBy ] :
     rdfs:domain :StoryInput ;
     rdfs:range xsd:boolean ;
     rdfs:label "is mandatory"@en ;
-    rdfs:comment "Whether this story's input-concept usage is required for execution. A Story Service interprets an absent value as false; OWL and SHACL validation do not insert a value."@en ;
+    rdfs:comment "Whether this story's input usage is required for execution. A Story Service interprets an absent value as false; OWL and SHACL validation do not insert a value."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
 :isServerProvided a owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:domain :StoryInput ;
     rdfs:range xsd:boolean ;
     rdfs:label "is server provided"@en ;
-    rdfs:comment "Whether the Story Service supplies this story's input concept. Independent of requiredness. A Story Service interprets an absent value as false; the flag does not specify how the value is generated or injected."@en ;
+    rdfs:comment "Whether the Story Service supplies this story's input data element. Independent of requiredness. A Story Service interprets an absent value as false; the flag does not specify how the value is generated or injected."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 # 
 # https://ekgf.org/ontology/story#implementationType
@@ -186,57 +186,57 @@ outcome:Outcome a owl:Class .
 
 persona:Persona a owl:Class .
 # 
-# https://ekgf.org/ontology/story#StoryConceptUsage
+# https://ekgf.org/ontology/story#StoryDataElementUsage
 
 :StoryStereoType a owl:Class ;
-    owl:disjointWith :Story , :StoryImplementation , :StoryConceptUsage ;
+    owl:disjointWith :Story , :StoryImplementation , :StoryDataElementUsage ;
     rdfs:label "Story Stereotype"@en ;
-    rdfs:comment "An extensible classification identifying a story's primary purpose. A stereotype is a reusable classification individual, distinct from stories, implementations, and concept usages. Its identity is an IRI with a label and a meaningful definition."@en ;
+    rdfs:comment "An extensible classification identifying a story's primary purpose. A stereotype is a reusable classification individual, distinct from stories, implementations, and data element usages. Its identity is an IRI with a label and a meaningful definition."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
-:StoryConceptUsage a owl:Class ;
+:StoryDataElementUsage a owl:Class ;
     rdfs:subClassOf [
         a owl:Restriction ;
-        owl:onProperty [ owl:inverseOf :hasConceptUsage ] ;
+        owl:onProperty [ owl:inverseOf :dataElementUsage ] ;
         owl:minCardinality "1"^^xsd:nonNegativeInteger
     ] , [
         a owl:Restriction ;
-        owl:onProperty [ owl:inverseOf :hasConceptUsage ] ;
+        owl:onProperty [ owl:inverseOf :dataElementUsage ] ;
         owl:maxCardinality "1"^^xsd:nonNegativeInteger
     ] , [
         a owl:Restriction ;
-        owl:onProperty concept:hasConcept ;
+        owl:onProperty data-element:dataElement ;
         owl:minCardinality "1"^^xsd:nonNegativeInteger
     ] , [
         a owl:Restriction ;
-        owl:onProperty concept:hasConcept ;
+        owl:onProperty data-element:dataElement ;
         owl:maxCardinality "1"^^xsd:nonNegativeInteger
     ] ;
-    owl:disjointWith :Story , concept:DataElementConcept , concept:ConceptManifestation ;
-    rdfs:label "Story Concept Usage"@en ;
-    rdfs:comment "A story-owned relationship object with exactly one owning story and exactly one referenced data element concept. Its input, output, or dependent role describes the usage, not the reusable concept."@en ;
+    owl:disjointWith :Story , data-element:DataElement , data-element:DataElementManifestation ;
+    rdfs:label "Story Data Element Usage"@en ;
+    rdfs:comment "A story-owned relationship object with exactly one owning story and exactly one referenced data element. Its input, output, or dependent role describes the usage, not the reusable data element."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 # 
 # https://ekgf.org/ontology/story#StoryInput
 
 :StoryInput a owl:Class ;
-    rdfs:subClassOf :StoryConceptUsage ;
+    rdfs:subClassOf :StoryDataElementUsage ;
     owl:disjointWith :StoryOutput , :StoryDependent ;
 	<http://purl.org/dc/elements/1.1/date> "2020-04-01T17:24:36Z"^^xsd:dateTime ;
-	rdfs:comment "A story-owned input-concept usage referencing one reusable data element concept. Requiredness and server provision belong to this usage."@en .
+	rdfs:comment "A story-owned input usage referencing one reusable data element. Requiredness and server provision belong to this usage."@en .
 # 
 # https://ekgf.org/ontology/story#StoryOutput
 
 :StoryOutput a owl:Class ;
-    rdfs:subClassOf :StoryConceptUsage ;
+    rdfs:subClassOf :StoryDataElementUsage ;
     owl:disjointWith :StoryDependent ;
 	<http://purl.org/dc/elements/1.1/date> "2020-04-07T20:40:12Z"^^xsd:dateTime ;
-	rdfs:comment "A story-owned output-concept usage referencing one reusable data element concept produced by the story, including compound output meanings."@en .
+	rdfs:comment "A story-owned output usage referencing one reusable data element produced by the story, including compound output meanings."@en .
 
 :StoryDependent a owl:Class ;
-    rdfs:subClassOf :StoryConceptUsage ;
+    rdfs:subClassOf :StoryDataElementUsage ;
     rdfs:label "Story Dependent"@en ;
-    rdfs:comment "A story-owned dependent-concept usage referencing one reusable data element concept used internally without exposing it as an input or output."@en ;
+    rdfs:comment "A story-owned dependent usage referencing one reusable data element used internally without exposing it as an input or output."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 # 
 # https://ekgf.org/ontology/story#StoryImplementation
@@ -365,19 +365,19 @@ persona:Persona a owl:Class .
 
 :expectedUsageRole a owl:AnnotationProperty ;
     rdfs:label "expected usage role"@en ;
-    rdfs:comment "Identifies the concept-usage role, StoryInput, StoryOutput or StoryDependent, that a sighting in a statement position leads a Story analysis to expect the implemented story to declare for the sighted concept. The value is a usage class, referenced through an annotation so that the class is not treated as an individual. The mapping classifies evidence; it does not create usages."@en ;
+    rdfs:comment "Identifies the data element usage role, StoryInput, StoryOutput or StoryDependent, that a sighting in a statement position leads a Story analysis to expect the implemented story to declare for the sighted data element. The value is a usage class, referenced through an annotation so that the class is not treated as an individual. The mapping classifies evidence; it does not create usages."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
-# The built-in positions are defined by the Concept Ontology. Declaring them as
+# The built-in positions are defined by the Data Element Ontology. Declaring them as
 # individuals here keeps this ontology's mappings self-contained when it is the
 # only ontology graph, without claiming ownership of the positions.
-concept:ParameterPosition a owl:NamedIndividual ;
+data-element:ParameterPosition a owl:NamedIndividual ;
     :expectedUsageRole :StoryInput .
-concept:ProjectionPosition a owl:NamedIndividual ;
+data-element:ProjectionPosition a owl:NamedIndividual ;
     :expectedUsageRole :StoryOutput .
-concept:GraphTemplatePosition a owl:NamedIndividual ;
+data-element:GraphTemplatePosition a owl:NamedIndividual ;
     :expectedUsageRole :StoryOutput .
-concept:GraphPatternPosition a owl:NamedIndividual ;
+data-element:GraphPatternPosition a owl:NamedIndividual ;
     :expectedUsageRole :StoryDependent .
 
 #################################################################
@@ -476,7 +476,7 @@ concept:GraphPatternPosition a owl:NamedIndividual ;
     sh:not [
         sh:or (
             [ sh:class :StoryImplementation ]
-            [ sh:class :StoryConceptUsage ]
+            [ sh:class :StoryDataElementUsage ]
             [ sh:class :StoryStereoType ]
         )
     ] ;
@@ -486,7 +486,7 @@ concept:GraphPatternPosition a owl:NamedIndividual ;
         sh:message "A story may have at most one primary-purpose stereotype, identified by an IRI."@en
     ] ;
     rdfs:label "Story Classification Shape"@en ;
-    rdfs:comment "Validates optional primary-purpose classification on stories, rejecting multiple stereotype terms, nonresource stories, and classification assigned to implementations, concept usages, or stereotype resources."@en ;
+    rdfs:comment "Validates optional primary-purpose classification on stories, rejecting multiple stereotype terms, nonresource stories, and classification assigned to implementations, data element usages, or stereotype resources."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
 :StoryStereoTypeShape a sh:NodeShape ;
@@ -497,7 +497,7 @@ concept:GraphPatternPosition a owl:NamedIndividual ;
         sh:or (
             [ sh:class :Story ]
             [ sh:class :StoryImplementation ]
-            [ sh:class :StoryConceptUsage ]
+            [ sh:class :StoryDataElementUsage ]
         )
     ] ;
     sh:property [
@@ -517,9 +517,9 @@ concept:GraphPatternPosition a owl:NamedIndividual ;
     rdfs:comment "Requires a stereotype IRI, a nonempty literal label, and a nonempty literal definition in rdfs:comment or markdownDescription. Covers built-in and application-defined stereotypes, including subclasses; the vocabulary is not a closed enumeration."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
-:StoryConceptUsageShape a sh:NodeShape ;
-    sh:targetClass :StoryConceptUsage ;
-    sh:targetObjectsOf :hasConceptUsage , :hasInputConcept , :hasOutputConcept , :hasDependentConcept ;
+:StoryDataElementUsageShape a sh:NodeShape ;
+    sh:targetClass :StoryDataElementUsage ;
+    sh:targetObjectsOf :dataElementUsage , :input , :output , :dependent ;
     sh:targetSubjectsOf :isMandatory , :isServerProvided ;
     sh:nodeKind sh:BlankNodeOrIRI ;
     sh:xone (
@@ -530,37 +530,37 @@ concept:GraphPatternPosition a owl:NamedIndividual ;
     sh:not [
         sh:or (
             [ sh:class :Story ]
-            [ sh:class concept:DataElementConcept ]
-            [ sh:class concept:ConceptManifestation ]
+            [ sh:class data-element:DataElement ]
+            [ sh:class data-element:DataElementManifestation ]
         )
     ] ;
     sh:property [
         sh:path [
             sh:inversePath [
-                sh:alternativePath ( :hasConceptUsage :hasInputConcept :hasOutputConcept :hasDependentConcept )
+                sh:alternativePath ( :dataElementUsage :input :output :dependent )
             ]
         ] ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:nodeKind sh:BlankNodeOrIRI ;
         sh:class :Story ;
-        sh:message "A concept usage must belong to exactly one story, counting general and specialized usage links together."@en
+        sh:message "A data element usage must belong to exactly one story, counting general and specialized usage links together."@en
     ] ;
     sh:property [
-        sh:path concept:hasConcept ;
+        sh:path data-element:dataElement ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:nodeKind sh:BlankNodeOrIRI ;
-        sh:class concept:DataElementConcept ;
-        sh:message "A concept usage must reference exactly one reusable data element concept through concept:hasConcept."@en
+        sh:class data-element:DataElement ;
+        sh:message "A data element usage must reference exactly one reusable data element through data-element:dataElement."@en
     ] ;
-    rdfs:label "Story Concept Usage Shape"@en ;
-    rdfs:comment "Validates one owning story, one referenced concept, and exactly one input, output, or dependent role. Usage objects are distinct from stories, concepts, and manifestations."@en ;
+    rdfs:label "Story Data Element Usage Shape"@en ;
+    rdfs:comment "Validates one owning story, one referenced data element, and exactly one input, output, or dependent role. Usage objects are distinct from stories, data elements, and manifestations."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
 :StoryInputShape a sh:NodeShape ;
     sh:targetClass :StoryInput ;
-    sh:targetObjectsOf :hasInputConcept ;
+    sh:targetObjectsOf :input ;
     sh:targetSubjectsOf :isMandatory , :isServerProvided ;
     sh:property [
         sh:path :isMandatory ;
@@ -580,18 +580,18 @@ concept:GraphPatternPosition a owl:NamedIndividual ;
     rdfs:comment "Validates optional, single-valued boolean input flags and records their false application defaults without materializing them."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
-:LegacyConceptUsageShape a sh:NodeShape ;
+:LegacyDataElementUsageShape a sh:NodeShape ;
     sh:targetSubjectsOf :hasInput , :hasOutput , :serverProvidedIRI ;
     sh:targetClass :MandatoryParameter , :OptionalParameter , :OptionalStoryOutput ;
     sh:property [
         sh:path :hasInput ;
         sh:maxCount 0 ;
-        sh:message "hasInput was removed. Use hasInputConcept to link to a StoryInput usage object."@en
+        sh:message "hasInput was removed. Use input to link to a StoryInput usage object."@en
     ] ;
     sh:property [
         sh:path :hasOutput ;
         sh:maxCount 0 ;
-        sh:message "hasOutput was removed. Use hasOutputConcept to link to a StoryOutput usage object."@en
+        sh:message "hasOutput was removed. Use output to link to a StoryOutput usage object."@en
     ] ;
     sh:property [
         sh:path :serverProvidedIRI ;
@@ -605,8 +605,8 @@ concept:GraphPatternPosition a owl:NamedIndividual ;
             [ sh:class :OptionalStoryOutput ]
         )
     ] ;
-    rdfs:label "Legacy Concept Usage Shape"@en ;
-    rdfs:comment "Rejects retired story input/output predicates, parameter classification classes, and the story-level server-provided flag. Data must migrate to typed concept usages and input flags."@en ;
+    rdfs:label "Legacy Data Element Usage Shape"@en ;
+    rdfs:comment "Rejects retired story input/output predicates, parameter classification classes, and the story-level server-provided flag. Data must migrate to typed data element usages and input flags."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
 :StoryImplementationShape a sh:NodeShape ;
@@ -627,7 +627,7 @@ concept:GraphPatternPosition a owl:NamedIndividual ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
 :StatementPositionUsageRoleShape a sh:NodeShape ;
-    sh:targetObjectsOf concept:statementPosition ;
+    sh:targetObjectsOf data-element:statementPosition ;
     sh:property [
         sh:path :expectedUsageRole ;
         sh:minCount 1 ;
@@ -639,56 +639,56 @@ concept:GraphPatternPosition a owl:NamedIndividual ;
     rdfs:comment "Requires each statement position used by a sighting to map to exactly one Story usage role, so that undeclared-usage analysis fails rather than silently skipping positions without a mapping."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
-:UndeclaredConceptUsageShape a sh:NodeShape ;
+:UndeclaredDataElementUsageShape a sh:NodeShape ;
     sh:targetClass :StoryImplementation ;
     sh:targetObjectsOf :implementedBy ;
     sh:severity sh:Warning ;
     sh:sparql [
-        sh:message "Used, not declared: concept {?value} was sighted in this implementation in a position expecting a {?role} usage, but the implemented story declares no such usage of it."@en ;
+        sh:message "Used, not declared: data element {?value} was sighted in this implementation in a position expecting a {?role} usage, but the implemented story declares no such usage of it."@en ;
         sh:select """
-            PREFIX concept: <https://ekgf.org/ontology/concept#>
+            PREFIX data-element: <https://ekgf.org/ontology/data-element#>
             PREFIX story: <https://ekgf.org/ontology/story#>
             SELECT DISTINCT $this ?value ?role WHERE {
                 $this ^story:implementedBy ?story .
-                ?sighting concept:foundIn $this ;
-                    concept:statementPosition/story:expectedUsageRole ?role ;
-                    concept:occurrenceOf/^concept:hasManifestation ?value .
+                ?sighting data-element:foundIn $this ;
+                    data-element:statementPosition/story:expectedUsageRole ?role ;
+                    data-element:occurrenceOf/^data-element:manifestation ?value .
                 FILTER (?role IN (story:StoryInput, story:StoryOutput))
                 FILTER NOT EXISTS {
-                    ?story story:hasConceptUsage|story:hasInputConcept|story:hasOutputConcept|story:hasDependentConcept ?usage .
-                    ?usage concept:hasConcept ?value .
+                    ?story story:dataElementUsage|story:input|story:output|story:dependent ?usage .
+                    ?usage data-element:dataElement ?value .
                     { ?usage a ?role }
-                    UNION { ?story story:hasInputConcept ?usage . FILTER (?role = story:StoryInput) }
-                    UNION { ?story story:hasOutputConcept ?usage . FILTER (?role = story:StoryOutput) }
+                    UNION { ?story story:input ?usage . FILTER (?role = story:StoryInput) }
+                    UNION { ?story story:output ?usage . FILTER (?role = story:StoryOutput) }
                 }
             }
         """
     ] , [
-        sh:message "Used, not declared: concept {?value} was sighted in this implementation only in positions expecting a {?role} usage, and the implemented story declares no usage of it."@en ;
+        sh:message "Used, not declared: data element {?value} was sighted in this implementation only in positions expecting a {?role} usage, and the implemented story declares no usage of it."@en ;
         sh:select """
-            PREFIX concept: <https://ekgf.org/ontology/concept#>
+            PREFIX data-element: <https://ekgf.org/ontology/data-element#>
             PREFIX story: <https://ekgf.org/ontology/story#>
             SELECT DISTINCT $this ?value ?role WHERE {
                 $this ^story:implementedBy ?story .
-                ?sighting concept:foundIn $this ;
-                    concept:statementPosition/story:expectedUsageRole story:StoryDependent ;
-                    concept:occurrenceOf/^concept:hasManifestation ?value .
+                ?sighting data-element:foundIn $this ;
+                    data-element:statementPosition/story:expectedUsageRole story:StoryDependent ;
+                    data-element:occurrenceOf/^data-element:manifestation ?value .
                 BIND (story:StoryDependent AS ?role)
                 FILTER NOT EXISTS {
-                    ?evidence concept:foundIn $this ;
-                        concept:statementPosition/story:expectedUsageRole ?evidenceRole ;
-                        concept:occurrenceOf/^concept:hasManifestation ?value .
+                    ?evidence data-element:foundIn $this ;
+                        data-element:statementPosition/story:expectedUsageRole ?evidenceRole ;
+                        data-element:occurrenceOf/^data-element:manifestation ?value .
                     FILTER (?evidenceRole != story:StoryDependent)
                 }
                 FILTER NOT EXISTS {
-                    ?story story:hasConceptUsage|story:hasInputConcept|story:hasOutputConcept|story:hasDependentConcept ?usage .
-                    ?usage concept:hasConcept ?value .
+                    ?story story:dataElementUsage|story:input|story:output|story:dependent ?usage .
+                    ?usage data-element:dataElement ?value .
                 }
             }
         """
     ] ;
-    rdfs:label "Undeclared Concept Usage Shape"@en ;
-    rdfs:comment "Warns when a concept sighted in a story implementation, in a statement position expecting an input or output usage, has no such usage declared by the implemented story, or when a concept sighted only in dependent positions has no declared usage at all. One result is reported per implementation, concept and expected role."@en ;
+    rdfs:label "Undeclared Data Element Usage Shape"@en ;
+    rdfs:comment "Warns when a data element sighted in a story implementation, in a statement position expecting an input or output usage, has no such usage declared by the implemented story, or when a data element sighted only in dependent positions has no declared usage at all. One result is reported per implementation, data element and expected role."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
 :LegacyImplementationShape a sh:NodeShape ;
@@ -708,7 +708,7 @@ concept:GraphPatternPosition a owl:NamedIndividual ;
 #################################################################
 
 [ a owl:AllDisjointClasses ;
-  owl:members ( concept:DataElementConcept :Story use-case:UseCase )
+  owl:members ( data-element:DataElement :Story use-case:UseCase )
 ] .
 
 #################################################################
@@ -756,13 +756,13 @@ concept:GraphPatternPosition a owl:NamedIndividual ;
 <https://ekgf.org/ontology/story#contributesTo>
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
-<https://ekgf.org/ontology/story#hasDependentConcept>
+<https://ekgf.org/ontology/story#dependent>
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
-<https://ekgf.org/ontology/story#hasInputConcept>
+<https://ekgf.org/ontology/story#input>
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
-<https://ekgf.org/ontology/story#hasOutputConcept>
+<https://ekgf.org/ontology/story#output>
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
 <https://ekgf.org/ontology/story#implementationType>
@@ -823,7 +823,7 @@ Create a new use case around the story, and use that use case in both. It often
 turns out to hold more than one story, but a single story is enough.
 
 You then have a reusable component with one owner, its own outcomes, its own
-concept vocabulary and its own place in the tree. The next use case that needs it
+data element vocabulary and its own place in the tree. The next use case that needs it
 only adds a link.
 
 ```turtle
@@ -851,9 +851,9 @@ Moving the story keeps its identity: only its `partOfUseCase` link changes.
 <https://ekgf.org/ontology/story#>
     annotation:markdownDescription """
 A story describes an interaction within a use case, including the persona
-playing it, the outcome it contributes to, and the concepts it uses. Describe
-these as **input concepts**, **output concepts**, and **dependent concepts**.
-An input concept is part of the business requirement; its technical
+playing it, the outcome it contributes to, and the data elements it uses. Describe
+these as **input data elements**, **output data elements**, and **dependent data elements**.
+An input data element is part of the business requirement; its technical
 manifestations can include API names, query variables, or source-code
 identifiers.
 
@@ -938,54 +938,54 @@ Named graphs alone do not define this context or exempt ownership constraints.
 
 ## Ownership and reuse
 
-A story owns its concept-usage objects. Each usage belongs to exactly one
-story and references exactly one reusable `ekg-concept:DataElementConcept`
-through `ekg-concept:hasConcept`. Different stories reference the same concept
+A story owns its data element usage objects. Each usage belongs to exactly one
+story and references exactly one reusable `ekg-data-element:DataElement`
+through `ekg-data-element:dataElement`. Different stories reference the same data element
 through separate usage objects. Deleting a story removes its usage objects;
-the referenced concepts retain their identity.
+the referenced data elements retain their identity.
 
-Concepts are members of `ekg-concept:ConceptSet` resources. A use case owns its
-concept vocabularies through `ekg-concept:ownsConceptSet`; stories can draw
+Data elements are members of `ekg-data-element:DataElementSet` resources. A use case owns its
+data element vocabularies through `ekg-data-element:ownsDataElementSet`; stories can draw
 from their use case's vocabularies and those inherited from ancestor use cases.
-Using a concept does not transfer its ownership to the story.
+Using a data element does not transfer its ownership to the story.
 
-## Concept-usage model
+## Data element usage model
 
 The OWL classes, property ranges, ownership restrictions, input flags, and
 SHACL constraints below are declared in this ontology.
 
 | Story predicate | Range of the predicate |
 | --- | --- |
-| `hasInputConcept` | `StoryInput` |
-| `hasOutputConcept` | `StoryOutput` |
-| `hasDependentConcept` | `StoryDependent` |
+| `input` | `StoryInput` |
+| `output` | `StoryOutput` |
+| `dependent` | `StoryDependent` |
 
-The three range classes specialize a common `StoryConceptUsage` class. The
-three predicates specialize `hasConceptUsage`. A specific predicate lets the
+The three range classes specialize a common `StoryDataElementUsage` class. The
+three predicates specialize `dataElementUsage`. A specific predicate lets the
 reasoner infer both the specific usage class and its common superclass, and
 the general relationship. A separate usage-type value is unnecessary.
-These usage classes describe relationships to concepts.
+These usage classes describe relationships to data elements.
 
 For example:
 
 ```turtle
 @prefix ekg-story: <https://ekgf.org/ontology/story#> .
-@prefix ekg-concept: <https://ekgf.org/ontology/concept#> .
+@prefix ekg-data-element: <https://ekgf.org/ontology/data-element#> .
 @prefix ex: <https://example.org/> .
 
-ex:findCustomer ekg-story:hasInputConcept [
-    ekg-concept:hasConcept ex:customerIdentifier ;
+ex:findCustomer ekg-story:input [
+    ekg-data-element:dataElement ex:customerIdentifier ;
     ekg-story:isMandatory true
 ] .
 
-ex:customerIdentifier a ekg-concept:DataElementConcept .
+ex:customerIdentifier a ekg-data-element:DataElement .
 ```
 
-The blank node is the story-owned input-concept usage. Its type is inferred
-from the predicate's range. The customer-identifier concept can be reused by
+The blank node is the story-owned input usage. Its type is inferred
+from the predicate's range. The customer-identifier data element can be reused by
 other stories.
 
-## Input-concept behavior
+## Input behavior
 
 An input usage can carry `isMandatory` and `isServerProvided`.
 `isMandatory` means that the input is required for execution;
@@ -1002,30 +1002,30 @@ not insert it. OWL reasoning does not infer false from absence. A service
 applies these defaults during execution; materializing explicit false triples
 is an application choice.
 
-`StoryConceptUsageShape` requires exactly one owning story, one referenced
-concept, and one of the three usage roles. The role classes are disjoint:
-use separate usage objects if a concept is both an input and an output.
-The general `hasConceptUsage` predicate requires an explicit or inferred
+`StoryDataElementUsageShape` requires exactly one owning story, one referenced
+data element, and one of the three usage roles. The role classes are disjoint:
+use separate usage objects if a data element is both an input and an output.
+The general `dataElementUsage` predicate requires an explicit or inferred
 role class. Either input flag infers `StoryInput` through its domain, even
 when false; specialized predicates infer their roles through their ranges.
-Blank nodes and IRIs are accepted for usage objects. Shared concepts are
+Blank nodes and IRIs are accepted for usage objects. Shared data elements are
 never usage objects. Consumers must retain usage identity rather than merge
-usages by concept IRI: distinct usages of one concept can have different flags.
+usages by data element IRI: distinct usages of one data element can have different flags.
 
-`concept:hasConcept` retains its general meaning and has no global domain.
-Its exactly-one restriction applies to `StoryConceptUsage`, so other
-resources can reference concepts without becoming story usages.
+`data-element:dataElement` retains its general meaning and has no global domain.
+Its exactly-one restriction applies to `StoryDataElementUsage`, so other
+resources can reference data elements without becoming story usages.
 
 ## Migration from earlier generations
 
-For an old direct story-to-concept link, create a story-owned usage object
-and move the concept reference to its `concept:hasConcept` property. The
-`hasInputConcept`, `hasOutputConcept`, and `hasDependentConcept` predicates
-now range over usages, not directly over concepts. Never turn the reusable
-concept itself into the usage object.
+For an old direct link from a story to a data element, create a story-owned usage object
+and move the data element reference to its `data-element:dataElement` property. The
+`input`, `output`, and `dependent` predicates
+now range over usages, not directly over data elements. Never turn the reusable
+data element itself into the usage object.
 
-Replace `hasInput` and `hasOutput` with `hasInputConcept` and
-`hasOutputConcept`, retaining their usage objects and concept references.
+Replace `hasInput` and `hasOutput` with `input` and
+`output`, retaining their usage objects and data element references.
 Replace `MandatoryParameter` with `StoryInput` plus `isMandatory true`.
 Replace `OptionalParameter` with `StoryInput`; `isMandatory false` can be
 explicit or absent. Retired `serverProvidedIRI` assertions must be resolved
@@ -1034,68 +1034,68 @@ story-level flag does not identify that input automatically.
 
 `OptionalStoryOutput` is retired. Resolve the intended output contract when
 migrating those records; input flags do not express output optionality.
-`LegacyConceptUsageShape` rejects all retired predicates and classes rather
+`LegacyDataElementUsageShape` rejects all retired predicates and classes rather
 than silently translating them. Replace previously loaded ontology graphs
 to remove old ranges, parameter classes, and the former global domain of
-`concept:hasConcept`.
+`data-element:dataElement`.
 
 All named validation shapes belong to this ontology's shapes graph; nested
 shapes are included through their entry definitions. Validate with the Story
 Ontology as both shapes and ontology graph and enable RDFS inference, as
 in the validation command above. See the repository's
-[concept-usage guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/story-concept-usages.md)
+[data element usage guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/story-data-element-usages.md)
 for a complete executable example.
 
 See the [Method's Story/Concept Relationship](https://ekgf.org/method/concept/concept/story-concept-relationship/#ontology),
-its [concept-vocabulary ownership rules](https://ekgf.org/method/concept/concept/concept-vocabulary/#ontology),
+its [concept vocabulary ownership rules](https://ekgf.org/method/concept/concept/concept-vocabulary/#ontology),
 and [SHACL default-value semantics](https://www.w3.org/TR/shacl/#defaultValue).
 """@en .
 
 :StoryInput annotation:markdownDescription """
-This resource describes how one story uses a reusable concept as an input.
-The story owns this usage object; `ekg-concept:hasConcept` references the shared
-data element concept. Separate stories use separate usage objects even when
-they reference the same concept.
+This resource describes how one story uses a reusable data element as an input.
+The story owns this usage object; `ekg-data-element:dataElement` references the shared
+data element. Separate stories use separate usage objects even when
+they reference the same data element.
 
 This class is a subclass of
-`StoryConceptUsage` and the range of `hasInputConcept`. Input characteristics
+`StoryDataElementUsage` and the range of `input`. Input characteristics
 such as requiredness and server provision belong on the usage. Their
 false defaults are applied by the Story Service.
 
-`StoryInputShape` validates the flags, and `StoryConceptUsageShape` validates
-the owner, concept, and usage role. See the ontology's Markdown description
+`StoryInputShape` validates the flags, and `StoryDataElementUsageShape` validates
+the owner, data element, and usage role. See the ontology's Markdown description
 for validation and migration instructions.
 """@en .
 
 :StoryOutput annotation:markdownDescription """
-This resource describes how one story uses a reusable concept as an output.
-The story owns the usage object; `ekg-concept:hasConcept` references the shared
-data element concept. A concept can describe a compound output, including the
+This resource describes how one story uses a reusable data element as an output.
+The story owns the usage object; `ekg-data-element:dataElement` references the shared
+data element. A data element can describe a compound output, including the
 meaning represented by a whole class or shape.
 
-This class is a subclass of `StoryConceptUsage` and the range of
-`hasOutputConcept`. The input flags do not apply to outputs. Use a separate
-input usage if the same concept is also an input to this story.
+This class is a subclass of `StoryDataElementUsage` and the range of
+`output`. The input flags do not apply to outputs. Use a separate
+input usage if the same data element is also an input to this story.
 """@en .
 
 :StoryDependent annotation:markdownDescription """
-This usage records a concept used inside the story's implementation without
-exposing it as an input or output, such as a join or filter concept. It is a
-subclass of `StoryConceptUsage` and the range of `hasDependentConcept`.
-The story owns the usage; `concept:hasConcept` points to the shared meaning.
+This usage records a data element used inside the story's implementation without
+exposing it as an input or output, such as a join or filter data element. It is a
+subclass of `StoryDataElementUsage` and the range of `dependent`.
+The story owns the usage; `data-element:dataElement` points to the shared meaning.
 Input flags apply only to input usages.
 """@en .
 
 :expectedUsageRole annotation:markdownDescription """
-Maps a `concept:StatementPosition` to the Story usage role that a sighting in
-that position implies for the sighted concept:
+Maps a `data-element:StatementPosition` to the Story usage role that a sighting in
+that position implies for the sighted data element:
 
 | Position | Expected usage | Reason |
 | --- | --- | --- |
-| `concept:ParameterPosition` | `StoryInput` | The invocation supplies the value. |
-| `concept:ProjectionPosition` | `StoryOutput` | The story returns it as a result. |
-| `concept:GraphTemplatePosition` | `StoryOutput` | The story constructs or adds it. |
-| `concept:GraphPatternPosition` | `StoryDependent` | The story only matches it against data. |
+| `data-element:ParameterPosition` | `StoryInput` | The invocation supplies the value. |
+| `data-element:ProjectionPosition` | `StoryOutput` | The story returns it as a result. |
+| `data-element:GraphTemplatePosition` | `StoryOutput` | The story constructs or adds it. |
+| `data-element:GraphPatternPosition` | `StoryDependent` | The story only matches it against data. |
 
 The value is one of the three usage classes. The property is an annotation, so
 OWL does not treat those classes as individuals. An application-defined
@@ -1103,32 +1103,32 @@ position compared with Story declarations must declare its expected role;
 `StatementPositionUsageRoleShape` rejects positions without exactly one.
 
 The mapping classifies evidence. It never creates a usage or changes a declared
-one. `UndeclaredConceptUsageShape` compares the expectations with the story's
+one. `UndeclaredDataElementUsageShape` compares the expectations with the story's
 declared usages.
 """@en .
 
-:UndeclaredConceptUsageShape annotation:markdownDescription """
-Compares sightings in a story implementation with the concept usages that its
+:UndeclaredDataElementUsageShape annotation:markdownDescription """
+Compares sightings in a story implementation with the data element usages that its
 story declares, and reports gaps as **warnings**: quality findings for review,
 not structural violations. A sighting is in scope when it is `foundIn` the
 implementation and has a statement position. The implementation's story is
-found by following `implementedBy` backwards. The sighted concept is found from
-the occurrence's manifestation, by following `concept:hasManifestation`
+found by following `implementedBy` backwards. The sighted data element is found from
+the occurrence's manifestation, by following `data-element:manifestation`
 backwards. With RDFS inference, preferred-manifestation links count
-as `hasManifestation`.
+as `manifestation`.
 
-For each implementation and concept:
+For each implementation and data element:
 
-- A position expecting `StoryInput` requires an input usage of the concept.
-- A position expecting `StoryOutput` requires an output usage of the concept.
-- If the concept is sighted only in positions expecting `StoryDependent`, any
+- A position expecting `StoryInput` requires an input usage of the data element.
+- A position expecting `StoryOutput` requires an output usage of the data element.
+- If the data element is sighted only in positions expecting `StoryDependent`, any
   declared usage of it satisfies the expectation. Graph patterns also use
-  inputs and outputs. A concept with no declared usage is reported as an
+  inputs and outputs. A data element with no declared usage is reported as an
   expected dependent.
 
 Input or output evidence takes the place of the dependent expectation. Each
-missing role is reported once per implementation and concept, however many
-sightings support it. The result's value is the concept, and its message names
+missing role is reported once per implementation and data element, however many
+sightings support it. The result's value is the data element, and its message names
 the expected role.
 
 The warnings rely on the harvested evidence. Missing sightings are not reported:
@@ -1142,7 +1142,7 @@ for an executable example.
 """@en .
 
 :StatementPositionUsageRoleShape annotation:markdownDescription """
-Targets each object of `concept:statementPosition`. The position must identify
+Targets each object of `data-element:statementPosition`. The position must identify
 exactly one of `StoryInput`, `StoryOutput` or `StoryDependent` through
 `expectedUsageRole`. This prevents a missing mapping from silently disabling
 the undeclared-usage comparison, for example when the Story Ontology was not

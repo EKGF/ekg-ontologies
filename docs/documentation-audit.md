@@ -25,14 +25,14 @@ including the maturity model's distinct ontology IRI and namespace.
 ## Resource metadata ownership
 
 The Platform API Ontology has been removed. `ekg-annotation:slug` now provides
-resource URL names, and `ekg-concept:taxonomyKind` describes the kind of a SKOS
-concept scheme. Both remain string-valued OWL datatype properties. Their move
-does not introduce domain inference, cardinality rules or global uniqueness.
-The Annotation and Concept ontologies carry Markdown explanations of these
-decisions. Registry slugs and ontology imports use the new namespace; the
-removed ontology's artifact reference is no longer a family member. The family
-now contains 23 ontologies. Existing identities of the remaining artifacts
-are retained.
+resource URL names, and `ekg-data-element:taxonomyKind` describes the kind of a
+SKOS concept scheme. Both remain string-valued OWL datatype properties. Their
+move does not introduce domain inference, cardinality rules or global
+uniqueness. The Annotation and Data Element ontologies carry Markdown
+explanations of these decisions. Registry slugs and ontology imports use the new
+namespace; the removed ontology's artifact reference is no longer a family
+member. The family now contains 23 ontologies. Existing identities of the
+remaining artifacts are retained.
 
 
 ## What the coverage test establishes
@@ -45,7 +45,7 @@ domain members of the affected properties.
 English `annotation:markdownDescription` literals also count as definitions,
 including when a resource has no plain-text definition. A regression check
 exercises that case. Markdown explanations in the Story, Story Service,
-Concept, and Use Case ontologies record ownership, reuse, and the agreed
+Data element, and Use Case ontologies record ownership, reuse, and the agreed
 story-usage model. The initial pending implementation has since been completed
 as described below.
 
@@ -122,16 +122,16 @@ SHACL-based Story implementation links remain separate work.
 
 ## Observed occurrence containment
 
-`concept:occursWithin` links ManifestationOccurrences in an observed direct
+`data-element:occursWithin` links ManifestationOccurrences in an observed direct
 containment context. It permits multiple children and parents without merging
 their identities. The property is irreflexive, non-transitive and has no
 functional or inverse-functional constraint. Occurrences are disjoint from
-DataElementConcepts and ConceptManifestations.
+DataElements and DataElementManifestations.
 
 `OccurrenceContainmentShape` rejects literal endpoints, role conflicts and
-containment cycles. It belongs to the Concept Ontology's shapes graph with
-its nested shapes. RDFS inference supplies endpoint types, and ancestor queries use
-`occursWithin+` without materializing indirect links as direct containment.
+containment cycles. It belongs to the Data Element Ontology's shapes graph with
+its nested shapes. RDFS inference supplies endpoint types, and ancestor queries
+use `occursWithin+` without materializing indirect links as direct containment.
 
 `tests/test_occurrence_containment.py` covers inference, optional and multiple
 parents, identity, blank nodes, cycles, source metadata and independence from
@@ -141,36 +141,36 @@ the property, occurrence class and validator.
 
 Harvesters establish actual same-source containment. The validator does not
 inspect source content, compare provenance for equality, or prove source-span
-and harvest completeness. Comparing declared Story concepts to observations
+and harvest completeness. Comparing declared Story data elements to observations
 requires an explicitly selected implementation context and produces diagnostics;
 an absent observation alone does not prove an ignored input.
 
 ## Sighting artifacts and statement positions
 
-`DataElementConcept` is now defined as a logical data element with all its
-various forms of physical manifestations and their sightings. The concept, its
+`DataElement` is now defined as a logical data element with all its various
+forms of physical manifestations and their sightings. The data element, its
 manifestations and their occurrences keep separate identities.
 
-`concept:foundIn` links an occurrence to the artifacts in which it was sighted,
-at every resolved granularity, such as a dataset, file, statement template or
-story implementation. It is not functional. Paths and coordinates remain
-literals within those artifacts. `concept:statementPosition` classifies an
-appearance within a statement with the extensible `StatementPosition`
-vocabulary. The four built-in, pairwise distinct positions are parameter,
-projection, graph template and graph pattern. One appearance can have several
-positions. `OccurrenceSightingShape` and `StatementPositionShape` validate
-resource-valued artifacts, documented position IRIs, role separation and an
-identified artifact for every positioned occurrence.
+`data-element:foundIn` links an occurrence to the artifacts in which it was
+sighted, at every resolved granularity, such as a dataset, file, statement
+template or story implementation. It is not functional. Paths and coordinates
+remain literals within those artifacts. `data-element:statementPosition`
+classifies an appearance within a statement with the extensible
+`StatementPosition` vocabulary. The four built-in, pairwise distinct positions
+are parameter, projection, graph template and graph pattern. One appearance can
+have several positions. `OccurrenceSightingShape` and `StatementPositionShape`
+validate resource-valued artifacts, documented position IRIs, role separation
+and an identified artifact for every positioned occurrence.
 
 `ekg-story:expectedUsageRole` maps each position to `StoryInput`, `StoryOutput`
 or `StoryDependent`. The Story Ontology declares the four positions as
 individuals without claiming ownership, so it supplies its mappings when used
 alone as the ontology graph. `StatementPositionUsageRoleShape` rejects a
-position without exactly one role. `UndeclaredConceptUsageShape` warns once per
-implementation, concept and missing role. A dependent expectation applies only
-without input or output evidence for the concept, and any declared usage
-satisfies it. Sightings create no declarations, and the reverse comparison
-remains a diagnostic outside SHACL.
+position without exactly one role. `UndeclaredDataElementUsageShape` warns once
+per implementation, data element and missing role. A dependent expectation
+applies only without input or output evidence for the data element, and any
+declared usage satisfies it. Sightings create no declarations, and the reverse
+comparison remains a diagnostic outside SHACL.
 
 `tests/test_manifestation_sightings.py` covers these constraints, mappings,
 warnings, scoping and the [executable example](manifestation-sightings.md).
@@ -202,38 +202,39 @@ validation, recipient-only and endpoint-only records, both links together,
 multiple targets of the same kind, and literal targets. Unlinked recipients
 and endpoints elsewhere in the graph do not satisfy a record's requirement.
 
-## Story concept-usage model
+## Story data element usage model
 
 The implemented model uses `StoryInput`, `StoryOutput`, and
-`StoryDependent` as subclasses of `StoryConceptUsage`. Specific story
-predicates range over those usage objects and specialize `hasConceptUsage`,
+`StoryDependent` as subclasses of `StoryDataElementUsage`. Specific story
+predicates range over those usage objects and specialize `dataElementUsage`,
 so the reasoner can infer the usage types. Each usage has one owning story and
-references one shared data element concept. A Story Service interprets absent
+references one shared data element. A Story Service interprets absent
 `isMandatory` and `isServerProvided` flags as false. Missing flags remain
 valid; SHACL default annotations do not populate the graph.
 
 The [Story Ontology](../ekgf-story.ttl) declares these classes and predicates,
-OWL ownership and concept cardinalities, disjoint usage roles, and boolean
-input flags. SHACL enforces one owner, one concept, one role, and valid flags.
-Its validators belong to the Story Ontology's shapes graph. The former global
-domain on `concept:hasConcept` is removed: story-specific constraints apply
-to usage objects without narrowing the general Concept property.
+OWL ownership and data element cardinalities, disjoint usage roles, and boolean
+input flags. SHACL enforces one owner, one data element, one role, and valid
+flags. Its validators belong to the Story Ontology's shapes graph. The former
+global domain on `data-element:dataElement` is removed: story-specific
+constraints apply to usage objects without narrowing the general `dataElement`
+property.
 
 Retired `hasInput`, `hasOutput`, `serverProvidedIRI`, `MandatoryParameter`,
 `OptionalParameter`, and `OptionalStoryOutput` declarations are removed and
-their use is rejected by validation. Direct concept links must migrate to
-story-owned usage objects. The [usage guide](story-concept-usages.md) provides
-an executable example and migration instructions, including legacy records
-whose input or output contract needs an explicit decision.
+their use is rejected by validation. Direct data element links must migrate to
+story-owned usage objects. The [usage guide](story-data-element-usages.md)
+provides an executable example and migration instructions, including legacy
+records whose input or output contract needs an explicit decision.
 
-`tests/test_story_concept_usages.py` checks range and subproperty inference,
-usage/concept separation, shared-concept reuse, OWL identity consequences,
-ownership and concept cardinalities, role distinctions, boolean defaults and
-invalid flags, input-role inference from flags, distinct usages of one concept,
-retired vocabulary, general Concept-property behavior, and the complete
-documentation example with a shared template-placeholder manifestation. Tests first
-reproduced the missing axioms and constraints before the migration was
-implemented.
+`tests/test_story_data_element_usages.py` checks range and subproperty
+inference, usage/concept separation, shared data element reuse, OWL identity
+consequences, ownership and data element cardinalities, role distinctions,
+boolean defaults and invalid flags, input-role inference from flags, distinct
+usages of one data element, retired vocabulary, general `dataElement` behavior,
+and the complete documentation example with a shared template-placeholder
+manifestation. Tests first reproduced the missing axioms and constraints before
+the migration was implemented.
 
 ## Story stereotypes
 
@@ -266,17 +267,17 @@ remains; passing its checks is not complete evidence for other such assertions.
 The SPARQL Story Implementation Ontology distinguishes template source from
 the generated SPARQL statement. `StorySPARQLTemplateImplementation` links
 one `StatementTemplate` and one `TemplateRenderer`. Documents identify their
-source language through `concept:templateLanguage`; renderers explicitly
+source language through `data-element:templateLanguage`; renderers explicitly
 declare matching `supportsTemplateLanguage` capabilities. Template text and
 file references are stored on the template document, while native SPARQL
 source fields are rejected on template-based implementations.
 
-The Concept Ontology declares `TemplateLanguage` and requires each
+The Data Element Ontology declares `TemplateLanguage` and requires each
 `TemplateParameterManifestation` to identify a documented language and exact
-token. The shared language property has no global domain, so labeling a
-document does not classify it as a placeholder manifestation. These validators
-belong to each ontology's own shapes graph.
-The Concept `LegacyTemplateManifestationShape` explicitly rejects the retired
+token. The shared language property has no global domain, so labeling a document
+does not classify it as a placeholder manifestation. These validators belong to
+each ontology's own shapes graph. The Data Element
+`LegacyTemplateManifestationShape` explicitly rejects the retired
 `LegraDollarManifestation` type, including instances that also carry the current
 type and language metadata. Removing a class declaration alone does not reject
 its instances under open-world semantics.
@@ -334,7 +335,7 @@ mapping-property semantics, and source-key identities remain separate improvemen
 | Two capability vocabularies | Capability and maturity-model ontologies both define `Capability` with separate IRIs. | Decide whether they represent the same concept, related concepts, or intentionally separate assessment and operational models. |
 | Maturity assessment criteria | The example model declares five numbered levels but no assessment criteria or named maturity stages. | Supply actual criteria and evidence requirements before presenting the example as a complete assessment standard. |
 | Maturity membership | `inModel` is transitive and has a union domain of capability, capability area, level, and pillar. | Explain intended inference across `inArea`, `inPillar`, and model membership; transitivity alone does not provide cross-property inference. |
-| Source occurrence positions | `concept:sourceLine` and `sourceColumn` are integers without an indexing convention. | Choose and document zero-based or one-based positions, with examples. |
+| Source occurrence positions | `data-element:sourceLine` and `sourceColumn` are integers without an indexing convention. | Choose and document zero-based or one-based positions, with examples. |
 | Deletion template positions | The built-in statement positions do not classify terms in SPARQL `DELETE` templates or `DELETE DATA`. | Decide which Story usage role a deleted term implies, then add a position and its `expectedUsageRole` mapping. |
 | SPARQL flavors | SPARQL flavors are classes, while `flavor` is an object property ranging over `SPARQLFlavor`. | Document whether implementations reference flavor instances or use class IRIs with OWL punning. |
 | Empty distinctness assertion | The SPARQL implementation ontology contains `owl:AllDifferent` with an empty member list. | Remove the ineffective axiom or populate an intentional list in a separate model change. |

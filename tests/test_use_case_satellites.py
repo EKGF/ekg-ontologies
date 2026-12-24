@@ -15,13 +15,13 @@ USE_CASE = Namespace(EKGF + "use-case#")
 ANNOTATION = Namespace(EKGF + "annotation#")
 OUTCOME = Namespace(EKGF + "outcome#")
 PERSONA = Namespace(EKGF + "persona#")
-CONCEPT = Namespace(EKGF + "concept#")
+DATA_ELEMENT = Namespace(EKGF + "data-element#")
 STORY = Namespace(EKGF + "story#")
 PROJECT = Namespace("https://example.test/ontology/project#")
 RELATIONSHIP = URIRef("urn:uuid:fa48a552-6f45-4f01-872e-0146622295d6")
-SATELLITES = {"outcome": OUTCOME, "persona": PERSONA, "concept": CONCEPT, "story": STORY}
+SATELLITES = {"outcome": OUTCOME, "persona": PERSONA, "data-element": DATA_ELEMENT, "story": STORY}
 MOVED = {
-    "hasOutcome": OUTCOME, "involvedInUseCase": PERSONA, "usedInUseCase": CONCEPT, "ownsConceptSet": CONCEPT,
+    "hasOutcome": OUTCOME, "involvedInUseCase": PERSONA, "usedInUseCase": DATA_ELEMENT, "ownsDataElementSet": DATA_ELEMENT,
 }
 
 
@@ -103,7 +103,7 @@ class UseCaseSatelliteTests(unittest.TestCase):
             data.add((node, link, EX.caseReview))
         data.add((RELATIONSHIP, OUTCOME.targetOutcome, EX.outcome))
         data.add((EX.reviewer, PERSONA.involvedInUseCase, EX.caseReview))
-        data.add((EX.customer, CONCEPT.usedInUseCase, EX.caseReview))
+        data.add((EX.customer, DATA_ELEMENT.usedInUseCase, EX.caseReview))
         data.add((RELATIONSHIP, OUTCOME.useCase, EX.caseReview))
         expected = {EX.portalRenewal, EX.story, EX.reviewer, EX.customer,
                     RELATIONSHIP}

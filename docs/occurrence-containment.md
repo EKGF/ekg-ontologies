@@ -2,22 +2,22 @@
 
 [Documentation index](../README.md#documentation)
 
-`concept:occursWithin` links an observed manifestation occurrence to another
-occurrence directly containing it in the same source context. For example, a
-column occurrence can appear within a worksheet occurrence. The relationship
-belongs to the [Concept Ontology](../ekgf-concept.ttl).
+`data-element:occursWithin` links an observed manifestation occurrence to
+another occurrence directly containing it in the same source context. For
+example, a column occurrence can appear within a worksheet occurrence. The
+relationship belongs to the [Data Element Ontology](../ekgf-data-element.ttl).
 
 ## Meaning and identity
 
-A DataElementConcept identifies reusable meaning. A ConceptManifestation
-expresses that meaning, and a ManifestationOccurrence records one appearance
-of that expression. Occurrences are disjoint from concepts and manifestations.
+A DataElement identifies reusable meaning. A DataElementManifestation expresses
+that meaning, and a ManifestationOccurrence records one appearance of that
+expression. Occurrences are disjoint from data elements and manifestations.
 
-The same attribute concept can occur in different compound structures. Record
-the context on the occurrence rather than asserting universal containment
-between the concepts or their manifestations. A column token appearing in two
-worksheets has two occurrences, even if both express the same concept through
-one shared manifestation.
+The same attribute data element can occur in different compound structures.
+Record the context on the occurrence rather than asserting universal containment
+between the data elements or their manifestations. A column token appearing in
+two worksheets has two occurrences, even if both express the same data element
+through one shared manifestation.
 
 `occursWithin` is neither functional nor inverse-functional. An occurrence can
 have several direct containers when source analysis establishes those contexts,
@@ -33,61 +33,61 @@ direct containment in its observed structural model.
 ## Example
 
 The worksheet and its identifier column express separate compound and attribute
-concepts. Their occurrences record where the column was found. Save this as
+data elements. Their occurrences record where the column was found. Save this as
 `observations.ttl`:
 
 ```turtle
-@prefix concept: <https://ekgf.org/ontology/concept#> .
+@prefix data-element: <https://ekgf.org/ontology/data-element#> .
 @prefix ex: <https://example.test/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
-ex:recordIdentifierConcept a concept:DataElementConcept ;
+ex:recordIdentifierDataElement a data-element:DataElement ;
     rdfs:label "Record identifier"@en ;
-    concept:hasManifestation ex:identifierColumn .
+    data-element:manifestation ex:identifierColumn .
 
-ex:recordConcept a concept:DataElementConcept ;
+ex:recordDataElement a data-element:DataElement ;
     rdfs:label "Record"@en ;
-    concept:hasManifestation ex:recordsWorksheet .
+    data-element:manifestation ex:recordsWorksheet .
 
-ex:identifierColumn a concept:RawSourceFieldManifestation ;
-    concept:manifestationValue "record_id" .
+ex:identifierColumn a data-element:RawSourceFieldManifestation ;
+    data-element:manifestationValue "record_id" .
 
-ex:recordsWorksheet a concept:TechnicalManifestation ;
-    concept:manifestationResource ex:worksheetResource .
+ex:recordsWorksheet a data-element:TechnicalManifestation ;
+    data-element:manifestationResource ex:worksheetResource .
 
-ex:identifierOccurrence a concept:ManifestationOccurrence ;
-    concept:occurrenceOf ex:identifierColumn ;
-    concept:occursWithin ex:worksheetOccurrence ;
-    concept:sourceSystem ex:recordsSource ;
-    concept:sourcePath "capture/records.xlsx" .
+ex:identifierOccurrence a data-element:ManifestationOccurrence ;
+    data-element:occurrenceOf ex:identifierColumn ;
+    data-element:occursWithin ex:worksheetOccurrence ;
+    data-element:sourceSystem ex:recordsSource ;
+    data-element:sourcePath "capture/records.xlsx" .
 
-ex:worksheetOccurrence a concept:ManifestationOccurrence ;
-    concept:occurrenceOf ex:recordsWorksheet ;
-    concept:sourceSystem ex:recordsSource ;
-    concept:sourcePath "capture/records.xlsx" .
+ex:worksheetOccurrence a data-element:ManifestationOccurrence ;
+    data-element:occurrenceOf ex:recordsWorksheet ;
+    data-element:sourceSystem ex:recordsSource ;
+    data-element:sourcePath "capture/records.xlsx" .
 ```
 
-This query relates the observed attribute concept to the observed compound
-concept, retaining the occurrence identities that supply the context:
+This query relates the observed attribute data element to the observed compound
+data element, retaining the occurrence identities that supply the context:
 
 ```sparql
-PREFIX concept: <https://ekgf.org/ontology/concept#>
+PREFIX data-element: <https://ekgf.org/ontology/data-element#>
 
 SELECT DISTINCT ?attributeOccurrence ?compoundOccurrence
-                ?attributeConcept ?compoundConcept WHERE {
-    ?attributeOccurrence concept:occursWithin ?compoundOccurrence ;
-        concept:occurrenceOf/^concept:hasManifestation
-            ?attributeConcept .
+                ?attributeDataElement ?compoundDataElement WHERE {
+    ?attributeOccurrence data-element:occursWithin ?compoundOccurrence ;
+        data-element:occurrenceOf/^data-element:manifestation
+            ?attributeDataElement .
     ?compoundOccurrence
-        concept:occurrenceOf/^concept:hasManifestation
-            ?compoundConcept .
+        data-element:occurrenceOf/^data-element:manifestation
+            ?compoundDataElement .
 }
 ```
 
-The example returns the identifier concept in the context of the record concept.
-If concept links use specialized preferred-manifestation
+The example returns the identifier data element in the context of the record
+data element. If data element links use specialized preferred-manifestation
 properties, load their schema and apply RDFS inference to expose the general
-`hasManifestation` relationship first.
+`manifestation` relationship first.
 
 ## Source context
 
@@ -111,7 +111,7 @@ conventions.
 
 ## Declarations and observations
 
-A Story's input, output and dependent usages describe its declared concept
+A Story's input, output and dependent usages describe its declared data element
 contract. Occurrences in an implementation describe observed source appearances.
 Neither side is inferred from the other.
 
@@ -119,16 +119,17 @@ An analyzer can compare those sets once it has scoped occurrences to the
 selected implementation and its actual statement or template. A file path and
 line number alone do not establish that scope; `foundIn` links an occurrence to
 the implementation. Include dependent usages when checking whether an observed
-concept was declared; not every internal concept is an input or output.
+data element was declared; not every internal data element is an input or
+output.
 
 `statementPosition` records how an appearance is used within the statement.
 Each position maps to the usage role it leads an analysis to expect, and the
-Story Ontology reports a concept used but not declared in that role as a
+Story Ontology reports a data element used but not declared in that role as a
 warning. See [manifestation sightings](manifestation-sightings.md). The
 expectation is evidence for review; it does not establish or create a declared
 input or output.
 
-A declared concept without a matching observation is a diagnostic requiring
+A declared data element without a matching observation is a diagnostic requiring
 interpretation. It does not alone prove that an input is ignored: harvest
 coverage, indirect use, template rendering and service-side input handling can
 affect what the analyzer observes.
@@ -142,17 +143,17 @@ on data; the occurrence record does not establish that the data satisfies them.
 With the [test dependencies](../README.md#validation) installed, run:
 
 ```sh
-pyshacl -s ekgf-concept.ttl -e ekgf-concept.ttl -i rdfs observations.ttl
+pyshacl -s ekgf-data-element.ttl -e ekgf-data-element.ttl -i rdfs observations.ttl
 ```
 
 `OccurrenceContainmentShape` targets both endpoints, including endpoints without
 explicit types. RDFS inference supplies ManifestationOccurrence types from the
 property's domain and range. With inference disabled, supply those types
-explicitly. Validation rejects literal endpoints, concept or manifestation role
-conflicts, direct self-links and longer cycles. It permits roots, multiple
+explicitly. Validation rejects literal endpoints, data element or manifestation
+role conflicts, direct self-links and longer cycles. It permits roots, multiple
 parents and multiple children.
 
-The validator and its nested constraints belong to the Concept Ontology's
+The validator and its nested constraints belong to the Data Element Ontology's
 shapes graph, the ontology IRI typed `sh:ShapesGraph`.
 
 Validation checks the supplied RDF structure. It does not read files, prove

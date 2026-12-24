@@ -25,6 +25,37 @@ IRIs, so each needs its own decision. Do not add to this list:
 
 `tests/test_naming.py` checks the rule and this list.
 
+## Leave out `has`
+
+Name a link after what it points to:
+
+| Not this | This | Because the value is |
+| --- | --- | --- |
+| `hasDataElement` | `dataElement` | a data element |
+| `hasManifestation` | `manifestation` | a manifestation |
+| `hasInput` | `input` | a story input |
+
+Keep a verb or preposition when it adds meaning, as in `playedBy`, `partOf` and
+`inDataElementSet`.
+
+These older predicates still break the rule. Renaming them changes published
+IRIs, so each needs its own decision. Do not add to this list:
+
+- Artifact Dependency: `hasDependency`
+- Authorization: `hasGroup`, `hasPersona`
+- Communication: `hasDeliveryEvent`, `hasEndpoint`, `hasMembership`
+- File System: `hasAttachment`, `hasVersion`
+- Maturity Model: `hasCapability`
+- Metering: `hasLine`, `hasTab`, `hasTerms`, `hasTotal`, `hasUnitPrice`
+- Outcome: `hasOutcome`
+- Raw Data: `hasColumn`, `hasPart`, `hasView`
+- Specification by Example: `hasDataset`, `hasGraph`, `hasScenario`
+- SPARQL Story Implementation: `hasTemplate`
+- Story: `hasStereoType`
+- Use Case: `hasColor`, `hasStereoType`
+
+`tests/test_naming.py` checks the rule and this list.
+
 ## One direction is enough
 
 Define a link in one direction only. An inverse states the same fact twice:
@@ -37,7 +68,7 @@ SPARQL and SHACL can follow a link backwards without an inverse, for example wit
 `^story:playedBy`. Put the link on the side that depends on the other: a story
 names its persona, and an outcome names its use case.
 
-Some links point the other way, such as `concept:hasManifestation` and
+Some links point the other way, such as `data-element:manifestation` and
 `story:implementedBy`, because that is how existing data uses them. They have no
 inverse either.
 

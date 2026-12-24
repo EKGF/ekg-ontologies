@@ -158,9 +158,9 @@ class StoryStereotypeTests(unittest.TestCase):
         data.add((EX.implementation, STORY.hasStereoType, BUILTINS[0]))
         self.assert_valid(data, False)
         data = Graph()
-        data.add((EX.story, STORY.hasInputConcept, EX.usage))
-        data.add((EX.usage, Namespace("https://ekgf.org/ontology/concept#").hasConcept, EX.concept))
-        data.add((EX.concept, RDF.type, Namespace("https://ekgf.org/ontology/concept#").DataElementConcept))
+        data.add((EX.story, STORY.input, EX.usage))
+        data.add((EX.usage, Namespace("https://ekgf.org/ontology/data-element#").dataElement, EX.data_element))
+        data.add((EX.data_element, RDF.type, Namespace("https://ekgf.org/ontology/data-element#").DataElement))
         data.add((EX.usage, STORY.hasStereoType, BUILTINS[0]))
         self.assert_valid(data, False)
 

@@ -5,7 +5,7 @@
 # build-family discovers these settings as RDF. The website collects images
 # directly from Markdown and does not accept family image collectors.
 # The chapter and the introductory guide use the same four illustrations.
-<https://ekgf.org/ontology/concept#> ga:figure
+<https://ekgf.org/ontology/data-element#> ga:figure
     doc:manifestations, doc:codeScanner, doc:sightings, doc:storyInputs .
 
 doc:manifestations a ga:Figure ; ga:asset doc:manifestationsAsset ; ga:order 1 ;

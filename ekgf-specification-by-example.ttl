@@ -21,10 +21,10 @@
 #    Object Properties
 #################################################################
 
-###  https://ekgf.org/ontology/specification-by-example#conceptValue
-sbe:conceptValue rdf:type owl:ObjectProperty ;
+###  https://ekgf.org/ontology/specification-by-example#dataElementValue
+sbe:dataElementValue rdf:type owl:ObjectProperty ;
     rdfs:domain sbe:StoryRequest ;
-    rdfs:range sbe:ConceptValue .
+    rdfs:range sbe:DataElementValue .
 
 
 ###  https://ekgf.org/ontology/specification-by-example#dataset
@@ -126,7 +126,7 @@ sbe:namedGraph rdf:type owl:DatatypeProperty ;
 
 ###  https://ekgf.org/ontology/specification-by-example#value
 sbe:value rdf:type owl:DatatypeProperty ;
-    rdfs:domain sbe:ConceptValue .
+    rdfs:domain sbe:DataElementValue .
 
 
 #################################################################
@@ -137,11 +137,11 @@ sbe:value rdf:type owl:DatatypeProperty ;
 <http://www.w3.org/ns/dcat#Dataset> rdf:type owl:Class .
 
 
-###  https://ekgf.org/ontology/specification-by-example#ConceptValue
-sbe:ConceptValue rdf:type owl:Class ;
-    rdfs:comment "This is the value for a test concept"@en ;
+###  https://ekgf.org/ontology/specification-by-example#DataElementValue
+sbe:DataElementValue rdf:type owl:Class ;
+    rdfs:comment "This is the value for a test data element"@en ;
     rdfs:label
-        "Concept Value"@en,
+        "Data Element Value"@en,
         "Valor do Conceito"@pt .
 
 
@@ -187,7 +187,7 @@ sbe:StoryRequest rdf:type owl:Class ;
     <http://purl.org/dc/terms/creator> <http://orcid.org/0000-0003-2309-5068> ;
     <http://purl.org/dc/terms/rightsHolder> <urn:uuid:4cdd2ad4-9f4b-4923-b5b5-b48fc94cccfb> , <urn:uuid:c2c98445-9dac-4515-bd06-ce6c5bdace11> , <urn:uuid:6387b30f-8473-4fe0-b8d5-6f4257c1e25f> .
 
-<https://ekgf.org/ontology/specification-by-example#ConceptValue>
+<https://ekgf.org/ontology/specification-by-example#DataElementValue>
     rdfs:isDefinedBy <https://ekgf.org/ontology/specification-by-example#> .
 
 <https://ekgf.org/ontology/specification-by-example#Graph>
@@ -210,9 +210,9 @@ sbe:StoryRequest rdf:type owl:Class ;
 <https://ekgf.org/ontology/specification-by-example#capture>
     rdfs:isDefinedBy <https://ekgf.org/ontology/specification-by-example#> .
 
-<https://ekgf.org/ontology/specification-by-example#conceptValue>
-    rdfs:label "Concept Value"@en ;
-    rdfs:comment "Relates a story request in a scenario to a value supplied for one of the concepts involved in that request."@en ;
+<https://ekgf.org/ontology/specification-by-example#dataElementValue>
+    rdfs:label "Data Element Value"@en ;
+    rdfs:comment "Relates a story request in a scenario to a value supplied for one of the data elements involved in that request."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/specification-by-example#> .
 
 <https://ekgf.org/ontology/specification-by-example#dataset>
@@ -254,7 +254,7 @@ sbe:StoryRequest rdf:type owl:Class ;
 
 <https://ekgf.org/ontology/specification-by-example#value>
     rdfs:label "Value"@en ;
-    rdfs:comment "Contains the literal value represented by a scenario concept-value resource. No literal datatype restriction is declared."@en ;
+    rdfs:comment "Contains the literal value represented by a scenario data element value. No literal datatype restriction is declared."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/specification-by-example#> .
 
 <https://ekgf.org/ontology/specification-by-example#when>

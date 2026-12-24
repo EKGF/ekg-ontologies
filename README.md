@@ -41,18 +41,19 @@ The Data Product Ontology is maintained in the separate
 - [Ontology catalog and prefixes](docs/ontologies.md): all ontologies,
   their preferred prefixes, namespace conventions and SHACL
   declarations.
-- [Understanding concepts](publication/site/concepts.md) follows a customer
-  identifier from a form into Python code and two story templates.
-- [Data element concepts](docs/concepts.md): reusable meanings,
+- [Understanding data elements](publication/site/data-elements.md) follows a
+  customer identifier from a form into Python code and two story templates.
+- [Data elements](docs/data-elements.md): reusable meanings,
   business and technical manifestations, compound constructs and the
   relationship to ISO/IEC 11179.
 - [Manifestation sightings](docs/manifestation-sightings.md): where and how a
-  concept was sighted, statement positions, and concepts used but not declared
-  by a story.
+  data element was sighted, statement positions, and data elements used but not
+  declared by a story.
 - [Occurrence containment](docs/occurrence-containment.md): observed attributes
   within compounds, direct source structure, validation and contextual queries.
-- [Story concept usages](docs/story-concept-usages.md): typed input, output,
-  and dependent usages, ownership, input defaults, validation and migration.
+- [Story data element usages](docs/story-data-element-usages.md): typed input,
+  output, and dependent usages, ownership, input defaults, validation and
+  migration.
 - [Story stereotypes](docs/story-stereotypes.md): extensible primary-purpose
   classifications, independent of implementation technology.
 - [Naming predicates](docs/naming.md): when to use `is`, and how the use case
@@ -124,16 +125,16 @@ The [tests](tests/) check registered identities, references, Commons
 role semantics, namespace declarations, family recognition and
 publication constraints, including publication without families.
 They also check documentation coverage for locally defined named terms and
-ontology headers, data element concept inference, manifestation
+ontology headers, data element inference, manifestation
 separation, class disjointness, lifecycle bindings, and exactly one owning
 story per implementation, including validation of versioned snapshots.
 Occurrence-containment checks cover endpoint roles, identity, multiple
 containers, cycles, ancestor queries and separation of observations from
-Story declarations and shared concepts.
+Story declarations and shared data elements.
 Sighting checks cover artifact and position constraints, position-to-usage
-mappings, warnings for concepts used but not declared, per-implementation
+mappings, warnings for data elements used but not declared, per-implementation
 scoping, and missing mappings.
-Story-usage checks cover role inference, one owner and concept per usage,
+Story-usage checks cover role inference, one owner and data element per usage,
 shared meanings, input flags and defaults, and rejection of retired vocabulary.
 Story-classification checks cover built-in and custom stereotypes, metadata,
 optionality, cardinality, and independence from implementation technology.

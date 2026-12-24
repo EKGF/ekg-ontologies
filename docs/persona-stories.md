@@ -68,10 +68,11 @@ SELECT DISTINCT ?story ?useCase WHERE {
 
 ## Stories are the tools of an agent
 
-If the persona is an agent, such as an AI agent, the query above returns its list
-of tools. The definition of a story describes the tool, its input concepts are the
-parameters, and its output concepts are the result. There is no separate list of
-tools to maintain, and an agent sees only the stories that its persona can play.
+If the persona is an agent, such as an AI agent, the query above returns its
+list of tools. The definition of a story describes the tool, its input data
+elements are the parameters, and its output data elements are the result. There
+is no separate list of tools to maintain, and an agent sees only the stories
+that its persona can play.
 
 ## Involvement follows from stories
 

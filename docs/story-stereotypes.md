@@ -45,8 +45,8 @@ selects a language or processor.
 Stereotypes do not infer `isUpdate`, `isDeletion`, or any execution behavior.
 Those flags keep their separately documented meanings. Flags and implementation
 classes also do not infer stereotypes. Dispatch must use the selected
-implementation and its execution contract, not a classification label.
-The story, its implementation, its concept usages, and the stereotype resource
+implementation and its execution contract, not a classification label. The
+story, its implementation, its data element usages, and the stereotype resource
 have distinct roles; implementations and usages cannot receive story
 classifications. Story and StoryImplementation are declared disjoint.
 
@@ -78,9 +78,9 @@ ex:reconcileRecords story:partOfUseCase ex:recordKeeping ;
 ```
 
 The property's domain infers that the five subjects are Stories. Its range
-infers the stereotype type. The built-in definitions are supplied by the
-Story ontology; the example supplies the custom definition explicitly.
-Stories do not need an implementation or concept usage merely to be classified.
+infers the stereotype type. The built-in definitions are supplied by the Story
+ontology; the example supplies the custom definition explicitly. Stories do not
+need an implementation or data element usage merely to be classified.
 Implementations, when supplied, still require exactly one owning story.
 
 ## Validation

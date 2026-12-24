@@ -1,4 +1,4 @@
-"""Concept vocabulary classes have canonical English display labels."""
+"""Data element vocabulary classes have canonical English display labels."""
 
 from pathlib import Path
 import unittest
@@ -7,12 +7,12 @@ from rdflib import Graph, Literal, Namespace, OWL, RDF, RDFS, URIRef
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CONCEPT = Namespace("https://ekgf.org/ontology/concept#")
+DATA_ELEMENT = Namespace("https://ekgf.org/ontology/data-element#")
 
 CLASS_LABELS = {
-    "DataElementConcept": "Data Element Concept",
-    "ConceptSet": "Concept Set",
-    "ConceptManifestation": "Concept Manifestation",
+    "DataElement": "Data Element",
+    "DataElementSet": "Data Element Set",
+    "DataElementManifestation": "Data Element Manifestation",
     "BusinessTerm": "Business Term",
     "Abbreviation": "Abbreviation",
     "FullSingularBusinessTerm": "Full Singular Business Term",
@@ -50,18 +50,18 @@ CLASS_LABELS = {
 }
 
 
-class ConceptClassLabelTests(unittest.TestCase):
+class DataElementClassLabelTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.ontology = Graph().parse(ROOT / "ekgf-concept.ttl", format="turtle")
+        cls.ontology = Graph().parse(ROOT / "ekgf-data-element.ttl", format="turtle")
 
     def test_all_owned_classes_have_canonical_english_display_labels(self):
         classes = {term for term in self.ontology.subjects(RDF.type, OWL.Class)
-                   if isinstance(term, URIRef) and str(term).startswith(str(CONCEPT))}
-        self.assertEqual(classes, {CONCEPT[name] for name in CLASS_LABELS})
+                   if isinstance(term, URIRef) and str(term).startswith(str(DATA_ELEMENT))}
+        self.assertEqual(classes, {DATA_ELEMENT[name] for name in CLASS_LABELS})
         for name, label in CLASS_LABELS.items():
             with self.subTest(name=name):
-                labels = {value for value in self.ontology.objects(CONCEPT[name], RDFS.label)
+                labels = {value for value in self.ontology.objects(DATA_ELEMENT[name], RDFS.label)
                           if isinstance(value, Literal) and value.language == "en"}
                 self.assertEqual(labels, {Literal(label, lang="en")})
 

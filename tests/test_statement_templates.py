@@ -13,7 +13,7 @@ from story_data import in_use_case
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CONCEPT = Namespace("https://ekgf.org/ontology/concept#")
+DATA_ELEMENT = Namespace("https://ekgf.org/ontology/data-element#")
 STORY = Namespace("https://ekgf.org/ontology/story#")
 SPARQL = Namespace("https://ekgf.org/ontology/story-impl-sparql#")
 EX = Namespace("https://example.test/")
@@ -23,7 +23,7 @@ class StatementTemplateTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.ontology = Graph()
-        for name in ("concept", "story", "story-impl-sparql"):
+        for name in ("data-element", "story", "story-impl-sparql"):
             cls.ontology.parse(ROOT / f"ekgf-{name}.ttl", format="turtle")
 
     def assert_valid(self, data, expected=True, complete=False):
@@ -34,7 +34,7 @@ class StatementTemplateTests(unittest.TestCase):
         self.assertEqual(conforms, expected, report)
 
     def language(self, data, node=EX.language):
-        data.add((node, RDF.type, CONCEPT.TemplateLanguage))
+        data.add((node, RDF.type, DATA_ELEMENT.TemplateLanguage))
         data.add((node, RDFS.label, Literal("Python string.Template syntax", lang="en")))
         data.add((node, RDFS.seeAlso,
                   URIRef("https://docs.python.org/3/library/string.html#template-strings")))
@@ -46,7 +46,7 @@ class StatementTemplateTests(unittest.TestCase):
         data.add((EX.implementation, SPARQL.usesRenderer, EX.renderer))
         data.add((EX.template, SPARQL.templateText,
                   Literal('SELECT ?s WHERE { ?s <https://example.test/id> ${m} }')))
-        data.add((EX.template, CONCEPT.templateLanguage, EX.language))
+        data.add((EX.template, DATA_ELEMENT.templateLanguage, EX.language))
         data.add((EX.renderer, SPARQL.supportsTemplateLanguage, EX.language))
         self.language(data)
         return data
@@ -81,14 +81,14 @@ class StatementTemplateTests(unittest.TestCase):
                 self.assert_valid(data, False)
 
     def test_document_requires_source_and_exactly_one_language(self):
-        for missing in (SPARQL.templateText, CONCEPT.templateLanguage):
+        for missing in (SPARQL.templateText, DATA_ELEMENT.templateLanguage):
             with self.subTest(missing=missing):
                 data = self.fixture()
                 data.remove((EX.template, missing, None))
                 self.assert_valid(data, False)
         data = self.fixture()
         self.language(data, EX.otherLanguage)
-        data.add((EX.template, CONCEPT.templateLanguage, EX.otherLanguage))
+        data.add((EX.template, DATA_ELEMENT.templateLanguage, EX.otherLanguage))
         data.add((EX.renderer, SPARQL.supportsTemplateLanguage, EX.otherLanguage))
         self.assert_valid(data, False)
 
@@ -122,13 +122,13 @@ class StatementTemplateTests(unittest.TestCase):
         self.assert_valid(data)
 
     def test_placeholder_requires_one_documented_language_and_a_token(self):
-        for missing in (None, CONCEPT.templateLanguage, CONCEPT.manifestationValue):
+        for missing in (None, DATA_ELEMENT.templateLanguage, DATA_ELEMENT.manifestationValue):
             with self.subTest(missing=missing):
                 data = Graph()
                 self.language(data)
-                data.add((EX.placeholder, RDF.type, CONCEPT.TemplateParameterManifestation))
-                data.add((EX.placeholder, CONCEPT.templateLanguage, EX.language))
-                data.add((EX.placeholder, CONCEPT.manifestationValue, Literal("${m}")))
+                data.add((EX.placeholder, RDF.type, DATA_ELEMENT.TemplateParameterManifestation))
+                data.add((EX.placeholder, DATA_ELEMENT.templateLanguage, EX.language))
+                data.add((EX.placeholder, DATA_ELEMENT.manifestationValue, Literal("${m}")))
                 if missing is not None:
                     data.remove((EX.placeholder, missing, None))
                 self.assert_valid(data, missing is None)
@@ -138,38 +138,38 @@ class StatementTemplateTests(unittest.TestCase):
             for language in (False, True):
                 with self.subTest(canonical_type=canonical_type, language=language):
                     data = Graph()
-                    data.add((EX.placeholder, RDF.type, CONCEPT.LegraDollarManifestation))
-                    data.add((EX.placeholder, CONCEPT.manifestationValue, Literal("$m")))
+                    data.add((EX.placeholder, RDF.type, DATA_ELEMENT.LegraDollarManifestation))
+                    data.add((EX.placeholder, DATA_ELEMENT.manifestationValue, Literal("$m")))
                     if canonical_type:
-                        data.add((EX.placeholder, RDF.type, CONCEPT.TemplateParameterManifestation))
+                        data.add((EX.placeholder, RDF.type, DATA_ELEMENT.TemplateParameterManifestation))
                     if language:
                         self.language(data)
-                        data.add((EX.placeholder, CONCEPT.templateLanguage, EX.language))
+                        data.add((EX.placeholder, DATA_ELEMENT.templateLanguage, EX.language))
                     self.assert_valid(data, False)
 
     def test_migrated_placeholder_keeps_its_identity_and_requires_a_language(self):
         data = Graph()
-        data.add((EX.concept, CONCEPT.hasManifestation, EX.placeholder))
-        data.add((EX.occurrence, CONCEPT.occurrenceOf, EX.placeholder))
-        data.add((EX.placeholder, RDF.type, CONCEPT.LegraDollarManifestation))
-        data.add((EX.placeholder, CONCEPT.manifestationValue, Literal("$m")))
+        data.add((EX.data_element, DATA_ELEMENT.manifestation, EX.placeholder))
+        data.add((EX.occurrence, DATA_ELEMENT.occurrenceOf, EX.placeholder))
+        data.add((EX.placeholder, RDF.type, DATA_ELEMENT.LegraDollarManifestation))
+        data.add((EX.placeholder, DATA_ELEMENT.manifestationValue, Literal("$m")))
         self.assert_valid(data, False)
 
-        data.remove((EX.placeholder, RDF.type, CONCEPT.LegraDollarManifestation))
-        data.add((EX.placeholder, RDF.type, CONCEPT.TemplateParameterManifestation))
+        data.remove((EX.placeholder, RDF.type, DATA_ELEMENT.LegraDollarManifestation))
+        data.add((EX.placeholder, RDF.type, DATA_ELEMENT.TemplateParameterManifestation))
         self.assert_valid(data, False)
 
         self.language(data)
-        data.add((EX.placeholder, CONCEPT.templateLanguage, EX.language))
+        data.add((EX.placeholder, DATA_ELEMENT.templateLanguage, EX.language))
         self.assert_valid(data)
-        self.assertIn((EX.concept, CONCEPT.hasManifestation, EX.placeholder), data)
-        self.assertIn((EX.occurrence, CONCEPT.occurrenceOf, EX.placeholder), data)
+        self.assertIn((EX.data_element, DATA_ELEMENT.manifestation, EX.placeholder), data)
+        self.assertIn((EX.occurrence, DATA_ELEMENT.occurrenceOf, EX.placeholder), data)
 
     def test_template_language_does_not_type_a_document_as_a_placeholder(self):
         data = self.fixture()
         graph = self.ontology + data
         DeductiveClosure(OWLRL_Semantics).expand(graph)
-        self.assertNotIn((EX.template, RDF.type, CONCEPT.TemplateParameterManifestation), graph)
+        self.assertNotIn((EX.template, RDF.type, DATA_ELEMENT.TemplateParameterManifestation), graph)
 
     def test_template_metadata_passes_standard_shacl_meta_validation(self):
         conforms, _, report = validate(
@@ -179,7 +179,7 @@ class StatementTemplateTests(unittest.TestCase):
         self.assertTrue(conforms, report)
 
     def test_documented_template_metadata_validates_with_all_three_ontologies(self):
-        text = (ROOT / "docs/story-concept-usages.md").read_text()
+        text = (ROOT / "docs/story-data-element-usages.md").read_text()
         example, = re.findall(r"```turtle\n(.*?)```", text, re.DOTALL)
         data = Graph().parse(data=example, format="turtle")
         self.assert_valid(data, complete=True)

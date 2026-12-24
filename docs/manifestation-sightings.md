@@ -2,28 +2,29 @@
 
 [Documentation index](../README.md#documentation)
 
-A data element concept (DEC) is a logical data element with all its various
+A data element is a logical data element with all its various
 forms of physical manifestations and their sightings. The
-[Concept Ontology](../ekgf-concept.ttl) keeps these as three layers:
+[Data Element Ontology](../ekgf-data-element.ttl) keeps these as three layers:
 
 | Layer | Resource | Answers |
 | --- | --- | --- |
-| Meaning | `DataElementConcept` | What does the data element mean? |
-| Manifestation | `ConceptManifestation` | How is it expressed: as a business term, or as one of many kinds of technical term? |
+| Meaning | `DataElement` | What does the data element mean? |
+| Manifestation | `DataElementManifestation` | How is it expressed: as a business term, or as one of many kinds of technical term? |
 | Sighting | `ManifestationOccurrence` | Where was each manifestation observed, and in which statement position? |
 
 Sightings are the evidence of how a logical data element manifests physically.
-The same concept can be a column in one dataset and a placeholder in a story's
-statement template. Both are true facts about where the concept turns up, but
-they are different kinds of appearance.
+The same data element can be a column in one dataset and a placeholder in a
+story's statement template. Both are true facts about where the data element
+turns up, but they are different kinds of appearance.
 
 ## Where: `foundIn`
 
-`concept:foundIn` links a sighting to each artifact in which it was observed:
-a dataset, a dataset file, a statement template, a story implementation, a
-raw-data view or a code file. Record every level that the harvester resolves.
-A placeholder in a template can be found in the template, in the story
-implementation using it, and in the dataset containing the template's file.
+`data-element:foundIn` links a sighting to each artifact in which it was
+observed: a dataset, a dataset file, a statement template, a story
+implementation, a raw-data view or a code file. Record every level that the
+harvester resolves. A placeholder in a template can be found in the template, in
+the story implementation using it, and in the dataset containing the template's
+file.
 
 The values are resources, not paths. Paths, lines and columns remain literals
 that locate the sighting within an artifact. Two sightings with the same path
@@ -36,7 +37,8 @@ resource. Containment between sightings uses
 The manifestation's class records the kind of expression, for example
 `RawSourceFieldManifestation` for a source column or
 `TemplateParameterManifestation` for a template placeholder. Within a query or
-update statement, `concept:statementPosition` records the role of an appearance:
+update statement, `data-element:statementPosition` records the role of an
+appearance:
 
 | Position | Appearance | Expected Story usage |
 | --- | --- | --- |
@@ -65,17 +67,17 @@ Story declarations, they must also map to one usage role through
 ## Used, not declared
 
 The [Story Ontology](../ekgf-story.ttl) maps each position to the usage that
-it leads an analysis to expect. `UndeclaredConceptUsageShape` compares that
+it leads an analysis to expect. `UndeclaredDataElementUsageShape` compares that
 evidence with the usages declared by the implemented story. It reports a
-**warning** per implementation, concept and missing role:
+**warning** per implementation, data element and missing role:
 
-- Parameter evidence without an input usage of the concept.
+- Parameter evidence without an input usage of the data element.
 - Projection or graph-template evidence without an output usage.
-- A concept sighted only in graph patterns, without any declared usage.
+- A data element sighted only in graph patterns, without any declared usage.
   Inputs and outputs also appear in graph patterns, so any declared role
   satisfies this expectation.
 
-The result's focus node is the implementation and its value is the concept.
+The result's focus node is the implementation and its value is the data element.
 Its message names the expected usage class. Sightings outside story
 implementations, for example in a dataset alone, are not compared.
 
@@ -87,14 +89,14 @@ change declared usages.
 
 ## Example
 
-A product-category concept manifests as a column in a catalog extract and as
-a placeholder in a story's statement template. The template
-`SELECT ?product WHERE { ?product ex:inCategory $category }` filters by the
-category. The story declares its product output, but not the category input.
-Save this as `sightings.ttl`:
+A product-category data element manifests as a column in a catalog extract and
+as a placeholder in a story's statement template. The template `SELECT ?product
+WHERE { ?product ex:inCategory $category }` filters by the category. The story
+declares its product output, but not the category input. Save this as
+`sightings.ttl`:
 
 ```turtle
-@prefix concept: <https://ekgf.org/ontology/concept#> .
+@prefix data-element: <https://ekgf.org/ontology/data-element#> .
 @prefix dcat: <http://www.w3.org/ns/dcat#> .
 @prefix story: <https://ekgf.org/ontology/story#> .
 @prefix sparql: <https://ekgf.org/ontology/story-impl-sparql#> .
@@ -103,27 +105,27 @@ Save this as `sightings.ttl`:
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
 # The logical data elements and how they manifest.
-ex:productCategory a concept:DataElementConcept ;
-    concept:preferredBusinessTerm ex:productCategoryTerm ;
-    concept:hasManifestation ex:categoryColumn , ex:categoryPlaceholder .
+ex:productCategory a data-element:DataElement ;
+    data-element:preferredBusinessTerm ex:productCategoryTerm ;
+    data-element:manifestation ex:categoryColumn , ex:categoryPlaceholder .
 
-ex:productCategoryTerm a concept:BusinessTerm ;
+ex:productCategoryTerm a data-element:BusinessTerm ;
     rdfs:label "Product category"@en .
 
-ex:categoryColumn a concept:RawSourceFieldManifestation ;
-    concept:manifestationValue "product_category" .
+ex:categoryColumn a data-element:RawSourceFieldManifestation ;
+    data-element:manifestationValue "product_category" .
 
-ex:categoryPlaceholder a concept:TemplateParameterManifestation ;
-    concept:templateLanguage ex:dollarTemplateLanguage ;
-    concept:manifestationValue "$category" .
+ex:categoryPlaceholder a data-element:TemplateParameterManifestation ;
+    data-element:templateLanguage ex:dollarTemplateLanguage ;
+    data-element:manifestationValue "$category" .
 
-ex:product a concept:DataElementConcept ;
-    concept:hasManifestation ex:productVariable .
+ex:product a data-element:DataElement ;
+    data-element:manifestation ex:productVariable .
 
-ex:productVariable a concept:SPARQLVariableManifestation ;
-    concept:manifestationValue "?product" .
+ex:productVariable a data-element:SPARQLVariableManifestation ;
+    data-element:manifestationValue "?product" .
 
-ex:dollarTemplateLanguage a concept:TemplateLanguage ;
+ex:dollarTemplateLanguage a data-element:TemplateLanguage ;
     rdfs:label "Python string.Template syntax"@en ;
     rdfs:seeAlso <https://docs.python.org/3/library/string.html#template-strings> .
 
@@ -139,7 +141,7 @@ ex:productCatalog a use-case:UseCase ;
 
 ex:listProducts a story:Story ;
     story:partOfUseCase ex:productCatalog ;
-    story:hasOutputConcept [ concept:hasConcept ex:product ] ;
+    story:output [ data-element:dataElement ex:product ] ;
     story:implementedBy ex:listProductsImplementation .
 
 ex:listProductsImplementation
@@ -148,48 +150,48 @@ ex:listProductsImplementation
     sparql:usesRenderer ex:exampleRenderer .
 
 ex:listProductsTemplate a sparql:StatementTemplate ;
-    concept:templateLanguage ex:dollarTemplateLanguage ;
+    data-element:templateLanguage ex:dollarTemplateLanguage ;
     sparql:templateFileName "list-products.rq.template" .
 
 ex:exampleRenderer a sparql:TemplateRenderer ;
     sparql:supportsTemplateLanguage ex:dollarTemplateLanguage .
 
 # Where and how the manifestations were sighted.
-ex:categoryColumnSighting a concept:ManifestationOccurrence ;
-    concept:occurrenceOf ex:categoryColumn ;
-    concept:foundIn ex:catalogExtract ;
-    concept:sourcePath "extracts/catalog.csv" .
+ex:categoryColumnSighting a data-element:ManifestationOccurrence ;
+    data-element:occurrenceOf ex:categoryColumn ;
+    data-element:foundIn ex:catalogExtract ;
+    data-element:sourcePath "extracts/catalog.csv" .
 
-ex:categoryPlaceholderSighting a concept:ManifestationOccurrence ;
-    concept:occurrenceOf ex:categoryPlaceholder ;
-    concept:foundIn ex:listProductsTemplate , ex:listProductsImplementation ,
+ex:categoryPlaceholderSighting a data-element:ManifestationOccurrence ;
+    data-element:occurrenceOf ex:categoryPlaceholder ;
+    data-element:foundIn ex:listProductsTemplate , ex:listProductsImplementation ,
         ex:storyDefinitions ;
-    concept:statementPosition concept:ParameterPosition , concept:GraphPatternPosition ;
-    concept:sourcePath "stories/list-products.rq.template" .
+    data-element:statementPosition data-element:ParameterPosition , data-element:GraphPatternPosition ;
+    data-element:sourcePath "stories/list-products.rq.template" .
 
-ex:productProjectionSighting a concept:ManifestationOccurrence ;
-    concept:occurrenceOf ex:productVariable ;
-    concept:foundIn ex:listProductsTemplate , ex:listProductsImplementation ,
+ex:productProjectionSighting a data-element:ManifestationOccurrence ;
+    data-element:occurrenceOf ex:productVariable ;
+    data-element:foundIn ex:listProductsTemplate , ex:listProductsImplementation ,
         ex:storyDefinitions ;
-    concept:statementPosition concept:ProjectionPosition ;
-    concept:sourcePath "stories/list-products.rq.template" .
+    data-element:statementPosition data-element:ProjectionPosition ;
+    data-element:sourcePath "stories/list-products.rq.template" .
 ```
 
 This query lists the datasets in which the product category was sighted, and
 how it appears in each:
 
 ```sparql
-PREFIX concept: <https://ekgf.org/ontology/concept#>
+PREFIX data-element: <https://ekgf.org/ontology/data-element#>
 PREFIX dcat: <http://www.w3.org/ns/dcat#>
 PREFIX ex: <https://example.test/>
 
 SELECT DISTINCT ?dataset ?how ?position WHERE {
-    ?sighting concept:occurrenceOf ?manifestation ;
-        concept:foundIn ?dataset .
+    ?sighting data-element:occurrenceOf ?manifestation ;
+        data-element:foundIn ?dataset .
     ?dataset a dcat:Dataset .
-    ?manifestation ^concept:hasManifestation ex:productCategory ;
+    ?manifestation ^data-element:manifestation ex:productCategory ;
         a ?how .
-    OPTIONAL { ?sighting concept:statementPosition ?position }
+    OPTIONAL { ?sighting data-element:statementPosition ?position }
 }
 ```
 
@@ -202,10 +204,10 @@ the asserted manifestation class. With RDFS inference, superclasses such as
 ## Validation
 
 With the [test dependencies](../README.md#validation) installed, validate the
-sightings against the Concept Ontology:
+sightings against the Data Element Ontology:
 
 ```sh
-pyshacl -s ekgf-concept.ttl -e ekgf-concept.ttl -i rdfs sightings.ttl
+pyshacl -s ekgf-data-element.ttl -e ekgf-data-element.ttl -i rdfs sightings.ttl
 ```
 
 Then compare them with the Story declarations:
@@ -218,13 +220,13 @@ The second command reports one warning: `ex:productCategory` was sighted in
 `ex:listProductsImplementation` in a position expecting a `StoryInput` usage,
 and `ex:listProducts` declares none. The product output is declared, and
 the category's graph-pattern position adds no dependent expectation, because
-the same concept has input evidence. Add `--allow-warnings` to treat the
+the same data element has input evidence. Add `--allow-warnings` to treat the
 warning as conforming while violations still fail.
 
-`OccurrenceSightingShape` and `StatementPositionShape` belong to the Concept
-Ontology's shapes graph. `StatementPositionUsageRoleShape` and
-`UndeclaredConceptUsageShape` belong to the Story Ontology's shapes graph. The
-first Story shape rejects a position without exactly one expected role, so a
+`OccurrenceSightingShape` and `StatementPositionShape` belong to the Data
+Element Ontology's shapes graph. `StatementPositionUsageRoleShape` and
+`UndeclaredDataElementUsageShape` belong to the Story Ontology's shapes graph.
+The first Story shape rejects a position without exactly one expected role, so a
 missing mapping fails instead of disabling the comparison.
 
 Validation checks the supplied graph. It does not read sources, establish

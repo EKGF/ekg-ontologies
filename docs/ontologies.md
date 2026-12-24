@@ -39,9 +39,9 @@ For example:
 @prefix ekg-story: <https://ekgf.org/ontology/story#> .
 
 ekg-story: annotation:markdownDescription """
-## Concept usage
+## Data element usage
 
-Stories share data element concepts through story-owned usage objects.
+Stories share data elements through story-owned usage objects.
 """@en .
 ```
 
@@ -51,9 +51,9 @@ Documentation coverage accepts either description format.
 
 Descriptions record decisions separately from their implementation in OWL,
 SHACL, and applications. State explicitly when an agreed model still requires
-axiom migration. The [Story](../ekgf-story.ttl) and
-[Story Service](../ekgf-story-service.ttl) ontologies document the implemented
-concept-usage model and the false input-flag defaults applied by Story Services.
+axiom migration. The [Story](../ekgf-story.ttl) and [Story
+Service](../ekgf-story-service.ttl) ontologies document the implemented data
+element usage model and the false input-flag defaults applied by Story Services.
 
 ## Namespaces and prefixes
 
@@ -110,19 +110,18 @@ the ontology IRI without `#`; its declared term namespace retains `#`.
   [stereotypes above and below it, and who can be a root](use-case-stereotypes.md). Everything else
   attaches to a use case from its own ontology; see
   [attaching your own things](attaching-to-use-cases.md).
-- [Story](../ekgf-story.ttl), `ekg-story`: stories, their inputs and
-  outputs, and their implementations. A story is part of exactly one use case
-  (`partOfUseCase`). Optional
-  [story stereotypes](story-stereotypes.md) classify primary purpose through an
-  extensible vocabulary. Typed story-owned usages reference
-  shared concepts; see [concept usages and migration](story-concept-usages.md).
-  `implementedBy` links each implementation to exactly one story;
-  a story can have several implementations. The ontology includes SHACL
-  ownership validation and Markdown migration and snapshot-validation guidance.
-  `expectedUsageRole` maps statement positions to usage roles, and
-  `UndeclaredConceptUsageShape` warns about concepts sighted in an
-  implementation but not declared by its story; see
-  [manifestation sightings](manifestation-sightings.md).
+- [Story](../ekgf-story.ttl), `ekg-story`: stories, their inputs and outputs,
+  and their implementations. A story is part of exactly one use case
+  (`partOfUseCase`). Optional [story stereotypes](story-stereotypes.md) classify
+  primary purpose through an extensible vocabulary. Typed story-owned usages
+  reference shared data elements; see [data element usages and
+  migration](story-data-element-usages.md). `implementedBy` links each
+  implementation to exactly one story; a story can have several implementations.
+  The ontology includes SHACL ownership validation and Markdown migration and
+  snapshot-validation guidance. `expectedUsageRole` maps statement positions to
+  usage roles, and `UndeclaredDataElementUsageShape` warns about data elements
+  sighted in an implementation but not declared by its story; see [manifestation
+  sightings](manifestation-sightings.md).
 - [SPARQL story implementation](../ekgf-story-impl-sparql.ttl),
   `ekg-story-impl-sparql`: native SPARQL implementations and template-based
   implementations that render documents in declared template languages into
@@ -132,18 +131,17 @@ the ontology IRI without `#`; its declared term namespace retains `#`.
 - [Specification by example](../ekgf-specification-by-example.ttl),
   `ekg-sbe`: scenarios that say what a story must do, as given, when
   and then.
-- [Concept](../ekgf-concept.ttl), `ekg-concept`: reusable data element
-  concepts and their business and technical manifestations, including
-  whole classes and shapes. See
-  [concepts and manifestations](concepts.md) for the broader scope
-  of `DataElementConcept` and its relationship to ISO/IEC 11179.
+- [Data element](../ekgf-data-element.ttl), `ekg-data-element`: reusable data
+  elements and their business and technical manifestations, including whole
+  classes and shapes. See [data elements and manifestations](data-elements.md)
+  for the broader scope of `DataElement` and its relationship to ISO/IEC 11179.
   Template-placeholder manifestations identify their documented source language.
-  `taxonomyKind` describes the kind of a SKOS concept scheme, such as a thesaurus.
-  `occursWithin` records direct, acyclic containment between observed
+  `taxonomyKind` describes the kind of a SKOS concept scheme, such as a
+  thesaurus. `occursWithin` records direct, acyclic containment between observed
   occurrences; see [occurrence containment](occurrence-containment.md).
-  `foundIn` and `statementPosition` record where a sighting was found and
-  how it is used within a statement; see
-  [manifestation sightings](manifestation-sightings.md).
+  `foundIn` and `statementPosition` record where a sighting was found and how it
+  is used within a statement; see [manifestation
+  sightings](manifestation-sightings.md).
 - [Persona](../ekgf-persona.ttl), `ekg-persona`: personas that play
   stories, and their identified
   [involvement in use cases](persona-involvement.md). A use case can

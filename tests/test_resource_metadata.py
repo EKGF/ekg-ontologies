@@ -1,4 +1,4 @@
-"""Resource metadata belongs to the Annotation and Concept vocabularies."""
+"""Resource metadata belongs to the Annotation and Data element vocabularies."""
 from pathlib import Path
 import unittest
 from rdflib import Graph, Namespace, RDF, RDFS, URIRef
@@ -6,13 +6,13 @@ from rdflib.namespace import OWL, XSD
 
 ROOT = Path(__file__).resolve().parents[1]
 ANNOTATION = Namespace('https://ekgf.org/ontology/annotation#')
-CONCEPT = Namespace('https://ekgf.org/ontology/concept#')
+DATA_ELEMENT = Namespace('https://ekgf.org/ontology/data-element#')
 
 class ResourceMetadataTests(unittest.TestCase):
     def test_properties_keep_their_datatype_semantics_and_new_ownership(self):
         for filename, prop, ontology in (
             ('ekgf-annotation.ttl', ANNOTATION.slug, URIRef(str(ANNOTATION))),
-            ('ekgf-concept.ttl', CONCEPT.taxonomyKind, URIRef(str(CONCEPT))),
+            ('ekgf-data-element.ttl', DATA_ELEMENT.taxonomyKind, URIRef(str(DATA_ELEMENT))),
         ):
             graph = Graph().parse(ROOT / filename)
             self.assertIn((prop, RDF.type, OWL.DatatypeProperty), graph)

@@ -16,7 +16,7 @@
   ] ;
   owl:imports <https://ekgf.org/ontology/annotation#> , <https://ekgf.org/ontology/lifecycle#> ;
   rdfs:label "Artifact Dependency Ontology"@en ;
-  rdfs:comment "Generic dependency vocabulary for Semantic Modelling artifacts such as OWL ontologies, SHACL shapes graphs, SKOS taxonomies, and concept sets."@en ;
+  rdfs:comment "Generic dependency vocabulary for Semantic Modelling artifacts such as OWL ontologies, SHACL shapes graphs, SKOS taxonomies, and data element sets."@en ;
   annotation:markdownDescription "Separates dependency facts, evidence, and workspace or branch resolution status for Semantic Modelling dependency management."@en .
 
 #################################################################
@@ -26,7 +26,7 @@
 :SemanticArtifact
   rdf:type owl:Class ;
   rdfs:label "Semantic artifact"@en ;
-  rdfs:comment "A Semantic Modelling artifact that can depend on another artifact, including OWL ontologies, SHACL shapes graphs, SKOS taxonomies, concept sets, DCAT datasets and distributions, and data products."@en .
+  rdfs:comment "A Semantic Modelling artifact that can depend on another artifact, including OWL ontologies, SHACL shapes graphs, SKOS taxonomies, data element sets, DCAT datasets and distributions, and data products."@en .
 
 :Dependency
   rdf:type owl:Class ;
@@ -295,7 +295,7 @@
 :TermReferenceDependency
   rdf:type owl:NamedIndividual, :DependencyKind ;
   rdfs:label "Term reference dependency"@en ;
-  rdfs:comment "An implicit dependency derived from a reference to a specific external class, property, shape, concept, or datatype."@en .
+  rdfs:comment "An implicit dependency derived from a reference to a specific external class, property, shape, data element, or datatype."@en .
 
 :ShapeGraphDependency
   rdf:type owl:NamedIndividual, :DependencyKind ;

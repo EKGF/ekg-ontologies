@@ -79,7 +79,7 @@ annotation:sortKey rdf:type owl:DatatypeProperty ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/annotation#> ;
     annotation:markdownDescription """
 A sort key places a resource among its siblings wherever a user interface or
-report lists them: use cases in a tree, concepts in a vocabulary, tabs on a
+report lists them: use cases in a tree, data elements in a vocabulary, tabs on a
 page. Sorting compares the key where a resource has one and its label where it
 does not, so keys compete with the labels themselves.
 

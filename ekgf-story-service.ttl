@@ -343,14 +343,14 @@ dc:date rdf:type owl:AnnotationProperty .
 <https://ekgf.org/ontology/story-service#>
     annotation:markdownDescription """
 A Story Service is an application that executes stories through their
-implementations. The story describes business concept usage; an implementation
+implementations. The story describes business data element usage; an implementation
 binds that usage to technical manifestations such as API names or SPARQL
-variables. Reusing a concept preserves its meaning across implementations.
+variables. Reusing a data element preserves its meaning across implementations.
 
-## Input-concept defaults
+## Input defaults
 
 The story model gives each story its own `StoryInput` usage objects,
-referencing shared data element concepts. On each input usage:
+referencing shared data elements. On each input usage:
 
 | Flag | Meaning when true | Effective value when absent |
 | --- | --- | --- |
@@ -370,13 +370,13 @@ supplied boolean values with a maximum count of one. SHACL Core default-value
 annotations do not populate data, and OWL does not infer false from an
 absent assertion. See [SHACL default values](https://www.w3.org/TR/shacl/#defaultValue).
 
-## Business concepts and technical bindings
+## Business data elements and technical bindings
 
 The [Story Ontology](https://ekgf.org/ontology/story#) declares the common usage
 class, specialized story predicates, input flags, and validation shapes.
-Its input flags describe a particular story's use of a shared concept.
+Its input flags describe a particular story's use of a shared data element.
 This source's `Parameter`, `Result`, and statement properties describe a
-technical statement interface; they do not replace story concept usages or
+technical statement interface; they do not replace story data element usages or
 establish a mapping to a particular execution binding. Variable manifestations
 record technical expressions independently of the mechanism used to supply
 their values.
@@ -393,7 +393,7 @@ not select or certify a template engine.
 The SPARQL Story Implementation Ontology declares
 `StorySPARQLTemplateImplementation`, which selects a template document and
 renderer through `hasTemplate` and `usesRenderer`. The document's
-`concept:templateLanguage` identifies its source language/profile, and the
+`data-element:templateLanguage` identifies its source language/profile, and the
 renderer declares matching `supportsTemplateLanguage` capabilities. The
 placeholder manifestation also identifies its template language. The service
 renders that document into a separate SPARQL statement for each invocation;
@@ -401,7 +401,7 @@ the generated text is parsed before it is sent for execution.
 """@en .
 
 :StoryService annotation:markdownDescription """
-A service application executes stories and applies their input-concept
+A service application executes stories and applies their input-data-element
 requirements. Under the agreed contract, it interprets absent
 `ekg-story:isMandatory` and `ekg-story:isServerProvided` flags as false on the
 story's input usages. The ontology's Markdown description records the full

@@ -25,7 +25,7 @@
         sh:namespace "https://ekgf.org/ontology/artifact-governance#"^^xsd:anyURI
     ] ;
     rdfs:label "Artifact Governance Ontology"@en ;
-    rdfs:comment "Who governs a semantic artifact, which family it belongs to and which policy it follows. One vocabulary for OWL ontologies, SHACL shapes graphs, SKOS taxonomies, concept sets, datasets and data products. Replaces the Ontology Ontology (https://ekgf.org/ontology/ontology#)."@en ;
+    rdfs:comment "Who governs a semantic artifact, which family it belongs to and which policy it follows. One vocabulary for OWL ontologies, SHACL shapes graphs, SKOS taxonomies, data element sets, datasets and data products. Replaces the Ontology Ontology (https://ekgf.org/ontology/ontology#)."@en ;
     owl:imports cmns-cls: ,
                 cmns-dsg: ,
                 cmns-org: ,
