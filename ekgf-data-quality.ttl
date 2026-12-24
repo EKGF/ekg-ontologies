@@ -61,9 +61,9 @@ Tools can define further kinds in their own namespace.
 
 **One input, or several.** When a check reads one distribution, its report is
 linked to that distribution. When a check reads several distributions
-together, its report is linked to the dataset made from them, and that dataset
-names them with `prov:wasDerivedFrom`. A contradiction may only arise from the
-combination, so it does not belong to any one of the distributions.
+together, its report is linked to a dataset that names each of them with
+`dcat:distribution`. A contradiction may only arise from the combination, so it
+does not belong to any one of the distributions.
 
 ## Example
 
@@ -81,20 +81,14 @@ same.
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
 ex:crm a dcat:Distribution ;
-    dcat:downloadURL <https://example.org/files/crm.csv> ;
-    dqv:hasQualityMetadata ex:crm-quality .
+    dcat:downloadURL <https://example.org/files/crm.csv> .
 
 ex:billing a dcat:Distribution ;
     dcat:downloadURL <https://example.org/files/billing.csv> .
 
-ex:customers a dcat:Dataset ;
-    prov:wasDerivedFrom ex:crm , ex:billing ;
-    dqv:hasQualityMetadata ex:customers-quality .
-
-ex:crm-quality a dqv:QualityMetadata .
-ex:customers-quality a dqv:QualityMetadata .
-
 ex:crm-quality {
+    ex:crm-quality a dqv:QualityMetadata .
+    ex:crm dqv:hasQualityMetadata ex:crm-quality .
     ex:crm-report a sh:ValidationReport ;
         sh:conforms false ;
         prov:wasGeneratedBy ex:run-1 ;
@@ -111,6 +105,10 @@ ex:crm-quality {
 }
 
 ex:customers-quality {
+    ex:customers-quality a dqv:QualityMetadata .
+    ex:customers a dcat:Dataset ;
+        dcat:distribution ex:crm , ex:billing ;
+        dqv:hasQualityMetadata ex:customers-quality .
     ex:customers-report a sh:ValidationReport ;
         sh:conforms false ;
         prov:wasGeneratedBy ex:run-2 ;
@@ -128,22 +126,22 @@ ex:customers-quality {
 ```
 
 This query counts all problems of `crm.csv` by group: those of its own
-report, and those of every dataset made from it. Load the ontology together
+report, and those of every check that read it together with others. Load the ontology together
 with the data.
 
 ```sparql
+PREFIX dcat: <http://www.w3.org/ns/dcat#>
 PREFIX dqv: <http://www.w3.org/ns/dqv#>
 PREFIX ex: <https://example.org/>
-PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX sh: <http://www.w3.org/ns/shacl#>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 
-SELECT ?group (COUNT(?result) AS ?problems)
+SELECT ?group (COUNT(DISTINCT ?result) AS ?problems)
 WHERE {
-    ?subject prov:wasDerivedFrom? ex:crm ;
-        dqv:hasQualityMetadata ?quality .
     GRAPH ?quality {
+        ?subject dcat:distribution? ex:crm ;
+            dqv:hasQualityMetadata ?quality .
         ?report sh:result ?result .
         ?result sh:sourceConstraintComponent ?kind .
     }
