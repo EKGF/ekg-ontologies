@@ -196,7 +196,7 @@ Group `ekg-data-quality:CheckLimits`.
 | Kind | What is wrong | OWL 2 RL rules |
 | --- | --- | --- |
 | `UncheckedLiteral` | A literal was not checked against its datatype, for example because it is too large for the memory the check may use. This says nothing about whether the literal is valid. It has no quality dimension, because it is a limit of the check and not a flaw of the data. | – |
-| `StatementWithoutEffect` | An OWL statement had no effect on the result, because none of the rules that the check applied reads it. For example, the rules do not read `owl:hasSelf`, or the check was run without the rules that read `owl:TransitiveProperty`. This says nothing about whether the statement is right. It has no quality dimension, because it is a limit of the check and not a flaw of the data. | – |
+| `StatementWithoutEffect` | An OWL or SHACL statement had no effect on the result, because the check did not use it. For example, none of the rules reads `owl:hasSelf`, the check was run without the rules that read `owl:TransitiveProperty`, or the check did not follow a `sh:shapesGraph` link to other shapes. This says nothing about whether the statement is right. It has no quality dimension, because it is a limit of the check and not a flaw of the data. | – |
 
 ## Your own kinds
 
