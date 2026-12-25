@@ -14,6 +14,7 @@
 @prefix dcat: <http://www.w3.org/ns/dcat#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix dprod: <https://www.omg.org/spec/DPROD/dprod/> .
+@prefix prof: <http://www.w3.org/ns/dx/prof/> .
 @prefix use-case: <https://ekgf.org/ontology/use-case#> .
 @prefix ekg-artgov: <https://ekgf.org/ontology/artifact-governance#> .
 @base <https://ekgf.org/ontology/artifact-governance#> .
@@ -25,7 +26,7 @@
         sh:namespace "https://ekgf.org/ontology/artifact-governance#"^^xsd:anyURI
     ] ;
     rdfs:label "Artifact Governance Ontology"@en ;
-    rdfs:comment "Who governs a semantic artifact, which family it belongs to and which policy it follows. One vocabulary for OWL ontologies, SHACL shapes graphs, SKOS taxonomies, data element sets, datasets and data products. Replaces the Ontology Ontology (https://ekgf.org/ontology/ontology#)."@en ;
+    rdfs:comment "Who governs a semantic artifact, which family it belongs to and which policy it follows. One vocabulary for OWL ontologies, SHACL shapes graphs, SKOS taxonomies, data element sets, datasets and data products. Also which application profiles apply to a use case. Replaces the Ontology Ontology (https://ekgf.org/ontology/ontology#)."@en ;
     owl:imports cmns-cls: ,
                 cmns-dsg: ,
                 cmns-org: ,
@@ -391,6 +392,7 @@ skos:ConceptScheme rdf:type owl:Class .
 dcat:Dataset rdf:type owl:Class .
 dcat:Distribution rdf:type owl:Class .
 dprod:DataProduct rdf:type owl:Class .
+prof:Profile rdf:type owl:Class .
 dcterms:conformsTo rdf:type owl:ObjectProperty .
 
 artgov:appliesToType rdf:type owl:AnnotationProperty ;
@@ -417,6 +419,13 @@ artgov:partOfUseCase rdf:type owl:ObjectProperty ;
     rdfs:range use-case:UseCase ;
     rdfs:label "Part of use case"@en ;
     rdfs:comment "The one use case that owns this artifact, if any. The artifact follows the policy of the nearest authority at or above this use case, unless it names its own policy or authority. An artifact that several branches share belongs to a use case above them all. It has no domain because it applies to every artifact type."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:applicationProfile rdf:type owl:ObjectProperty ;
+    rdfs:domain use-case:UseCase ;
+    rdfs:range prof:Profile ;
+    rdfs:label "Application profile"@en ;
+    rdfs:comment "An application profile that the data of this use case is held to: which rules and vocabularies apply. It also applies to every use case beneath this one. State it once, on the highest use case it applies to."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
 
 artgov:namespaceBaseIri rdf:type owl:DatatypeProperty ;
@@ -918,6 +927,22 @@ artgov:PolicyComplianceShape a sh:NodeShape ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
 
 #################################################################
+#    Application profile validation
+#################################################################
+
+artgov:UseCaseApplicationProfileShape a sh:NodeShape ;
+    sh:targetSubjectsOf artgov:applicationProfile ;
+    sh:class use-case:UseCase ;
+    sh:message "Only a UseCase has an application profile. A dataset or other resource names a standard with dcterms:conformsTo."@en ;
+    sh:property [
+        sh:path artgov:applicationProfile ; sh:nodeKind sh:IRI ; sh:class prof:Profile ;
+        sh:message "An application profile must be a prof:Profile with an IRI."@en
+    ] ;
+    rdfs:label "Use Case Application Profile Shape"@en ;
+    rdfs:comment "Validates that an application profile is stated on a use case and is a prof:Profile with an IRI."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+#################################################################
 #    Module validation
 #################################################################
 
@@ -976,6 +1001,31 @@ artgov:ModuleMembershipShape a sh:NodeShape ;
 #################################################################
 #    Documentation annotations
 #################################################################
+
+artgov:applicationProfile annotation:markdownDescription """
+Links a use case to an application profile, a `prof:Profile` of the W3C Profiles
+Vocabulary. A use case can have several, and several use cases can share one.
+
+The profile also applies to every use case beneath, at any depth. Query
+`partOf*` to find it there:
+
+```sparql
+SELECT DISTINCT ?useCase ?profile ?statedBy WHERE {
+    ?useCase use-case:partOf* ?statedBy .
+    ?statedBy artgov:applicationProfile ?profile .
+}
+```
+
+No axiom copies the profile down the tree. A statement with this property is
+therefore always a direct one, also after OWL reasoning, and `?statedBy` says where
+an inherited profile comes from. Profiles add up: one lower in the tree does not
+replace one from above.
+
+It is not a subproperty of `dcterms:conformsTo`, because the data of the use case is
+held to the profile, not the use case itself. It does not prove that the data passes.
+See the
+[guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/application-profiles.md).
+"""@en .
 
 artgov:Module annotation:markdownDescription """
 Large families organise their artifacts into modules: FIBO has domains such as

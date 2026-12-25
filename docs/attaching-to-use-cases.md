@@ -104,6 +104,8 @@ The limits are:
   several use cases.
 - `data-element:ownsDataElementSet` points from the use case to the data element
   set, so data element sets are not found.
+- `artgov:applicationProfile` points from the use case to the
+  [application profile](application-profiles.md), so profiles are not found.
 
 `attachedTo` says only that there is a link, not that the use case owns the
 satellite. State the specific link in your data, and use `attachedTo` to ask what
