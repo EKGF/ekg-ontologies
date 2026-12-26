@@ -45,6 +45,10 @@ class DataQualityTests(unittest.TestCase):
                 self.assertEqual(set(self.ontology.objects(kind, DQV.inDimension)),
                                  {LDQD.consistency})
 
+    def test_a_malformed_list_is_a_syntax_problem(self):
+        self.assertEqual(set(self.ontology.objects(DQ.MalformedList, DQV.inDimension)),
+                         {LDQD.syntacticValidity})
+
     def test_only_a_limit_of_the_check_has_no_dimension(self):
         self.assertEqual({kind for kind in self.kinds
                           if not list(self.ontology.objects(kind, DQV.inDimension))},

@@ -130,8 +130,8 @@ ORDER BY ?group
 ## Kinds of issue
 
 Each kind is in one group, shown by the headings below. The contradictions
-are in the W3C dimension *consistency*, and undeclared personal data is in
-*security*. `UncheckedLiteral` and `StatementWithoutEffect` have no dimension,
+are in the W3C dimension *consistency*, a malformed list is in *syntactic
+validity*, and undeclared personal data is in *security*. `UncheckedLiteral` and `StatementWithoutEffect` have no dimension,
 because they are limits of the check and not flaws of the data.
 
 A literal with an invalid lexical form, such as `"abc"^^xsd:integer`, is not
@@ -180,6 +180,14 @@ Group `ekg-data-quality:PropertyUse`.
 | `DisjointPropertiesSharePair` | The same two things are related by two properties that exclude each other. For example, A is both the parent and the spouse of B. | [prp-pdw](https://www.w3.org/TR/owl2-profiles/#prp-pdw), [prp-adp](https://www.w3.org/TR/owl2-profiles/#prp-adp) |
 | `DeniedStatementHolds` | A statement is stated or derived, while a negative property assertion says that it is not true. | [prp-npa1](https://www.w3.org/TR/owl2-profiles/#prp-npa1), [prp-npa2](https://www.w3.org/TR/owl2-profiles/#prp-npa2) |
 | `ValueWhereNoneAllowed` | Something has a value for a property that may have none for members of its class, because the maximum is zero. | [cls-maxc1](https://www.w3.org/TR/owl2-profiles/#cls-maxc1), [cls-maxqc1](https://www.w3.org/TR/owl2-profiles/#cls-maxqc1), [cls-maxqc2](https://www.w3.org/TR/owl2-profiles/#cls-maxqc2) |
+
+### Structure of the data
+
+Group `ekg-data-quality:Structure`.
+
+| Kind | What is wrong | OWL 2 RL rules |
+| --- | --- | --- |
+| `MalformedList` | An OWL construct such as `owl:unionOf` or `owl:propertyChainAxiom` needs an RDF list, and the list is broken: an item or the end is missing, a cell has several items or several next cells, or the list leads back into itself. For example, the last cell of a union of classes has no `rdf:rest`. A reasoner cannot tell what the complete list was, so conclusions can be missing. | – |
 
 ### Personal data
 

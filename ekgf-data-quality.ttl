@@ -291,6 +291,12 @@ ekg-data-quality:PropertyUse rdf:type owl:NamedIndividual , ekg-data-quality:Iss
         ekg-data-quality:ValueWhereNoneAllowed ;
     rdfs:isDefinedBy ekg-data-quality: .
 
+ekg-data-quality:Structure rdf:type owl:NamedIndividual , ekg-data-quality:IssueGroup ;
+    rdfs:label "Structure of the data"@en ;
+    rdfs:comment "Statements that together have to form a structure, such as a list, and do not."@en ;
+    skos:member ekg-data-quality:MalformedList ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
 ekg-data-quality:PersonalData rdf:type owl:NamedIndividual , ekg-data-quality:IssueGroup ;
     rdfs:label "Personal data"@en ;
     rdfs:comment "Data about people that the description of the dataset does not mention."@en ;
@@ -424,6 +430,16 @@ ekg-data-quality:ValueWhereNoneAllowed rdf:type owl:NamedIndividual , ekg-data-q
     rdfs:comment "Something has a value for a property that may have none for members of its class, because the maximum is zero."@en ;
     dqv:inDimension ldqd:consistency ;
     ekg-data-quality:inconsistencyRule owl2rl:cls-maxc1 , owl2rl:cls-maxqc1 , owl2rl:cls-maxqc2 ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+#################################################################
+#    Kinds of issue: structure of the data
+#################################################################
+
+ekg-data-quality:MalformedList rdf:type owl:NamedIndividual , ekg-data-quality:IssueKind ;
+    rdfs:label "Malformed list"@en ;
+    rdfs:comment "An OWL construct such as owl:unionOf or owl:propertyChainAxiom needs an RDF list, and the list is broken: an item or the end is missing, a cell has several items or several next cells, or the list leads back into itself. For example, the last cell of a union of classes has no rdf:rest. A reasoner cannot tell what the complete list was, so conclusions can be missing."@en ;
+    dqv:inDimension ldqd:syntacticValidity ;
     rdfs:isDefinedBy ekg-data-quality: .
 
 #################################################################
