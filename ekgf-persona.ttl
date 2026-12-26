@@ -60,7 +60,7 @@ persona: rdf:type owl:Ontology ;
                 rdfs:domain :Persona ;
                 rdfs:range use-case:UseCase ;
                 rdfs:label "involved in use case"@en ;
-                rdfs:comment "This persona is involved in the given use case"@en ;
+                rdfs:comment "This persona takes part in the given use case, or has a role in the background of it. It is the short form of a use case involvement, and a reasoner derives it from the involvement and from the stories that the persona plays."@en ;
                 <http://purl.org/dc/elements/1.1/date> "2020-04-08T00:01:05Z"^^xsd:dateTime ;
                 rdfs:isDefinedBy <https://ekgf.org/ontology/persona#> .
 
@@ -71,7 +71,7 @@ persona: rdf:type owl:Ontology ;
     rdfs:domain :Persona ;
     rdfs:range use-case:UseCase ;
     rdfs:label "part of use case"@en ;
-    rdfs:comment "The one use case that owns this persona, if any. The persona is available in that use case and in every use case below it, and is deleted with its owner. It does not say that the persona is involved in the use case."@en ;
+    rdfs:comment "The one use case that owns this persona, if any. The persona is available in that use case and in every use case below it, and is deleted with its owner. It says nothing about involvement: a persona can be involved in other use cases, and need not be involved in this one."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/persona#> .
 
 
@@ -126,7 +126,7 @@ persona: rdf:type owl:Ontology ;
 :UseCaseInvolvement rdf:type owl:Class ;
     owl:disjointWith :Persona , use-case:UseCase ;
     rdfs:label "Use Case Involvement"@en ;
-    rdfs:comment "The involvement of one persona in one use case, as a resource with its own IRI. Other datasets refer to it to add details, such as the security role the persona has in that use case."@en ;
+    rdfs:comment "The involvement of one persona in one use case, and the main link between the two. The persona really takes part in the use case, normally by playing its stories, or has a role in the background, such as giving an approval. It has its own IRI, so that other datasets can add details, such as the security role of the persona in that use case."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/persona#> .
 
 
@@ -233,22 +233,44 @@ persona: rdf:type owl:Ontology ;
     sh:targetClass :UseCaseInvolvement ;
     sh:targetSubjectsOf :useCase , :involvedPersona ;
     sh:path :involvedPersona ;
-    sh:minCount 1 ; sh:maxCount 1 ;
+    sh:maxCount 1 ;
     sh:nodeKind sh:IRI ; sh:class :Persona ;
-    sh:message "An involvement must have a single persona, given as the IRI of a Persona."@en ;
+    sh:message "An involvement can only have a single persona, given as the IRI of a Persona."@en ;
     rdfs:label "Use Case Involvement Single Persona Shape"@en ;
-    rdfs:comment "An involvement must have a single persona."@en ;
+    rdfs:comment "An involvement can only have a single persona, which is a resource of the right kind."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/persona#> .
+
+:UseCaseInvolvementMissingPersonaShape a sh:PropertyShape ;
+    sh:targetClass :UseCaseInvolvement ;
+    sh:targetSubjectsOf :useCase , :involvedPersona ;
+    sh:path :involvedPersona ;
+    sh:minCount 1 ;
+    sh:severity sh:Warning ;
+    sh:message "This involvement does not say which persona it is about. State it with involvedPersona."@en ;
+    rdfs:label "Use Case Involvement Missing Persona Shape"@en ;
+    rdfs:comment "Warns about an involvement without a persona, which is accepted while the data is incomplete."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/persona#> .
 
 :UseCaseInvolvementSingleUseCaseShape a sh:PropertyShape ;
     sh:targetClass :UseCaseInvolvement ;
     sh:targetSubjectsOf :useCase , :involvedPersona ;
     sh:path :useCase ;
-    sh:minCount 1 ; sh:maxCount 1 ;
+    sh:maxCount 1 ;
     sh:nodeKind sh:IRI ; sh:class use-case:UseCase ;
-    sh:message "An involvement must have a single use case, given as the IRI of a UseCase."@en ;
+    sh:message "An involvement can only have a single use case, given as the IRI of a UseCase."@en ;
     rdfs:label "Use Case Involvement Single Use Case Shape"@en ;
-    rdfs:comment "An involvement must have a single use case."@en ;
+    rdfs:comment "An involvement can only have a single use case, which is a resource of the right kind."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/persona#> .
+
+:UseCaseInvolvementMissingUseCaseShape a sh:PropertyShape ;
+    sh:targetClass :UseCaseInvolvement ;
+    sh:targetSubjectsOf :useCase , :involvedPersona ;
+    sh:path :useCase ;
+    sh:minCount 1 ;
+    sh:severity sh:Warning ;
+    sh:message "This involvement does not say which use case it is about. State it with useCase."@en ;
+    rdfs:label "Use Case Involvement Missing Use Case Shape"@en ;
+    rdfs:comment "Warns about an involvement without a use case, which is accepted while the data is incomplete."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/persona#> .
 
 #################################################################
@@ -272,18 +294,28 @@ Highly reusable, generic personas bubble up the tree this way.
 """@en .
 
 :UseCaseInvolvement annotation:markdownDescription """
-Use an involvement when something must be said about one persona in one use case.
-The link `involvedInUseCase` only says that the persona is involved, and has no
-place for more. A reasoner derives it from the involvement; it never derives an
-involvement from it.
+An involvement says that a persona really takes part in a use case. It is the main
+link between the two.
+
+- **Stories are the normal reason.** The persona plays stories of the use case.
+- **Some stakeholders stay in the background.** They play no story and do not use the
+  system, but they do have a role, such as someone who is asked for an approval in a
+  workflow, or an accountable director. Record them with an involvement too, and say
+  why they are involved in its `rdfs:comment`.
+
+Ownership is a different matter. `partOfUseCase` only says which use case owns the
+persona.
 
 An involvement has an IRI because other datasets refer to it. Security roles are
 the main example. The role a persona has in a use case depends on the deployment,
 so it belongs in neither this ontology nor the Use Case Ontology. State it in a
 deployment dataset, with your own property, on the IRI of the involvement.
 
-A persona who plays a story is also related to the use case of that story. That
-does not create an involvement. The
+A reasoner derives the short form `involvedInUseCase` from an involvement, and from
+the stories a persona plays. It cannot create the involvement itself. Data without
+it is accepted, and the shape `MissingUseCaseInvolvementShape` of the Story Ontology
+reports it. The
 [guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/persona-involvement.md)
-has an example and a query that finds the personas and use cases without one.
+has examples, all exceptions that are reported, and a query that creates the missing
+involvements.
 """@en .
