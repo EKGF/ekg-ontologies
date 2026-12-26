@@ -44,7 +44,7 @@ class DataElementTests(unittest.TestCase):
         retired = {"DataElementConcept", "ConceptManifestation", "ConceptSet", "hasConcept", "hasManifestation",
                    "inConceptSet", "ownsConceptSet", "StoryConceptUsage", "hasConceptUsage", "hasInputConcept",
                    "hasOutputConcept", "hasDependentConcept", "ConceptValue", "conceptValue"}
-        for path in sorted(ROOT.rglob("*.ttl")):
+        for path in sorted(set(ROOT.rglob("*.ttl")) - {ROOT / "dataset/retired-iris.ttl"}):
             with self.subTest(path=path.relative_to(ROOT)):
                 terms = {str(term) for triple in Graph().parse(path, format="turtle") for term in triple
                          if isinstance(term, URIRef) and str(term).startswith("https://ekgf.org/ontology/")}

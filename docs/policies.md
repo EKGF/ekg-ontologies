@@ -96,6 +96,7 @@ has one namespace, so it cannot satisfy two different ones. The
 | `nameStyle` | How the name after the base is written |
 | `namespaceSeparator` | `#`, `/` or, for a URN, `:` |
 | `artifactIriIncludesSeparator` | Whether the IRI of the artifact ends with the separator |
+| `keepsReleasedIris` | Whether a released IRI may only disappear if it is recorded as retired |
 | `prefixStart` | What the declared prefix starts with |
 | `classNameStyle`, `propertyNameStyle` | How the terms of an ontology are written |
 | `requiredAnnotation` | A property that the artifact needs |
@@ -108,7 +109,8 @@ The terms of an artifact are those that name it with `rdfs:isDefinedBy`.
 `KebabCase`, `PascalCase`, `CamelCase` and `SnakeCase` are built in. An authority
 can define its own `artgov:NameStyle` with a pattern.
 
-SHACL cannot check `owlProfile`. Use an OWL profile validator for that rule.
+SHACL cannot check two of these rules. For `owlProfile`, use an OWL profile
+validator. For `keepsReleasedIris`, use the check of [IRI stability](iri-stability.md).
 
 ## Which policy applies
 

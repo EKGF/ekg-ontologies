@@ -19,6 +19,7 @@
     artgov:nameStyle artgov:KebabCase ;
     artgov:namespaceSeparator "#" ;
     artgov:artifactIriIncludesSeparator true ;
+    artgov:keepsReleasedIris true ;
     artgov:prefixStart "ekg-" ;
     artgov:classNameStyle artgov:PascalCase ;
     artgov:propertyNameStyle artgov:CamelCase ;

@@ -1,0 +1,257 @@
+@prefix artgov: <https://ekgf.org/ontology/artifact-governance#> .
+
+#
+# The IRIs that an EKGF release contained and that no longer exist.
+# docs/iri-stability.md says when and how to add one.
+#
+
+# ── concept ─────────────────────────────────────────────────
+
+<https://ekgf.org/ontology/concept#>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#> .
+<https://ekgf.org/ontology/concept#Abbreviation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#Abbreviation> .
+<https://ekgf.org/ontology/concept#BusinessTerm>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#BusinessTerm> .
+<https://ekgf.org/ontology/concept#ConceptManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#DataElementManifestation> .
+<https://ekgf.org/ontology/concept#ConceptSet>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#DataElementSet> .
+<https://ekgf.org/ontology/concept#CypherIdentifierManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#CypherIdentifierManifestation> .
+<https://ekgf.org/ontology/concept#DataElementConcept>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#DataElement> .
+<https://ekgf.org/ontology/concept#Description>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#Description> .
+<https://ekgf.org/ontology/concept#FullPluralBusinessTerm>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#FullPluralBusinessTerm> .
+<https://ekgf.org/ontology/concept#FullSingularBusinessTerm>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#FullSingularBusinessTerm> .
+<https://ekgf.org/ontology/concept#GraphPatternPosition>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#GraphPatternPosition> .
+<https://ekgf.org/ontology/concept#GraphTemplatePosition>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#GraphTemplatePosition> .
+<https://ekgf.org/ontology/concept#JSONFieldManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#JSONFieldManifestation> .
+<https://ekgf.org/ontology/concept#JavaIdentifierManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#JavaIdentifierManifestation> .
+<https://ekgf.org/ontology/concept#JavaScriptIdentifierManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#JavaScriptIdentifierManifestation> .
+<https://ekgf.org/ontology/concept#LegacyTemplateManifestationShape>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#LegacyTemplateManifestationShape> .
+<https://ekgf.org/ontology/concept#LiteralDatatypeManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#LiteralDatatypeManifestation> .
+<https://ekgf.org/ontology/concept#ManifestationOccurrence>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#ManifestationOccurrence> .
+<https://ekgf.org/ontology/concept#OWLAxiomManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#OWLAxiomManifestation> .
+<https://ekgf.org/ontology/concept#OWLClassManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#OWLClassManifestation> .
+<https://ekgf.org/ontology/concept#OWLNamedIndividualManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#OWLNamedIndividualManifestation> .
+<https://ekgf.org/ontology/concept#OWLPropertyManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#OWLPropertyManifestation> .
+<https://ekgf.org/ontology/concept#OccurrenceContainmentShape>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#OccurrenceContainmentShape> .
+<https://ekgf.org/ontology/concept#OccurrenceSightingShape>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#OccurrenceSightingShape> .
+<https://ekgf.org/ontology/concept#ParameterPosition>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#ParameterPosition> .
+<https://ekgf.org/ontology/concept#ProjectionPosition>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#ProjectionPosition> .
+<https://ekgf.org/ontology/concept#PythonIdentifierManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#PythonIdentifierManifestation> .
+<https://ekgf.org/ontology/concept#RDFPredicateManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#RDFPredicateManifestation> .
+<https://ekgf.org/ontology/concept#RDFSClassManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#RDFSClassManifestation> .
+<https://ekgf.org/ontology/concept#RawSourceFieldManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#RawSourceFieldManifestation> .
+<https://ekgf.org/ontology/concept#SHACLShapeManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#SHACLShapeManifestation> .
+<https://ekgf.org/ontology/concept#SHACLShapeSetManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#SHACLShapeSetManifestation> .
+<https://ekgf.org/ontology/concept#SKOSConceptManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#SKOSConceptManifestation> .
+<https://ekgf.org/ontology/concept#SKOSConceptSchemeManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#SKOSConceptSchemeManifestation> .
+<https://ekgf.org/ontology/concept#SPARQLResultColumnManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#SPARQLResultColumnManifestation> .
+<https://ekgf.org/ontology/concept#SPARQLVariableManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#SPARQLVariableManifestation> .
+<https://ekgf.org/ontology/concept#SQLColumnManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#SQLColumnManifestation> .
+<https://ekgf.org/ontology/concept#SQLTableManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#SQLTableManifestation> .
+<https://ekgf.org/ontology/concept#SourceCodeIdentifierManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#SourceCodeIdentifierManifestation> .
+<https://ekgf.org/ontology/concept#StatementPosition>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#StatementPosition> .
+<https://ekgf.org/ontology/concept#StatementPositionShape>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#StatementPositionShape> .
+<https://ekgf.org/ontology/concept#Tagline>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#Tagline> .
+<https://ekgf.org/ontology/concept#TechnicalManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#TechnicalManifestation> .
+<https://ekgf.org/ontology/concept#TemplateLanguage>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#TemplateLanguage> .
+<https://ekgf.org/ontology/concept#TemplateLanguageShape>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#TemplateLanguageShape> .
+<https://ekgf.org/ontology/concept#TemplateParameterManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#TemplateParameterManifestation> .
+<https://ekgf.org/ontology/concept#TemplateParameterManifestationShape>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#TemplateParameterManifestationShape> .
+<https://ekgf.org/ontology/concept#URIParameterManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#URIParameterManifestation> .
+<https://ekgf.org/ontology/concept#concept>
+    artgov:retirementNote "Follow https://ekgf.org/ontology/data-element#manifestation backwards."@en .
+<https://ekgf.org/ontology/concept#foundIn>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#foundIn> .
+<https://ekgf.org/ontology/concept#hasConcept>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#dataElement> .
+<https://ekgf.org/ontology/concept#hasManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#manifestation> .
+<https://ekgf.org/ontology/concept#inConceptSet>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#inDataElementSet> .
+<https://ekgf.org/ontology/concept#manifestationResource>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#manifestationResource> .
+<https://ekgf.org/ontology/concept#manifestationValue>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#manifestationValue> .
+<https://ekgf.org/ontology/concept#occurrenceOf>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#occurrenceOf> .
+<https://ekgf.org/ontology/concept#occursWithin>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#occursWithin> .
+<https://ekgf.org/ontology/concept#ownsConceptSet>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#ownsDataElementSet> .
+<https://ekgf.org/ontology/concept#preferredBusinessTerm>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#preferredBusinessTerm> .
+<https://ekgf.org/ontology/concept#preferredManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#preferredManifestation> .
+<https://ekgf.org/ontology/concept#preferredQueryParameterManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#preferredQueryParameterManifestation> .
+<https://ekgf.org/ontology/concept#preferredResultColumnManifestation>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#preferredResultColumnManifestation> .
+<https://ekgf.org/ontology/concept#sourceColumn>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#sourceColumn> .
+<https://ekgf.org/ontology/concept#sourceCommit>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#sourceCommit> .
+<https://ekgf.org/ontology/concept#sourceLine>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#sourceLine> .
+<https://ekgf.org/ontology/concept#sourcePath>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#sourcePath> .
+<https://ekgf.org/ontology/concept#sourceRepository>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#sourceRepository> .
+<https://ekgf.org/ontology/concept#sourceSystem>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#sourceSystem> .
+<https://ekgf.org/ontology/concept#statementPosition>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#statementPosition> .
+<https://ekgf.org/ontology/concept#taxonomyKind>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#taxonomyKind> .
+<https://ekgf.org/ontology/concept#templateLanguage>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#templateLanguage> .
+<https://ekgf.org/ontology/concept#usedInUseCase>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#usedInUseCase> .
+<https://ekgf.org/ontology/concept#usesConcept>
+    artgov:retirementNote "Follow https://ekgf.org/ontology/data-element#usedInUseCase backwards."@en .
+
+# ── ekgf-maturity-model ─────────────────────────────────────
+
+<https://ekgf.org/ontology/ekgf-maturity-model>
+    artgov:renamedTo <https://ekgf.org/ontology/ekgf-maturity-model#> .
+<https://ekgf.org/ontology/ekgf-maturity-model#hasLevel>
+    artgov:retirementNote "Follow https://ekgf.org/ontology/ekgf-maturity-model#levelInModel backwards."@en .
+<https://ekgf.org/ontology/ekgf-maturity-model#hasPillar>
+    artgov:retirementNote "Follow https://ekgf.org/ontology/ekgf-maturity-model#pillarInModel backwards."@en .
+
+# ── outcome ─────────────────────────────────────────────────
+
+<https://ekgf.org/ontology/outcome#outcomeLink>
+    artgov:retirementNote "Follow https://ekgf.org/ontology/outcome#useCase backwards."@en .
+
+# ── persona ─────────────────────────────────────────────────
+
+<https://ekgf.org/ontology/persona#hasInvolvement>
+    artgov:retirementNote "Follow https://ekgf.org/ontology/persona#useCase backwards."@en .
+<https://ekgf.org/ontology/persona#involvesPersona>
+    artgov:retirementNote "Follow https://ekgf.org/ontology/persona#involvedInUseCase backwards."@en .
+
+# ── raw ─────────────────────────────────────────────────────
+
+<https://ekgf.org/ontology/raw#25pct>
+    artgov:renamedTo <https://ekgf.org/ontology/raw#percentile25> .
+<https://ekgf.org/ontology/raw#50pct>
+    artgov:renamedTo <https://ekgf.org/ontology/raw#percentile50> .
+<https://ekgf.org/ontology/raw#75pct>
+    artgov:renamedTo <https://ekgf.org/ontology/raw#percentile75> .
+<https://ekgf.org/ontology/raw#isColumnInView>
+    artgov:retirementNote "Follow https://ekgf.org/ontology/raw#hasColumn backwards."@en .
+<https://ekgf.org/ontology/raw#isViewIn>
+    artgov:retirementNote "Follow https://ekgf.org/ontology/raw#hasView backwards."@en .
+
+# ── specification-by-example ────────────────────────────────
+
+<https://ekgf.org/ontology/specification-by-example#ConceptValue>
+    artgov:renamedTo <https://ekgf.org/ontology/specification-by-example#DataElementValue> .
+<https://ekgf.org/ontology/specification-by-example#conceptValue>
+    artgov:renamedTo <https://ekgf.org/ontology/specification-by-example#dataElementValue> .
+<https://ekgf.org/ontology/specification-by-example#isDependedOnInState>
+    artgov:retirementNote "Follow https://ekgf.org/ontology/specification-by-example#dataset backwards."@en .
+<https://ekgf.org/ontology/specification-by-example#isGivenStateOf>
+    artgov:retirementNote "Follow https://ekgf.org/ontology/specification-by-example#given backwards."@en .
+<https://ekgf.org/ontology/specification-by-example#isGraphInState>
+    artgov:retirementNote "Follow https://ekgf.org/ontology/specification-by-example#hasGraph backwards."@en .
+<https://ekgf.org/ontology/specification-by-example#isUsedInGraph>
+    artgov:retirementNote "Follow https://ekgf.org/ontology/specification-by-example#hasDataset backwards."@en .
+<https://ekgf.org/ontology/specification-by-example#storyParametersForScenario>
+    artgov:retirementNote "Follow https://ekgf.org/ontology/specification-by-example#when backwards."@en .
+<https://ekgf.org/ontology/specification-by-example#validates>
+    artgov:retirementNote "Follow https://ekgf.org/ontology/specification-by-example#hasScenario backwards."@en .
+
+# ── story ───────────────────────────────────────────────────
+
+<https://ekgf.org/ontology/story#LegacyConceptUsageShape>
+    artgov:renamedTo <https://ekgf.org/ontology/story#LegacyDataElementUsageShape> .
+<https://ekgf.org/ontology/story#StoryConceptUsage>
+    artgov:renamedTo <https://ekgf.org/ontology/story#StoryDataElementUsage> .
+<https://ekgf.org/ontology/story#StoryConceptUsageShape>
+    artgov:renamedTo <https://ekgf.org/ontology/story#StoryDataElementUsageShape> .
+<https://ekgf.org/ontology/story#StoryStereoTypeTransformationRule>
+    artgov:renamedTo <https://ekgf.org/ontology/story#StoryStereoTypeTransformation> .
+<https://ekgf.org/ontology/story#UndeclaredConceptUsageShape>
+    artgov:renamedTo <https://ekgf.org/ontology/story#UndeclaredDataElementUsageShape> .
+<https://ekgf.org/ontology/story#hasConceptUsage>
+    artgov:renamedTo <https://ekgf.org/ontology/story#dataElementUsage> .
+<https://ekgf.org/ontology/story#hasDependentConcept>
+    artgov:renamedTo <https://ekgf.org/ontology/story#dependent> .
+<https://ekgf.org/ontology/story#hasInputConcept>
+    artgov:renamedTo <https://ekgf.org/ontology/story#input> .
+<https://ekgf.org/ontology/story#hasOutputConcept>
+    artgov:renamedTo <https://ekgf.org/ontology/story#output> .
+<https://ekgf.org/ontology/story#implementationOf>
+    artgov:retirementNote "Follow https://ekgf.org/ontology/story#implementedBy backwards."@en .
+
+# ── story-service ───────────────────────────────────────────
+
+<https://ekgf.org/ontology/story-service#hasParameter>
+    artgov:retirementNote "Follow https://ekgf.org/ontology/story-service#parameterFor backwards."@en .
+
+# ── use-case ────────────────────────────────────────────────
+
+<https://ekgf.org/ontology/use-case#hasOutcome>
+    artgov:renamedTo <https://ekgf.org/ontology/outcome#hasOutcome> .
+<https://ekgf.org/ontology/use-case#involvesPersona>
+    artgov:retirementNote "Follow https://ekgf.org/ontology/persona#involvedInUseCase backwards."@en .
+<https://ekgf.org/ontology/use-case#isInvolvedInUseCase>
+    artgov:renamedTo <https://ekgf.org/ontology/persona#involvedInUseCase> .
+<https://ekgf.org/ontology/use-case#isPartOf>
+    artgov:renamedTo <https://ekgf.org/ontology/use-case#partOf> .
+<https://ekgf.org/ontology/use-case#isUsedIn>
+    artgov:renamedTo <https://ekgf.org/ontology/use-case#usedIn> .
+<https://ekgf.org/ontology/use-case#isUsedInUseCase>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#usedInUseCase> .
+<https://ekgf.org/ontology/use-case#outcomeLink>
+    artgov:retirementNote "Follow https://ekgf.org/ontology/outcome#useCase backwards."@en .
+<https://ekgf.org/ontology/use-case#ownsConceptSet>
+    artgov:renamedTo <https://ekgf.org/ontology/data-element#ownsDataElementSet> .
+<https://ekgf.org/ontology/use-case#usesConcept>
+    artgov:retirementNote "Follow https://ekgf.org/ontology/data-element#usedInUseCase backwards."@en .

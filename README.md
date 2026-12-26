@@ -86,6 +86,8 @@ The Data Product Ontology is maintained in the separate
   authority sets for names, annotations and licenses, and how to check them.
 - [Application profiles of a use case](docs/application-profiles.md): which rules and
   vocabularies the data of a use case is held to, and how use cases beneath inherit them.
+- [IRI stability](docs/iri-stability.md): how to rename or remove a released IRI,
+  and how to find its new name.
 - [Publication, releases and approvals](docs/publication.md): family
   or artifact scopes, versioned releases, approval records and SHACL
   validation.
@@ -103,6 +105,8 @@ references to an authority, organization, family or artifact.
   that play authority roles or host their communities.
 - [Families](dataset/well-known-families.ttl): optional groupings of
   artifacts, such as FIBO, and their recognition prefixes.
+- [Retired IRIs](dataset/retired-iris.ttl): the released IRIs that no longer
+  exist, and what replaces them.
 - [Policies](dataset/well-known-policies.ttl): the rules that authorities
   set for their own artifacts.
 - [Lifecycles](dataset/well-known-lifecycles.ttl): reusable lifecycles,
