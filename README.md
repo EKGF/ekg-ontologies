@@ -126,9 +126,12 @@ repository, install the test dependencies and run the tests:
 python3 -m venv ../ekg-ontologies-venv
 source ../ekg-ontologies-venv/bin/activate
 python3 -m pip install -r requirements-test.txt
-python3 -B -m unittest discover -s tests -v
+python3 -B scripts/run_tests.py
 git diff --check
 ```
+
+Every pull request runs the same tests. To run one module, use
+`python3 -B -m unittest discover -s tests -p test_naming.py -v`.
 
 The [tests](tests/) check registered identities, references, Commons
 role semantics, namespace declarations, family recognition and

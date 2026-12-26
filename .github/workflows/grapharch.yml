@@ -12,19 +12,26 @@ concurrency:
   group: ontology-pages-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  reference:
+  tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # the check of released IRIs needs the release tags
-      - name: Check that no released IRI disappears without a record
+      - name: Install the test dependencies
         run: |
-          python3 -m venv "$RUNNER_TEMP/checks" || exit 1
-          "$RUNNER_TEMP/checks/bin/python3" -m pip install --quiet -r requirements-test.txt || exit 1
-          "$RUNNER_TEMP/checks/bin/python3" -B scripts/check_released_iris.py
-      - name: Verify publication build orchestration
-        run: python3 -B -m unittest discover -s tests -p test_grapharch_build.py
+          python3 -m venv "$RUNNER_TEMP/tests" || exit 1
+          "$RUNNER_TEMP/tests/bin/python3" -m pip install --quiet -r requirements-test.txt
+      - name: Check that no released IRI disappears without a record
+        run: '"$RUNNER_TEMP/tests/bin/python3" -B scripts/check_released_iris.py'
+      - name: Run all tests
+        if: ${{ !cancelled() }}
+        run: '"$RUNNER_TEMP/tests/bin/python3" -B scripts/run_tests.py'
+  reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
       - name: Install the GraphArch release of the pinned action
         id: grapharch
         uses: EKGF/grapharch/.github/actions/grapharch@latest
@@ -43,7 +50,7 @@ jobs:
           path: _site/pages/static
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: reference
+    needs: [tests, reference]
     runs-on: ubuntu-latest
     permissions:
       pages: write

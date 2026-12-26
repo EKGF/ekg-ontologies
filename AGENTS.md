@@ -64,7 +64,7 @@ Use the dependencies in `requirements-test.txt` and run tests from this
 repository's root:
 
 ```sh
-python3 -B -m unittest discover -s tests -v
+python3 -B scripts/run_tests.py
 git diff --check
 ```
 
