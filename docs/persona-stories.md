@@ -2,12 +2,13 @@
 
 [Documentation index](../README.md#documentation)
 
-A persona takes part in a use case by playing its stories. This is the most
-important link between the two. It goes through the story:
+A persona takes part in a use case by playing its stories. This is the normal reason
+for an [involvement](persona-involvement.md), which is the main link between the two:
 
 | Question | Link |
 | --- | --- |
 | What does the persona do, and where? | `story:playedBy` a persona, and `story:partOfUseCase` a use case |
+| In which use cases is the persona involved? | `persona:UseCaseInvolvement`, see [Personas in use cases](persona-involvement.md) |
 | Where is the persona defined? | `persona:partOfUseCase`, see [Own and inherit personas](persona-ownership.md) |
 
 If the persona is an agent, the agent sees these stories as the
@@ -45,6 +46,16 @@ ex:reviewApplication a story:Story ;
 ex:approveLoan a story:Story ;
     story:partOfUseCase ex:loanApproval ;
     story:playedBy ex:seniorReviewer .
+
+ex:employeeInBanking a persona:UseCaseInvolvement ;
+    persona:involvedPersona ex:employee ;
+    persona:useCase ex:banking .
+ex:reviewerInLending a persona:UseCaseInvolvement ;
+    persona:involvedPersona ex:reviewer ;
+    persona:useCase ex:lending .
+ex:seniorReviewerInLoanApproval a persona:UseCaseInvolvement ;
+    persona:involvedPersona ex:seniorReviewer ;
+    persona:useCase ex:loanApproval .
 ```
 
 ## Who can play a story
@@ -74,21 +85,30 @@ elements are the parameters, and its output data elements are the result. There
 is no separate list of tools to maintain, and an agent sees only the stories
 that its persona can play.
 
-## Involvement follows from stories
+## Stories are the normal reason for an involvement
 
-A reasoner that supports OWL property chains derives
-`ex:reviewer persona:involvedInUseCase ex:lending` from the story, so you do not
-state it twice. State `involvedInUseCase` yourself only for a persona without a
-story, such as a director of a legal entity who never uses the system.
+A persona that plays a story is involved in the use case of that story. A reasoner
+that supports OWL property chains derives
+`ex:reviewer persona:involvedInUseCase ex:lending` from it.
 
-It is derived only for the persona that the story names, not for every persona
-that could play it. To record something about a persona in a use case, such as a
-security role, use an [identified involvement](persona-involvement.md).
+Record the involvement itself as a
+[`persona:UseCaseInvolvement`](persona-involvement.md). It is the main link between a
+persona and a use case, and the place that security roles refer to. A data quality
+check reports where it is missing, and
+[a query](persona-involvement.md#create-the-missing-involvements) creates it.
+
+Nothing is derived for the more specific personas that could play the story: being
+able to play it does not mean that they do.
+
+A persona can also be involved without a story, such as someone who is asked for an
+approval in a workflow. See
+[stakeholders in the background](persona-involvement.md#stakeholders-in-the-background).
 
 ## Validation
 
-`StoryAvailablePersonaShape` in the [Story Ontology](../ekgf-story.ttl): a story
-must be played by a persona that its use case owns or inherits. A persona without
-an owner is not checked.
+`StoryAvailablePersonaShape` in the [Story Ontology](../ekgf-story.ttl) reports, as a
+Warning, a story that is played by a persona that its use case neither owns nor
+inherits. The data is accepted. A persona without an owner is not checked. See
+[all exceptions that are reported](persona-involvement.md#exceptions-are-accepted-and-reported).
 
 `tests/test_persona_stories.py` runs the example and the query on this page.

@@ -142,8 +142,9 @@ the ontology IRI without `#`; its declared term namespace retains `#`.
   is used within a statement; see [manifestation
   sightings](manifestation-sightings.md).
 - [Persona](../ekgf-persona.ttl), `ekg-persona`: personas that play
-  stories, and their identified
-  [involvement in use cases](persona-involvement.md). A use case can
+  stories, and their
+  [involvement in use cases](persona-involvement.md), which is the main link
+  between the two. A use case can
   [own personas and inherit them](persona-ownership.md), and personas
   [play its stories](persona-stories.md).
 - [Outcome](../ekgf-outcome.ttl), `ekg-outcome`: outcomes that use cases
