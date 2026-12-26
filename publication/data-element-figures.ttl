@@ -19,14 +19,14 @@ doc:storyInputs a ga:Figure ; ga:asset doc:storyInputsAsset ; ga:order 4 ;
 
 doc:project ga:collector doc:manifestationsImage, doc:codeScannerImage, doc:sightingsImage, doc:storyInputsImage .
 doc:manifestationsImage a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
-    ga:source "site/figures/manifestations.svg" ; ga:sourcePath "site/figures/manifestations.svg" ;
+    ga:source "publication/site/figures/manifestations.svg" ; ga:sourcePath "publication/site/figures/manifestations.svg" ;
     ga:asset doc:manifestationsAsset .
 doc:codeScannerImage a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
-    ga:source "site/figures/code-scanner.svg" ; ga:sourcePath "site/figures/code-scanner.svg" ;
+    ga:source "publication/site/figures/code-scanner.svg" ; ga:sourcePath "publication/site/figures/code-scanner.svg" ;
     ga:asset doc:codeScannerAsset .
 doc:sightingsImage a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
-    ga:source "site/figures/sightings.svg" ; ga:sourcePath "site/figures/sightings.svg" ;
+    ga:source "publication/site/figures/sightings.svg" ; ga:sourcePath "publication/site/figures/sightings.svg" ;
     ga:asset doc:sightingsAsset .
 doc:storyInputsImage a ga:CollectorUse ; ga:collectorType ga:ImageCollector ;
-    ga:source "site/figures/story-inputs.svg" ; ga:sourcePath "site/figures/story-inputs.svg" ;
+    ga:source "publication/site/figures/story-inputs.svg" ; ga:sourcePath "publication/site/figures/story-inputs.svg" ;
     ga:asset doc:storyInputsAsset .
