@@ -28,8 +28,12 @@ class PersonaStoryTests(unittest.TestCase):
 
     def failures(self, data):
         _, report, _ = validate(data, shacl_graph=self.story, do_owl_imports=False)
-        return {(report.value(result, SH.focusNode), report.value(result, SH.sourceShape))
-                for result in report.subjects(RDF.type, SH.ValidationResult)}
+        # The involvements themselves are tested in test_persona_involvement.py.
+        found = {(report.value(result, SH.focusNode), report.value(result, SH.sourceShape))
+                 for result in report.subjects(RDF.type, SH.ValidationResult)}
+        return {(focus, shape) for focus, shape in found
+                if shape not in (STORY.MissingUseCaseInvolvementShape,
+                                 STORY.UnexplainedUseCaseInvolvementShape)}
 
     def reason(self, data):
         graph = self.ontology + data
@@ -52,7 +56,7 @@ class PersonaStoryTests(unittest.TestCase):
         self.assertEqual(list(self.reason(data).subjects(STORY.playedBy, EX.persona)), [])
 
     def test_a_story_uses_an_owned_or_inherited_persona(self):
-        self.assertEqual(self.failures(self.example), set())
+        self.assertTrue(validate(self.example, shacl_graph=self.story, do_owl_imports=False)[0])
         for persona, expected in (
             (EX.seniorReviewer, set()), (EX.reviewer, set()), (EX.employee, set()),
             (EX.trader, {(EX.approveLoan, STORY.StoryAvailablePersonaShape)}),
@@ -70,6 +74,10 @@ class PersonaStoryTests(unittest.TestCase):
         data.set((EX.reviewApplication, STORY.playedBy, EX.seniorReviewer))
         self.assertEqual(self.failures(data),
                          {(EX.reviewApplication, STORY.StoryAvailablePersonaShape)})
+
+    def test_an_unavailable_persona_is_accepted_and_reported(self):
+        self.assertEqual(self.story.value(STORY.StoryAvailablePersonaShape, SH.severity),
+                         SH.Warning)
 
     def test_a_persona_without_an_owner_is_not_checked(self):
         data = Graph()

@@ -15,7 +15,7 @@ Ontology never imports a satellite or mentions its terms.
 | --- | --- |
 | [Story](../ekgf-story.ttl) | `story:partOfUseCase` |
 | [Outcome](../ekgf-outcome.ttl) | `outcome:useCase`, on the outcome relationship |
-| [Persona](../ekgf-persona.ttl) | `persona:involvedInUseCase`, or `persona:useCase` on the [involvement](persona-involvement.md) |
+| [Persona](../ekgf-persona.ttl) | `persona:useCase`, on the [involvement](persona-involvement.md), or the short form `persona:involvedInUseCase` |
 | [Data element](../ekgf-data-element.ttl) | `data-element:usedInUseCase` |
 | [Artifact governance](../ekgf-artifact-governance.ttl) | `artgov:partOfUseCase`, on an [ontology, dataset or other artifact](policies.md) |
 

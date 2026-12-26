@@ -46,6 +46,9 @@ ex:customerReview a use-case:UseCase ;
 
 ex:kycAnalyst a persona:Persona ;
     rdfs:label "KYC analyst"@en .
+ex:kycAnalystInCustomerReview a persona:UseCaseInvolvement ;
+    persona:involvedPersona ex:kycAnalyst ;
+    persona:useCase ex:customerReview .
 
 # With a phrase, and with a second contribution that has none.
 ex:seeCustomer a story:Story ;

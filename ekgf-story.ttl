@@ -137,7 +137,8 @@
 # 
 # https://ekgf.org/ontology/story#isMandatory
 
-# A persona that plays a story is involved in the use case of that story.
+# A persona that plays a story is involved in the use case of that story. Personas that
+# are more specific can play the story too, but nothing is derived for them.
 persona:involvedInUseCase owl:propertyChainAxiom ( [ owl:inverseOf :playedBy ] :partOfUseCase ) .
 
 :canHaveStories a owl:DatatypeProperty ;
@@ -431,6 +432,7 @@ data-element:GraphPatternPosition a owl:NamedIndividual ;
 
 :StoryAvailablePersonaShape a sh:NodeShape ;
     sh:targetSubjectsOf :playedBy ;
+    sh:severity sh:Warning ;
     sh:sparql [
         sh:message "This story is played by {?persona}, which belongs to {?owner}. The use case {?useCase} of the story neither owns nor inherits that persona."@en ;
         sh:select """
@@ -446,7 +448,55 @@ data-element:GraphPatternPosition a owl:NamedIndividual ;
         """
     ] ;
     rdfs:label "Story Available Persona Shape"@en ;
-    rdfs:comment "A story must be played by a persona that its use case owns or inherits. A persona without an owner is not checked."@en ;
+    rdfs:comment "Warns when a story is played by a persona that its use case neither owns nor inherits. A persona without an owner is not checked."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
+
+:MissingUseCaseInvolvementShape a sh:NodeShape ;
+    sh:targetSubjectsOf persona:involvedInUseCase ;
+    sh:targetObjectsOf :playedBy ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        sh:message "This persona takes part in the use case {?value}, but has no UseCaseInvolvement there. Create one, so that details such as security roles can refer to it."@en ;
+        sh:select """
+            PREFIX persona: <https://ekgf.org/ontology/persona#>
+            PREFIX story: <https://ekgf.org/ontology/story#>
+            SELECT DISTINCT $this ?value WHERE {
+                { $this persona:involvedInUseCase ?value }
+                UNION { $this ^story:playedBy/story:partOfUseCase ?value }
+                FILTER NOT EXISTS {
+                    ?involvement persona:involvedPersona $this ;
+                        persona:useCase ?value .
+                }
+            }
+        """
+    ] ;
+    rdfs:label "Missing Use Case Involvement Shape"@en ;
+    rdfs:comment "Warns when a persona plays a story of a use case, or is linked to it with involvedInUseCase, without a UseCaseInvolvement for the two. One result is reported per persona and use case."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
+
+:UnexplainedUseCaseInvolvementShape a sh:NodeShape ;
+    sh:targetClass persona:UseCaseInvolvement ;
+    sh:severity sh:Info ;
+    sh:sparql [
+        sh:message "The persona {?persona} plays no story of the use case {?useCase}. If it has a role in the background, say which one in an rdfs:comment on this involvement."@en ;
+        sh:select """
+            PREFIX persona: <https://ekgf.org/ontology/persona#>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            PREFIX story: <https://ekgf.org/ontology/story#>
+            SELECT DISTINCT $this ?persona ?useCase WHERE {
+                $this persona:involvedPersona ?persona ;
+                    persona:useCase ?useCase .
+                FILTER NOT EXISTS { $this rdfs:comment ?reason }
+                FILTER NOT EXISTS {
+                    ?persona persona:isSubPersonaOf* ?required .
+                    ?story story:playedBy ?required ;
+                        story:partOfUseCase ?useCase .
+                }
+            }
+        """
+    ] ;
+    rdfs:label "Unexplained Use Case Involvement Shape"@en ;
+    rdfs:comment "Asks for an rdfs:comment on an involvement when neither the persona nor a more general one plays a story of the use case. Such an involvement is legitimate, for example for a stakeholder who gives an approval."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
 :StoryOutcomeContributionShape a sh:NodeShape ;
@@ -860,7 +910,7 @@ data-element:GraphPatternPosition a owl:NamedIndividual ;
 
 <https://ekgf.org/ontology/story#playedBy>
     rdfs:label "Played By"@en ;
-    rdfs:comment "Identifies the persona playing the actor role in a story. The functional-property axiom limits a story to one persona through this property."@en ;
+    rdfs:comment "Identifies the persona playing the actor role in a story. The functional-property axiom limits a story to one persona through this property. The persona is involved in the use case of the story."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
 <https://ekgf.org/ontology/story#providedBy>
@@ -953,8 +1003,11 @@ finds a story in a use case that opted out.
 
 `playedBy` names the persona that is needed at least; a more specific persona can
 play the story too. If the persona is an agent, the agent sees the stories it can
-play as the tools it can use. Through its story, the persona is involved in the use case, and
-a reasoner derives that. The persona must be one that the use case owns or inherits.
+play as the tools it can use. Playing a story is the normal reason
+for a persona to be involved in a use case, and a reasoner derives
+`ekg-persona:involvedInUseCase` from it. Record the involvement itself as an
+`ekg-persona:UseCaseInvolvement`; `MissingUseCaseInvolvementShape` reports where it is
+missing. The persona should be one that the use case owns or inherits.
 The [guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/persona-stories.md)
 has an example.
 

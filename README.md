@@ -62,8 +62,9 @@ The Data Product Ontology is maintained in the separate
   how a project, business process or product links to a use case.
 - [Limits on use case stereotypes](docs/use-case-stereotypes.md): which kinds of
   use case go below and above each other, can be a root, and can have stories.
-- [Personas in use cases](docs/persona-involvement.md): identified involvements
-  that deployment details, such as security roles, can refer to.
+- [Personas in use cases](docs/persona-involvement.md): involvement as the main
+  link, stakeholders in the background, security roles, and the exceptions that a
+  data quality check reports.
 - [Personas play stories](docs/persona-stories.md): how personas take part in use
   cases, and who can play a story.
 - [Own and inherit personas](docs/persona-ownership.md): where a persona is
