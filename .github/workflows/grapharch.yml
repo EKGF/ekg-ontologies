@@ -16,6 +16,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the check of released IRIs needs the release tags
+      - name: Check that no released IRI disappears without a record
+        run: |
+          python3 -m venv "$RUNNER_TEMP/checks" || exit 1
+          "$RUNNER_TEMP/checks/bin/python3" -m pip install --quiet -r requirements-test.txt || exit 1
+          "$RUNNER_TEMP/checks/bin/python3" -B scripts/check_released_iris.py
       - name: Verify publication build orchestration
         run: python3 -B -m unittest discover -s tests -p test_grapharch_build.py
       - name: Install the GraphArch release of the pinned action

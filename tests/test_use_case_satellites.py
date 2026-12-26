@@ -73,7 +73,7 @@ class UseCaseSatelliteTests(unittest.TestCase):
             with self.subTest(term=name):
                 graph = self.satellites[str(owner).removeprefix(EKGF).rstrip("#")]
                 self.assertIn((owner[name], RDF.type, OWL.ObjectProperty), graph)
-                for path in ROOT.rglob("*.ttl"):
+                for path in set(ROOT.rglob("*.ttl")) - {ROOT / "dataset/retired-iris.ttl"}:
                     self.assertNotIn(f"use-case:{name}", path.read_text(), path)
                     self.assertNotIn(f"{USE_CASE}{name}>", path.read_text(), path)
 

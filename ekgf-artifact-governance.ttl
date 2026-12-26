@@ -508,6 +508,26 @@ artgov:allowedLicense rdf:type owl:ObjectProperty ;
     rdfs:comment "A license that an artifact may have. With several values, any of them is allowed. To require a license, also make dcterms:license a required annotation."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
 
+artgov:keepsReleasedIris rdf:type owl:DatatypeProperty ;
+    rdfs:domain artgov:SemanticArtifactPolicy ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "Keeps released IRIs"@en ;
+    rdfs:comment "True when an IRI of a release may only disappear if it is recorded as retired, with artgov:renamedTo or artgov:retirementNote. SHACL cannot check this, because it needs the earlier release."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+dcterms:isReplacedBy rdf:type owl:AnnotationProperty .
+
+artgov:renamedTo rdf:type owl:AnnotationProperty ;
+    rdfs:subPropertyOf dcterms:isReplacedBy ;
+    rdfs:label "Renamed to"@en ;
+    rdfs:comment "On a retired IRI: the IRI that now has the same meaning, so that one can replace the other everywhere. If that IRI is renamed as well, change this value to the newest one. The retired IRI itself is no longer defined."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:retirementNote rdf:type owl:AnnotationProperty ;
+    rdfs:label "Retirement note"@en ;
+    rdfs:comment "On a retired IRI that no other IRI simply replaces: what to use instead, or why it is gone."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
 artgov:namePattern rdf:type owl:DatatypeProperty ;
     rdfs:domain artgov:NameStyle ;
     rdfs:range xsd:string ;
@@ -556,6 +576,10 @@ artgov:SemanticArtifactPolicyShape a sh:NodeShape ;
     sh:property [
         sh:path artgov:artifactIriIncludesSeparator ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
         sh:message "Whether the artifact IRI includes the separator is one yes or no value."@en
+    ] ;
+    sh:property [
+        sh:path artgov:keepsReleasedIris ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Whether released IRIs are kept is one yes or no value."@en
     ] ;
     sh:property [
         sh:path artgov:prefixStart ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ;
@@ -607,6 +631,39 @@ artgov:SemanticArtifactPolicyShape a sh:NodeShape ;
     ] ;
     rdfs:label "Semantic Artifact Policy Shape"@en ;
     rdfs:comment "Validates a policy: it says which kinds of artifact it is for, and each rule has a usable value."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:RetiredIriShape a sh:NodeShape ;
+    sh:targetSubjectsOf artgov:renamedTo , artgov:retirementNote ;
+    sh:property [
+        sh:path artgov:renamedTo ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+        sh:message "A retired IRI is renamed to at most one other IRI."@en
+    ] ;
+    sh:property [
+        sh:path artgov:retirementNote ; sh:datatype rdf:langString ;
+        sh:message "A retirement note is text with a language."@en
+    ] ;
+    sh:sparql [
+        sh:message "This IRI is recorded as retired, but {?ontology} still defines it."@en ;
+        sh:select """
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            SELECT $this ?ontology WHERE {
+                $this rdfs:isDefinedBy ?ontology .
+            }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "This IRI is renamed to {?value}, which is retired too. Use its newest name."@en ;
+        sh:select """
+            PREFIX artgov: <https://ekgf.org/ontology/artifact-governance#>
+            SELECT DISTINCT $this ?value WHERE {
+                $this artgov:renamedTo ?value .
+                ?value artgov:renamedTo|artgov:retirementNote ?next .
+            }
+        """
+    ] ;
+    rdfs:label "Retired IRI Shape"@en ;
+    rdfs:comment "Validates a retired IRI: it is no longer defined, and its new name is not retired either."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
 
 artgov:NameStyleShape a sh:NodeShape ;
