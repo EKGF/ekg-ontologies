@@ -165,7 +165,9 @@ the ontology IRI without `#`; its declared term namespace retains `#`.
   who governs an ontology, shapes graph, taxonomy, dataset or data product,
   its optional family membership, its module within the family and the policy
   it follows. See [governance](governance.md),
-  [families and modules](families.md) and [policies](policies.md).
+  [families and modules](families.md) and [policies](policies.md). It also links a
+  use case to its [application profiles](application-profiles.md)
+  (`applicationProfile`).
 - [Artifact publication](../ekgf-artifact-publication.ttl), `ekg-artpub`:
   publication by family or individual artifact references, with
   profiles, targets, runs, releases and approvals. See

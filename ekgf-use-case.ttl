@@ -462,10 +462,10 @@ Places a use case in the tree. It is an exclusive whole/part relationship: a use
 case has one parent, which is its home. It is drawn vertically, and a use case is
 drawn once, under its parent.
 
-A use case inherits the data element vocabularies of its parent and the parent's
-ancestors. When the parent is deleted, its parts are deleted too, unless they
-move to another parent first. Applications carry out the deletion; neither OWL
-nor SHACL does.
+A use case inherits the data element vocabularies and application profiles of its
+parent and the parent's ancestors. When the parent is deleted, its parts are
+deleted too, unless they move to another parent first. Applications carry out the
+deletion; neither OWL nor SHACL does.
 
 A use case that is also a component of other use cases keeps its one parent and
 records the others with `usedIn`:
@@ -490,8 +490,8 @@ use case is deleted, the thing used stays.
 Between two use cases it records a shared component. It is drawn horizontally,
 across branches of the tree, and does not move either use case. The component
 keeps its home, given by `partOf`, and gets no access to the data element vocabularies
-of the use case that uses it. Do not delete the home of a component that is still
-used elsewhere; move the component to another home first.
+of the use case that uses it, nor its application profiles. Do not delete the home
+of a component that is still used elsewhere; move the component to another home first.
 
 `usedIn` and `partOf` are siblings under `attachedTo`. Neither implies the other.
 """@en .

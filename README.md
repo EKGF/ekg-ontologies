@@ -84,6 +84,8 @@ The Data Product Ontology is maintained in the separate
   reference matcher.
 - [Policies for semantic artifacts](docs/policies.md): the practical rules that an
   authority sets for names, annotations and licenses, and how to check them.
+- [Application profiles of a use case](docs/application-profiles.md): which rules and
+  vocabularies the data of a use case is held to, and how use cases beneath inherit them.
 - [Publication, releases and approvals](docs/publication.md): family
   or artifact scopes, versioned releases, approval records and SHACL
   validation.
@@ -146,6 +148,9 @@ and explicit references independent of use-case hierarchy and ownership.
 Outcome-contribution checks cover the short form and contributions of stories,
 phrases in several languages, one owning story, the derived short form, and
 warnings for wording and for outcomes that the use case does not have.
+Application-profile checks cover the link between a use case and a profile, inheritance
+over several levels, two parents, a cycle, and the source of an inherited profile
+after reasoning.
 Template checks cover source languages, renderer support, separation of
 template documents from native SPARQL, and RDF-aware value substitution.
 Raw-data checks cover literal content, source text, explicit nulls, physical

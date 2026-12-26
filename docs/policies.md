@@ -124,8 +124,8 @@ For each kind of artifact, use the first of these that has a policy for it:
 artifact that several branches share belongs to a use case above them all.
 
 `conformsToPolicy` says which rules apply. It does not prove that the artifact
-passes them. An application profile is something else: it says what a use case
-uses, not how to name what it creates.
+passes them. An [application profile](application-profiles.md) is something else: it
+says what a use case uses, not how to name what it creates.
 
 ## Check your artifacts
 
