@@ -349,7 +349,7 @@ persona:Persona a owl:Class .
     owl:differentFrom :StoryStereoTypeUpdate , :StoryStereoTypeTransformationRule ,
                       :StoryStereoTypeValidationRule ;
     rdfs:label "Query"@en ;
-    rdfs:comment "A story whose primary purpose is to retrieve or present information. This classification does not select a query language, implementation mechanism, or mutation-flag value."@en ;
+    rdfs:comment "A story whose primary purpose is to retrieve or present information, including values that it calculates. This classification does not select a query language, implementation mechanism, or mutation-flag value."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
 :StoryStereoTypeUpdate a owl:NamedIndividual , :StoryStereoType ;
@@ -361,7 +361,7 @@ persona:Persona a owl:Class .
 :StoryStereoTypeTransformationRule a owl:NamedIndividual , :StoryStereoType ;
     owl:differentFrom :StoryStereoTypeValidationRule ;
     rdfs:label "Transformation Rule"@en ;
-    rdfs:comment "A story whose primary purpose is to derive or transform data according to a rule. This does not require SHACL, SPARQL, or any particular rule engine, and does not specify whether derived data is persisted."@en ;
+    rdfs:comment "A story that is one step of a data transformation: it changes an input graph into an output graph, which can be the same graph, and returns no data. It usually belongs to a use case with the Data Transformation stereotype, and runs in batch, in a specific order with other such stories. A story that calculates a value and returns it is a Query."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
 :StoryStereoTypeValidationRule a owl:NamedIndividual , :StoryStereoType ;
@@ -1264,8 +1264,9 @@ stereotypes using their own IRIs with labels and meaningful definitions.
 No stereotype is inferred when the relationship is absent.
 
 Classify the story's primary purpose. A validation story may be implemented
-by a query or an API; a transformation story may use a query, pipeline, or rule
-engine. A stereotype does not select an implementation, infer executable
+by a query or an API. A transformation story is a special case: it is one step of a
+batch pipeline that changes an input graph into an output graph, and is often
+implemented as a SPARQL update. It returns no data. A stereotype does not select an implementation, infer executable
 source, or assign `isUpdate` or `isDeletion`. Those properties retain their
 separately documented meanings. The word "Rule" does not imply SHACL.
 

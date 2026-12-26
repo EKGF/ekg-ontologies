@@ -16,14 +16,14 @@ implementation.
 
 | Individual in the Story namespace | Primary purpose |
 | --- | --- |
-| `StoryStereoTypeQuery` | Retrieve or present information. |
+| `StoryStereoTypeQuery` | Retrieve or present information, including values that it calculates. |
 | `StoryStereoTypeUpdate` | Apply an explicitly requested change to data. |
-| `StoryStereoTypeTransformationRule` | Derive or transform data according to a rule. |
+| `StoryStereoTypeTransformationRule` | Change an input graph into an output graph, as one step of a data transformation. |
 | `StoryStereoTypeValidationRule` | Assess data against requirements and report conformance or violations. |
 
 Select the primary purpose when a story performs several activities. For
-example, a rule that computes derived values is classified as Transformation
-Rule even if its implementation also retrieves data. Use an application-defined
+example, a story that looks up order lines, adds them up and returns the total
+is a Query, even though it also calculates. Use an application-defined
 stereotype when the existing definitions do not fit; do not assign two primary
 classifications to describe secondary activities.
 
@@ -35,11 +35,29 @@ meaningful nonempty literal definition in `rdfs:comment` or
 These checks establish metadata coverage, not the business accuracy of a
 classification or definition.
 
+## Transformation stories are a special case
+
+A Transformation Rule story belongs in a use case with the stereotype
+`use-case:UseCaseStereoTypeDataTransformation`, which covers extract, transform
+and load (ETL) work:
+
+- It runs in batch, in a pipeline and often on a temporary triplestore.
+- The stories of the use case form a directed acyclic graph (DAG) and run in
+  that order.
+- Each story changes an input graph into an output graph, often from one named
+  graph to another. It can also change data within the same graph.
+- It returns no data, only whether it succeeded. So it has no output data
+  elements.
+
+Someone who asks for one specific change, such as a new address, plays an Update
+story instead. No shape checks which use case a Transformation Rule story belongs to.
+
 ## Purpose and implementation
 
 Classify the story, while its implementations describe how it is delivered.
-A validation story can use a query or API. A transformation story can use a
-pipeline, query, or rule engine. Neither "Query" nor "Rule" in a stereotype
+A validation story can use a query or API. A transformation story is often a
+SPARQL `INSERT`/`DELETE` statement, but can also use another language or a rule
+engine. Neither "Query" nor "Rule" in a stereotype
 selects a language or processor.
 
 Stereotypes do not infer `isUpdate`, `isDeletion`, or any execution behavior.
@@ -60,12 +78,16 @@ classifications. Story and StoryImplementation are declared disjoint.
 
 ex:recordKeeping a use-case:UseCase ;
     rdfs:label "Record keeping"@en .
+ex:recordConversion a use-case:UseCase ;
+    rdfs:label "Record conversion"@en ;
+    use-case:partOf ex:recordKeeping ;
+    use-case:hasStereoType use-case:UseCaseStereoTypeDataTransformation .
 
 ex:findRecords story:partOfUseCase ex:recordKeeping ;
     story:hasStereoType story:StoryStereoTypeQuery .
 ex:applyChange story:partOfUseCase ex:recordKeeping ;
     story:hasStereoType story:StoryStereoTypeUpdate .
-ex:deriveAmount story:partOfUseCase ex:recordKeeping ;
+ex:convertRecords story:partOfUseCase ex:recordConversion ;
     story:hasStereoType story:StoryStereoTypeTransformationRule .
 ex:assessRecord story:partOfUseCase ex:recordKeeping ;
     story:hasStereoType story:StoryStereoTypeValidationRule .
