@@ -178,8 +178,8 @@ class UseCaseStereotypeTests(unittest.TestCase):
 
     def test_documented_root_and_story_options(self):
         data = self.roots() + self.root_data
-        data.add((EX.company, RDF.type, USE_CASE.UseCase))
-        data.add((EX.company, USE_CASE.hasStereoType, USE_CASE.UseCaseStereoTypeEnterprise))
+        data.add((EX.rootUseCase, RDF.type, USE_CASE.UseCase))
+        data.add((EX.rootUseCase, USE_CASE.hasStereoType, USE_CASE.UseCaseStereoTypeEnterprise))
         self.assertEqual({node for node, _ in self.failures(data, ont_graph=self.ontology)},
                          {EX.area, EX.other, EX.plain})
         story = self.story_in(AREA) + self.stories
