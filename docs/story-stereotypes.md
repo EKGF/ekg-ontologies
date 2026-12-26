@@ -18,7 +18,7 @@ implementation.
 | --- | --- |
 | `StoryStereoTypeQuery` | Retrieve or present information, including values that it calculates. |
 | `StoryStereoTypeUpdate` | Apply an explicitly requested change to data. |
-| `StoryStereoTypeTransformationRule` | Change an input graph into an output graph, as one step of a data transformation. |
+| `StoryStereoTypeTransformation` | Change an input graph into an output graph, as one step of a data transformation. |
 | `StoryStereoTypeValidationRule` | Assess data against requirements and report conformance or violations. |
 
 Select the primary purpose when a story performs several activities. For
@@ -37,7 +37,7 @@ classification or definition.
 
 ## Transformation stories are a special case
 
-A Transformation Rule story belongs in a use case with the stereotype
+A Transformation story belongs in a use case with the stereotype
 `use-case:UseCaseStereoTypeDataTransformation`, which covers extract, transform
 and load (ETL) work:
 
@@ -50,15 +50,15 @@ and load (ETL) work:
   elements.
 
 Someone who asks for one specific change, such as a new address, plays an Update
-story instead. No shape checks which use case a Transformation Rule story belongs to.
+story instead. No shape checks which use case a Transformation story belongs to.
 
 ## Purpose and implementation
 
 Classify the story, while its implementations describe how it is delivered.
 A validation story can use a query or API. A transformation story is often a
 SPARQL `INSERT`/`DELETE` statement, but can also use another language or a rule
-engine. Neither "Query" nor "Rule" in a stereotype
-selects a language or processor.
+engine. Neither the word "Query" nor the word "Rule" in "Validation Rule" selects
+a language or processor.
 
 Stereotypes do not infer `isUpdate`, `isDeletion`, or any execution behavior.
 Those flags keep their separately documented meanings. Flags and implementation
@@ -88,7 +88,7 @@ ex:findRecords story:partOfUseCase ex:recordKeeping ;
 ex:applyChange story:partOfUseCase ex:recordKeeping ;
     story:hasStereoType story:StoryStereoTypeUpdate .
 ex:convertRecords story:partOfUseCase ex:recordConversion ;
-    story:hasStereoType story:StoryStereoTypeTransformationRule .
+    story:hasStereoType story:StoryStereoTypeTransformation .
 ex:assessRecord story:partOfUseCase ex:recordKeeping ;
     story:hasStereoType story:StoryStereoTypeValidationRule .
 
