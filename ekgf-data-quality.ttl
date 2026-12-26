@@ -463,7 +463,7 @@ ekg-data-quality:UncheckedLiteral rdf:type owl:NamedIndividual , ekg-data-qualit
 
 ekg-data-quality:StatementWithoutEffect rdf:type owl:NamedIndividual , ekg-data-quality:IssueKind ;
     rdfs:label "Statement without effect"@en ;
-    rdfs:comment "An OWL statement had no effect on the result, because none of the rules that the check applied reads it. For example, the rules do not read owl:hasSelf, or the check was run without the rules that read owl:TransitiveProperty. This says nothing about whether the statement is right. It has no quality dimension, because it is a limit of the check and not a flaw of the data."@en ;
+    rdfs:comment "An OWL or SHACL statement had no effect on the result, because the check did not use it. For example, none of the rules reads owl:hasSelf, the check was run without the rules that read owl:TransitiveProperty, or the check did not follow a sh:shapesGraph link to other shapes. This says nothing about whether the statement is right. It has no quality dimension, because it is a limit of the check and not a flaw of the data."@en ;
     rdfs:isDefinedBy ekg-data-quality: .
 
 #################################################################
