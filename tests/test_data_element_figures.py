@@ -35,7 +35,7 @@ class DataElementFigureTests(unittest.TestCase):
             collector, = (c for c in config.objects(PROJECT, GA.collector)
                           if (c, GA.asset, asset) in config)
             self.assertIn((collector, GA.collectorType, GA.ImageCollector), config)
-            path = PUBLICATION / str(config.value(collector, GA.sourcePath, any=False))
+            path = ROOT / str(config.value(collector, GA.sourcePath, any=False))
             self.assertTrue(path.is_file(), path)
             paths.append(path.relative_to(PUBLICATION / "site").as_posix())
         guide = (PUBLICATION / "site/data-elements.md").read_text()
