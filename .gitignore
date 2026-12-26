@@ -2,3 +2,6 @@
 
 # Generated GraphArch publications and KG archives; not ontology sources.
 /_site/
+
+# Compiled Python files.
+__pycache__/
