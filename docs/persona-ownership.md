@@ -26,19 +26,19 @@ use case is not needed, because the owner already groups them.
 @prefix ex: <https://example.test/> .
 
 # The tree.
-ex:company a use-case:UseCase .
+ex:banking a use-case:UseCase .
 ex:lending a use-case:UseCase ;
-    use-case:partOf ex:company .
+    use-case:partOf ex:banking .
 ex:loanApproval a use-case:UseCase ;
     use-case:partOf ex:lending .
 ex:trading a use-case:UseCase ;
-    use-case:partOf ex:company .
+    use-case:partOf ex:banking .
 
 # Each persona is defined where it belongs.
 ex:employee a persona:Persona ;
-    persona:partOfUseCase ex:company .
+    persona:partOfUseCase ex:banking .
 ex:system a persona:Persona ;
-    persona:partOfUseCase ex:company .
+    persona:partOfUseCase ex:banking .
 ex:reviewer a persona:Persona ;
     persona:partOfUseCase ex:lending ;
     persona:isSubPersonaOf ex:employee .
@@ -58,10 +58,10 @@ different parts of the tree it inherits:
 
 | Persona | Defined in |
 | --- | --- |
-| Employee | the company |
+| Employee | Banking |
 | Employee / Reviewer | Lending |
 | Employee / Reviewer / **Senior Reviewer** | Loan Approval |
-| System | the company |
+| System | Banking |
 | System / **Scoring Model** | Loan Approval |
 
 Plugging in a persona changes nothing for the use cases above or beside it:

@@ -30,12 +30,12 @@ ex:catalogProfile a prof:Profile ;
 ex:creditProfile a prof:Profile ;
     rdfs:label "Credit data profile"@en .
 
-ex:company a use-case:UseCase ;
-    rdfs:label "Company"@en ;
+ex:banking a use-case:UseCase ;
+    rdfs:label "Banking"@en ;
     artgov:applicationProfile ex:catalogProfile .
 ex:lending a use-case:UseCase ;
     rdfs:label "Lending"@en ;
-    use-case:partOf ex:company ;
+    use-case:partOf ex:banking ;
     artgov:applicationProfile ex:creditProfile .
 ex:loanApproval a use-case:UseCase ;
     rdfs:label "Loan approval"@en ;
@@ -46,10 +46,10 @@ These profiles apply:
 
 | Use case | Profile | Stated by |
 | --- | --- | --- |
-| Company | Data catalog profile | Company |
-| Lending | Data catalog profile | Company |
+| Banking | Data catalog profile | Banking |
+| Lending | Data catalog profile | Banking |
 | Lending | Credit data profile | Lending |
-| Loan approval | Data catalog profile | Company |
+| Loan approval | Data catalog profile | Banking |
 | Loan approval | Credit data profile | Lending |
 
 ## Find the profiles of a use case

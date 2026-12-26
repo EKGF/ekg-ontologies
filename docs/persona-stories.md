@@ -21,14 +21,14 @@ If the persona is an agent, the agent sees these stories as the
 @prefix use-case: <https://ekgf.org/ontology/use-case#> .
 @prefix ex: <https://example.test/> .
 
-ex:company a use-case:UseCase .
+ex:banking a use-case:UseCase .
 ex:lending a use-case:UseCase ;
-    use-case:partOf ex:company .
+    use-case:partOf ex:banking .
 ex:loanApproval a use-case:UseCase ;
     use-case:partOf ex:lending .
 
 ex:employee a persona:Persona ;
-    persona:partOfUseCase ex:company .
+    persona:partOfUseCase ex:banking .
 ex:reviewer a persona:Persona ;
     persona:partOfUseCase ex:lending ;
     persona:isSubPersonaOf ex:employee .
@@ -37,7 +37,7 @@ ex:seniorReviewer a persona:Persona ;
     persona:isSubPersonaOf ex:reviewer .
 
 ex:reportConflict a story:Story ;
-    story:partOfUseCase ex:company ;
+    story:partOfUseCase ex:banking ;
     story:playedBy ex:employee .
 ex:reviewApplication a story:Story ;
     story:partOfUseCase ex:lending ;
