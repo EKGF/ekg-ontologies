@@ -297,6 +297,12 @@ ekg-data-quality:Structure rdf:type owl:NamedIndividual , ekg-data-quality:Issue
     skos:member ekg-data-quality:MalformedList ;
     rdfs:isDefinedBy ekg-data-quality: .
 
+ekg-data-quality:Rules rdf:type owl:NamedIndividual , ekg-data-quality:IssueGroup ;
+    rdfs:label "Rules"@en ;
+    rdfs:comment "Problems of the rules that infer facts from the data, and not of the data itself."@en ;
+    skos:member ekg-data-quality:RuleOverturnedByLaterFacts ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
 ekg-data-quality:PersonalData rdf:type owl:NamedIndividual , ekg-data-quality:IssueGroup ;
     rdfs:label "Personal data"@en ;
     rdfs:comment "Data about people that the description of the dataset does not mention."@en ;
@@ -440,6 +446,15 @@ ekg-data-quality:MalformedList rdf:type owl:NamedIndividual , ekg-data-quality:I
     rdfs:label "Malformed list"@en ;
     rdfs:comment "An OWL construct such as owl:unionOf or owl:propertyChainAxiom needs an RDF list, and the list is broken: an item or the end is missing, a cell has several items or several next cells, or the list leads back into itself. For example, the last cell of a union of classes has no rdf:rest. A reasoner cannot tell what the complete list was, so conclusions can be missing."@en ;
     dqv:inDimension ldqd:syntacticValidity ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+#################################################################
+#    Kinds of issue: rules
+#################################################################
+
+ekg-data-quality:RuleOverturnedByLaterFacts rdf:type owl:NamedIndividual , ekg-data-quality:IssueKind ;
+    rdfs:label "Rule overturned by later facts"@en ;
+    rdfs:comment "A rule drew a conclusion because something was absent, or because a group of facts was complete, and facts inferred later changed that. The conclusion can be wrong. For example, a rule says that Bob has no manager, and a later rule infers that Bob has one. It has no quality dimension, because it is a problem of how the rules work together and not a flaw of the data."@en ;
     rdfs:isDefinedBy ekg-data-quality: .
 
 #################################################################

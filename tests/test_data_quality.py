@@ -49,10 +49,15 @@ class DataQualityTests(unittest.TestCase):
         self.assertEqual(set(self.ontology.objects(DQ.MalformedList, DQV.inDimension)),
                          {LDQD.syntacticValidity})
 
-    def test_only_a_limit_of_the_check_has_no_dimension(self):
+    def test_a_problem_of_the_rules_is_in_a_group_of_its_own(self):
+        self.assertEqual(set(self.ontology.objects(DQ.Rules, SKOS.member)),
+                         {DQ.RuleOverturnedByLaterFacts})
+
+    def test_only_what_is_no_flaw_of_the_data_has_no_dimension(self):
         self.assertEqual({kind for kind in self.kinds
                           if not list(self.ontology.objects(kind, DQV.inDimension))},
-                         {DQ.UncheckedLiteral, DQ.StatementWithoutEffect})
+                         {DQ.UncheckedLiteral, DQ.StatementWithoutEffect,
+                          DQ.RuleOverturnedByLaterFacts})
 
     def test_kinds_are_individuals_and_no_parameterized_shacl_constraints(self):
         self.assertTrue(self.kinds)
