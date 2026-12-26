@@ -74,13 +74,13 @@ class PersonaOwnershipTests(unittest.TestCase):
 
     def test_documented_personas_are_inherited_down_the_tree_only(self):
         self.assertEqual(self.results(self.example), [])
-        employee = (EX.employee, EX.company)
+        employee = (EX.employee, EX.banking)
         reviewer = (EX.reviewer, EX.lending)
-        system = (EX.system, EX.company)
+        system = (EX.system, EX.banking)
         own = {(EX.seniorReviewer, EX.loanApproval), (EX.scoringModel, EX.loanApproval)}
         trader = (EX.trader, EX.trading)
         for use_case, expected in (
-            (EX.company, {employee, system}), (EX.lending, {employee, system, reviewer}),
+            (EX.banking, {employee, system}), (EX.lending, {employee, system, reviewer}),
             (EX.loanApproval, {employee, system, reviewer} | own),
             (EX.trading, {employee, system, trader}),
         ):
