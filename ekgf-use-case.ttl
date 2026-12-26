@@ -113,7 +113,7 @@ use-case:UseCaseStereoTypeEnterprise rdf:type owl:NamedIndividual ,
         use-case:UseCaseStereoType ;
     annotation:slug "enterprise" ;
     rdfs:label "Enterprise"@en ;
-    rdfs:comment "An enterprise-level use case at the root of a use-case tree. A root use case has no parent; a graph can describe several enterprise roots."@en ;
+    rdfs:comment "The use case at the root of a use-case tree that covers a whole enterprise. It is a use case, not the enterprise or company itself, although it often carries its name. A root use case has no parent; a graph can describe several enterprise roots."@en ;
     use-case:hexColor "#6b7280" .
 
 use-case:UseCaseStereoTypeBusinessCapabilityArea rdf:type owl:NamedIndividual ,
@@ -393,8 +393,10 @@ use-case:UseCaseStereoTypeValidRootShape a sh:PropertyShape ;
 #################################################################
 
 use-case:UseCaseStereoTypeEnterprise annotation:markdownDescription """
-The Enterprise stereotype identifies the enterprise scope at the root of a
-use-case tree. Its public name is `Enterprise`, its identifier is
+The Enterprise stereotype identifies the use case at the root of a use-case tree
+that covers a whole enterprise. A company is not a use case: this is the root use
+case of the company, not the company itself. It often carries the name of the
+company, but it does not have to. Its public name is `Enterprise`, its identifier is
 `UseCaseStereoTypeEnterprise`, and its resource slug is `enterprise`.
 
 Assign it to a use case through `hasStereoType`, for example:
@@ -403,7 +405,7 @@ Assign it to a use case through `hasStereoType`, for example:
 @prefix use-case: <https://ekgf.org/ontology/use-case#> .
 @prefix ex: <https://example.test/> .
 
-ex:enterprise use-case:hasStereoType use-case:UseCaseStereoTypeEnterprise .
+ex:rootUseCase use-case:hasStereoType use-case:UseCaseStereoTypeEnterprise .
 ```
 
 A structural root has no parent through `partOf`. Several enterprise roots
