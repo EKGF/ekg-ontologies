@@ -21,7 +21,7 @@ ERROR = URIRef("http://www.daml.org/2002/03/agents/agent-ont#error")
 BUILTINS = (
     STORY.StoryStereoTypeQuery,
     STORY.StoryStereoTypeUpdate,
-    STORY.StoryStereoTypeTransformationRule,
+    STORY.StoryStereoTypeTransformation,
     STORY.StoryStereoTypeValidationRule,
 )
 
