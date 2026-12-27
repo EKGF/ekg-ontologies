@@ -56,6 +56,23 @@ class GovernanceRegistryTests(unittest.TestCase):
             with self.subTest(authority=authority):
                 self.assert_uuid4(authority)
 
+    def test_registered_values_have_the_datatype_that_the_ontology_states(self):
+        ranges = [
+            (term, datatype)
+            for term in self.ontology.subjects(RDF.type, OWL.DatatypeProperty)
+            for datatype in self.ontology.objects(term, RDFS.range)
+        ]
+        self.assertTrue(ranges)
+        for term, expected in ranges:
+            for subject, value in self.dataset.subject_objects(term):
+                with self.subTest(term=term, subject=subject, value=value):
+                    self.assertIsInstance(value, Literal)
+                    if value.language:
+                        actual = RDF.langString
+                    else:
+                        actual = value.datatype or XSD.string
+                    self.assertEqual(actual, expected)
+
     def test_organizations_have_separate_registered_identities(self):
         organizations = turtle("dataset/well-known-organizations.ttl")
         identities = set(organizations.subjects(RDF.type, ORG.Organization))
