@@ -38,7 +38,7 @@ doc:website a ga:Target ;
     ga:scope doc:websiteScope ;
     ga:profile doc:websiteProfile ;
     ga:renderer ga:WebsiteRenderer ;
-    ga:thisVersion <https://ekgf.org/ekg-ontologies/> ;
+    ga:publicationUrl <https://ekgf.org/ekg-ontologies/> ;
     ga:destination "site" ;
     ga:containsTarget doc:specification, doc:pdf ;
     ga:documentationGraphPath "documentation.nq" .

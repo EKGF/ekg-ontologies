@@ -19,7 +19,7 @@ class GraphArchPublicationTests(unittest.TestCase):
     def test_publication_canonical_urls_use_the_deployed_site(self):
         settings = Graph().parse(ROOT / "publication/grapharch.ttl")
         root = "https://ekgf.org/ekg-ontologies/"
-        self.assertEqual(settings.value(DOC.website, GA.thisVersion), URIRef(root))
+        self.assertEqual(settings.value(DOC.website, GA.publicationUrl), URIRef(root))
         self.assertEqual(settings.value(DOC.specification, GA.publicationUrl),
                          URIRef(root + "spec/main/"))
 
