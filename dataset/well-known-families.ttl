@@ -38,7 +38,8 @@
     artgov:namespaceIriPrefix "https://spec.edmcouncil.org/fibo/ontology/"^^xsd:anyURI ;
     artgov:gitRepositoryUrl "https://github.com/edmcouncil/fibo.git"^^xsd:anyURI ;
     artgov:sourceGraphRepositoryUrl "https://github.com/edmcouncil/fibo.git"^^xsd:anyURI ;
-    artgov:gitBranch "master" ;
+    # The production release FIBO Q3 2026, tag master_2026Q3.
+    artgov:gitBranch "2d73435a4419b66b7c9f44cb9763e35fe8ac7890" ;
     artgov:rdfFileExtension ".rdf" ;
     artgov:maxSourceQuads "100000"^^xsd:unsignedLong ;
     artgov:maxFamilyLoadQuads "2000000"^^xsd:unsignedLong .
@@ -62,6 +63,50 @@
     artgov:governedBy <urn:uuid:6c1408aa-039c-42f9-8dee-9c3f0009d61a> ;
     artgov:namespaceIriPrefix "https://ekgf.org/ontology/cdmc-"^^xsd:anyURI ;
     artgov:filePathPrefix "cdmc-" .
+
+# ── OMG ──────────────────────────────────────────────────────
+#
+# FIBO imports these three. They are loaded from EKGF's convenience
+# copies; the official versions are published by the OMG. The README of
+# each copy says with which public copy every file was compared.
+
+<urn:uuid:9e275f6d-d575-4eee-a57f-61e732c5b4fb>
+    rdf:type artgov:Family ;
+    rdfs:label "OMG Commons Ontology Library"@en ;
+    rdfs:comment "The Commons Ontology Library 1.3 of the Object Management Group: general terms such as parties, dates, documents and identifiers."@en ;
+    artgov:familyAcronym "Commons" ;
+    artgov:governedBy <urn:uuid:c4c86ff8-f93e-4463-aef2-ab5f9511a7eb> ;
+    artgov:namespaceIriPrefix "https://www.omg.org/spec/Commons/"^^xsd:anyURI ;
+    artgov:gitRepositoryUrl "https://github.com/EKGF/omg-commons.git"^^xsd:anyURI ;
+    artgov:sourceGraphRepositoryUrl "https://github.com/EKGF/omg-commons.git"^^xsd:anyURI ;
+    artgov:gitBranch "b60a46decdfd2ed421cfe174760c34872721537f" ;
+    artgov:rdfFileExtension ".rdf" .
+
+<urn:uuid:504aa2b6-141f-43d7-8c37-21c7279f58fd>
+    rdf:type artgov:Family ;
+    rdfs:label "OMG Languages, Countries and Codes (LCC)"@en ;
+    rdfs:comment "Languages, Countries and Codes 1.2 of the Object Management Group: the languages of ISO 639, and the countries and their subdivisions of ISO 3166."@en ;
+    artgov:familyAcronym "LCC" ;
+    artgov:governedBy <urn:uuid:c4c86ff8-f93e-4463-aef2-ab5f9511a7eb> ;
+    artgov:namespaceIriPrefix "https://www.omg.org/spec/LCC/"^^xsd:anyURI ;
+    artgov:gitRepositoryUrl "https://github.com/EKGF/omg-lcc.git"^^xsd:anyURI ;
+    artgov:sourceGraphRepositoryUrl "https://github.com/EKGF/omg-lcc.git"^^xsd:anyURI ;
+    artgov:gitBranch "6b51d9e8e9618c8e019ef8105dd66a2f9b9f60f7" ;
+    artgov:rdfFileExtension ".rdf" ;
+    artgov:maxSourceQuads "20000"^^xsd:unsignedLong ;
+    artgov:maxFamilyLoadQuads "200000"^^xsd:unsignedLong .
+
+<urn:uuid:ea4f9c82-189f-4131-9ce6-d6af907f0f4e>
+    rdf:type artgov:Family ;
+    rdfs:label "OMG Multiple Vocabulary Facility (MVF)"@en ;
+    rdfs:comment "The Multiple Vocabulary Facility 1.1 of the Object Management Group: vocabularies, their entries and the terms of ISO 1087."@en ;
+    artgov:familyAcronym "MVF" ;
+    artgov:governedBy <urn:uuid:c4c86ff8-f93e-4463-aef2-ab5f9511a7eb> ;
+    artgov:namespaceIriPrefix "https://www.omg.org/spec/MVF/"^^xsd:anyURI ;
+    artgov:gitRepositoryUrl "https://github.com/EKGF/omg-mvf.git"^^xsd:anyURI ;
+    artgov:sourceGraphRepositoryUrl "https://github.com/EKGF/omg-mvf.git"^^xsd:anyURI ;
+    artgov:gitBranch "efc1c202a765e24683789f462ed774f68eb4e2e4" ;
+    artgov:rdfFileExtension ".rdf" .
 
 # ── DASH ─────────────────────────────────────────────────────
 
