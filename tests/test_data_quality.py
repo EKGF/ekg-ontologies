@@ -121,8 +121,27 @@ class DataQualityTests(unittest.TestCase):
     def test_the_web_page_shows_the_same_example_as_the_guide(self):
         description = str(self.ontology.value(DQ[""], URIRef(
             "https://ekgf.org/ontology/annotation#markdownDescription")))
-        for block in re.findall(r"```(?:trig|sparql)\n.*?```", self.guide, re.S):
+        for block in re.findall(r"```(?:trig|turtle|sparql)\n.*?```", self.guide, re.S):
             self.assertIn(block, description)
+
+    def test_a_note_is_no_validation_result(self):
+        self.assertEqual(set(self.ontology.objects(DQ.Note, RDFS.subClassOf)), {SH.AbstractResult})
+        self.assertIn((DQ.Note, OWL.disjointWith, SH.ValidationResult), self.ontology)
+        self.assertEqual(self.ontology.value(DQ.note, RDFS.domain), SH.ValidationReport)
+        self.assertEqual(self.ontology.value(DQ.note, RDFS.range), DQ.Note)
+
+    def test_the_example_with_a_note_has_no_result(self):
+        example, = re.findall(r"```turtle\n(.*?)```", self.guide, re.S)
+        data = Graph()
+        for prefix, namespace in (("ekg-data-quality", DQ), ("sh", SH), ("owl", OWL), ("ex", EX)):
+            data.bind(prefix, namespace)
+        prefixes = "".join(f"@prefix {prefix}: <{namespace}> .\n"
+                           for prefix, namespace in data.namespaces())
+        data.parse(data=prefixes + example, format="turtle")
+        note, = data.objects(EX.report, DQ.note)
+        self.assertEqual(data.value(note, RDF.type), DQ.Note)
+        self.assertIn(data.value(note, SH.sourceConstraintComponent), self.kinds)
+        self.assertFalse(list(data.triples((None, SH.result, None))))
 
     def test_the_guide_lists_every_kind(self):
         listed = set(re.findall(r"^\| `(\w+)` \|", self.guide, re.M))

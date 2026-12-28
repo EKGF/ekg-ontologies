@@ -15,6 +15,7 @@ and queried together.
 | Which tool found it, when, and in which input | PROV |
 | Which graph has the statements about the quality of a dataset | `dqv:hasQualityMetadata` |
 | Which aspect of quality it is about | `dqv:inDimension`, with the [W3C dimensions](https://www.w3.org/2016/05/ldqd) |
+| What a check has to say about itself, which is no problem of the data | **This ontology**: `ekg-data-quality:Note` |
 | **What kind of problem it is** | **This ontology**, or a constraint component of SHACL where one fits |
 
 ## How the pieces fit
@@ -126,6 +127,29 @@ ORDER BY ?group
 | --- | --- |
 | Equality and difference | 1 |
 | Values and datatypes | 1 |
+
+## Notes about the check
+
+A check can also have something to say about itself, such as that no rule reads
+a statement. That is no problem of the data, and in SHACL every
+`sh:ValidationResult` of a report can make `sh:conforms` false. So such a
+finding is an `ekg-data-quality:Note`, another kind of `sh:AbstractResult`. The
+report has it with `ekg-data-quality:note`, and not with `sh:result`. A note has
+the same properties as a result, but no severity:
+
+```turtle
+ex:report a sh:ValidationReport ;
+    sh:conforms true ;
+    ekg-data-quality:note [
+        a ekg-data-quality:Note ;
+        sh:focusNode ex:Narcissist ;
+        sh:value owl:hasSelf ;
+        sh:resultMessage "2 statements with owl:hasSelf are not used by the selected rules." ;
+        sh:sourceConstraintComponent ekg-data-quality:StatementWithoutEffect
+    ] .
+```
+
+A tool that knows only SHACL follows `sh:result` and sees the results alone.
 
 ## Kinds of issue
 
