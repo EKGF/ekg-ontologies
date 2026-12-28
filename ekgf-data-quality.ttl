@@ -32,7 +32,8 @@ vocabularies:
 
 What is missing is a shared name for the **kind of problem**. SHACL names only
 its own constraints, not the contradictions that reasoning brings to light.
-This ontology adds those names and nothing else.
+This ontology adds those names, and a class for notes that are no validation
+results.
 
 ## Use
 
@@ -157,6 +158,29 @@ ORDER BY ?group
 | Equality and difference | 1 |
 | Values and datatypes | 1 |
 
+## Notes about the check
+
+A check can also have something to say about itself, such as that no rule reads
+a statement. That is no problem of the data, and in SHACL every
+`sh:ValidationResult` of a report can make `sh:conforms` false. So such a
+finding is an `ekg-data-quality:Note`, another kind of `sh:AbstractResult`. The
+report has it with `ekg-data-quality:note`, and not with `sh:result`. A note has
+the same properties as a result, but no severity:
+
+```turtle
+ex:report a sh:ValidationReport ;
+    sh:conforms true ;
+    ekg-data-quality:note [
+        a ekg-data-quality:Note ;
+        sh:focusNode ex:Narcissist ;
+        sh:value owl:hasSelf ;
+        sh:resultMessage "2 statements with owl:hasSelf are not used by the selected rules." ;
+        sh:sourceConstraintComponent ekg-data-quality:StatementWithoutEffect
+    ] .
+```
+
+A tool that knows only SHACL follows `sh:result` and sees the results alone.
+
 ## Out of scope
 
 This ontology does not say how serious an issue is. That is the
@@ -179,15 +203,39 @@ ekg-data-quality:IssueGroup rdf:type owl:Class ;
     rdfs:comment "A group of kinds of issue that are about the same part of the data, such as values and datatypes, or the use of properties. Its kinds are its members, stated with skos:member. Every kind is in exactly one group, so that a report can be summed up by group."@en ;
     rdfs:isDefinedBy ekg-data-quality: .
 
+ekg-data-quality:Note rdf:type owl:Class ;
+    rdfs:subClassOf sh:AbstractResult ;
+    owl:disjointWith sh:ValidationResult ;
+    rdfs:label "Note"@en ;
+    rdfs:comment "Something that a check says about itself and not about the data, such as that no rule reads a statement. It has the properties of a SHACL validation result, except for the severity. It is not a validation result, so it never changes whether the data conforms."@en ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
 #################################################################
 #    Properties
 #################################################################
+
+ekg-data-quality:note rdf:type owl:ObjectProperty ;
+    rdfs:domain sh:ValidationReport ;
+    rdfs:range ekg-data-quality:Note ;
+    rdfs:label "Note"@en ;
+    rdfs:comment "A note that the check has made. The report links its validation results with sh:result, and its notes with this property."@en ;
+    rdfs:isDefinedBy ekg-data-quality: .
 
 ekg-data-quality:inconsistencyRule rdf:type owl:ObjectProperty ;
     rdfs:domain ekg-data-quality:IssueKind ;
     rdfs:label "Inconsistency rule"@en ;
     rdfs:comment "A rule of the OWL 2 RL profile that concludes an inconsistency when this kind of issue occurs. The value is the address of the rule in the W3C specification. A kind without a rule follows from the meaning of RDF, RDFS or datatypes, or is not a contradiction."@en ;
     rdfs:isDefinedBy ekg-data-quality: .
+
+#################################################################
+#    Terms of SHACL
+#################################################################
+
+sh:AbstractResult rdf:type owl:Class .
+
+sh:ValidationResult rdf:type owl:Class .
+
+sh:ValidationReport rdf:type owl:Class .
 
 #################################################################
 #    Terms of the W3C Data Quality Vocabulary
