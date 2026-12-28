@@ -135,6 +135,5 @@ doc:pdf a ga:Target ;
 <https://ekgf.org/ontology/raw#> ga:routeAlias "/spec/ekg-raw/" .
 <https://ekgf.org/ontology/specification-by-example#> ga:routeAlias "/spec/ekg-specification-by-example/" .
 <https://ekgf.org/ontology/story-impl-sparql#> ga:routeAlias "/spec/ekg-story-impl-sparql/" .
-<https://ekgf.org/ontology/story-service#> ga:routeAlias "/spec/ekg-story-service/" .
 <https://ekgf.org/ontology/story#> ga:routeAlias "/spec/ekg-story/" .
 <https://ekgf.org/ontology/use-case#> ga:routeAlias "/spec/ekg-use-case/" .

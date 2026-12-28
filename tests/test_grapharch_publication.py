@@ -87,7 +87,7 @@ class GraphArchPublicationTests(unittest.TestCase):
                       for subject in Graph().parse(path).subjects(
                           RDF.type, URIRef("http://www.w3.org/2002/07/owl#Ontology"))}
         aliases = list(settings.subject_objects(GA.routeAlias))
-        self.assertEqual(len(aliases), 22)
+        self.assertEqual(len(aliases), 21)
         self.assertEqual(len({str(alias) for _, alias in aliases}), len(aliases))
         for ontology, alias in aliases:
             self.assertIn(ontology, ontologies)
