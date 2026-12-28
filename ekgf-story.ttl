@@ -8,7 +8,6 @@
 @prefix data-element: <https://ekgf.org/ontology/data-element#> .
 @prefix outcome: <https://ekgf.org/ontology/outcome#> .
 @prefix persona: <https://ekgf.org/ontology/persona#> .
-@prefix story-svc: <https://ekgf.org/ontology/ekg-platform-story-service#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix ekg-story: <https://ekgf.org/ontology/story#> .
 @prefix use-case: <https://ekgf.org/ontology/use-case#> .
@@ -310,13 +309,6 @@ persona:Persona a owl:Class .
 	rdfs:range :StoryImplementation ;
 	rdfs:label "implemented by"@en ;
 	rdfs:comment "Links a story to one of its implementations. A story can have zero or more implementations, and each implementation belongs to exactly one story. Execution selection is a Story Service responsibility."@en .
-# 
-# https://ekgf.org/ontology/story#providedBy
-
-:providedBy a owl:ObjectProperty ;
-	rdfs:domain :Story ;
-	rdfs:label "provided by"@en ;
-	rdfs:comment "The provider a story is supplied by. No range is asserted: every assertion in the corpus points at a resource the corpus does not define, so the intended class is not evidenced."@en .
 # 
 # https://ekgf.org/ontology/story#notFoundOnEmpty
 
@@ -911,9 +903,6 @@ data-element:GraphPatternPosition a owl:NamedIndividual ;
 <https://ekgf.org/ontology/story#playedBy>
     rdfs:label "Played By"@en ;
     rdfs:comment "Identifies the persona playing the actor role in a story. The functional-property axiom limits a story to one persona through this property. The persona is involved in the use case of the story."@en ;
-    rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
-
-<https://ekgf.org/ontology/story#providedBy>
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
 #################################################################

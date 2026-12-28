@@ -229,11 +229,59 @@
     artgov:renamedTo <https://ekgf.org/ontology/story#output> .
 <https://ekgf.org/ontology/story#implementationOf>
     artgov:retirementNote "Follow https://ekgf.org/ontology/story#implementedBy backwards."@en .
+<https://ekgf.org/ontology/story#providedBy>
+    artgov:retirementNote "Removed without a replacement."@en .
 
 # ── story-service ───────────────────────────────────────────
 
+<https://ekgf.org/ontology/story-service#>
+    artgov:retirementNote "Removed without a replacement."@en .
+<https://ekgf.org/ontology/story-service#Parameter>
+    artgov:retirementNote "Removed without a replacement."@en .
+<https://ekgf.org/ontology/story-service#Result>
+    artgov:retirementNote "Removed without a replacement."@en .
+<https://ekgf.org/ontology/story-service#SHACLStatement>
+    artgov:retirementNote "Removed without a replacement."@en .
+<https://ekgf.org/ontology/story-service#SPARQLParameter>
+    artgov:retirementNote "Removed without a replacement."@en .
+<https://ekgf.org/ontology/story-service#SPARQLResults>
+    artgov:retirementNote "Removed without a replacement."@en .
+<https://ekgf.org/ontology/story-service#SPARQLStatement>
+    artgov:retirementNote "Removed without a replacement."@en .
+<https://ekgf.org/ontology/story-service#Statement>
+    artgov:retirementNote "Removed without a replacement."@en .
+<https://ekgf.org/ontology/story-service#StoryService>
+    artgov:retirementNote "Removed without a replacement."@en .
 <https://ekgf.org/ontology/story-service#hasParameter>
-    artgov:retirementNote "Follow https://ekgf.org/ontology/story-service#parameterFor backwards."@en .
+    artgov:retirementNote "Removed without a replacement."@en .
+<https://ekgf.org/ontology/story-service#isServiceParameter>
+    artgov:retirementNote "Removed without a replacement."@en .
+<https://ekgf.org/ontology/story-service#on>
+    artgov:retirementNote "Removed without a replacement."@en .
+<https://ekgf.org/ontology/story-service#parameterDirection>
+    artgov:retirementNote "Removed without a replacement."@en .
+<https://ekgf.org/ontology/story-service#parameterFor>
+    artgov:retirementNote "Removed without a replacement."@en .
+<https://ekgf.org/ontology/story-service#parameterKey>
+    artgov:retirementNote "Removed without a replacement."@en .
+<https://ekgf.org/ontology/story-service#parameterOp>
+    artgov:retirementNote "Removed without a replacement."@en .
+<https://ekgf.org/ontology/story-service#parameterType>
+    artgov:retirementNote "Removed without a replacement."@en .
+<https://ekgf.org/ontology/story-service#providedBy>
+    artgov:retirementNote "Removed without a replacement."@en .
+<https://ekgf.org/ontology/story-service#resultFor>
+    artgov:retirementNote "Removed without a replacement."@en .
+<https://ekgf.org/ontology/story-service#resultKey>
+    artgov:retirementNote "Removed without a replacement."@en .
+<https://ekgf.org/ontology/story-service#resultType>
+    artgov:retirementNote "Removed without a replacement."@en .
+<https://ekgf.org/ontology/story-service#shouldBeGeneratedBy>
+    artgov:retirementNote "Removed without a replacement."@en .
+<https://ekgf.org/ontology/story-service#sparqlQueryName>
+    artgov:retirementNote "Removed without a replacement."@en .
+<https://ekgf.org/ontology/story-service#sparqlStatementFileName>
+    artgov:retirementNote "Removed without a replacement."@en .
 
 # ── use-case ────────────────────────────────────────────────
 

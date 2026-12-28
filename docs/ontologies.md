@@ -51,9 +51,8 @@ Documentation coverage accepts either description format.
 
 Descriptions record decisions separately from their implementation in OWL,
 SHACL, and applications. State explicitly when an agreed model still requires
-axiom migration. The [Story](../ekgf-story.ttl) and [Story
-Service](../ekgf-story-service.ttl) ontologies document the implemented data
-element usage model and the false input-flag defaults applied by Story Services.
+axiom migration. The [Story](../ekgf-story.ttl) ontology documents
+the implemented data element usage model and the false input-flag defaults.
 
 ## Namespaces and prefixes
 
@@ -125,8 +124,6 @@ the ontology IRI without `#`; its declared term namespace retains `#`.
   `ekg-story-impl-sparql`: native SPARQL implementations and template-based
   implementations that render documents in declared template languages into
   SPARQL. Includes renderer capabilities and validation of language compatibility.
-- [Story service](../ekgf-story-service.ttl), `ekg-story-service`:
-  the service that turns stories into executable APIs.
 - [Specification by example](../ekgf-specification-by-example.ttl),
   `ekg-sbe`: scenarios that say what a story must do, as given, when
   and then.
