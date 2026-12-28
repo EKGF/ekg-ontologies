@@ -223,7 +223,7 @@ artgov:gitBranch rdf:type owl:DatatypeProperty ;
     rdfs:domain artgov:Family ;
     rdfs:range xsd:string ;
     rdfs:label "Git branch"@en ;
-    rdfs:comment "The git branch or tag to clone."@en .
+    rdfs:comment "The branch, tag or commit of the git repository to load. A full commit hash always gives the same files; a branch can move on. The default branch of the repository when absent."@en .
 
 artgov:gitPath rdf:type owl:DatatypeProperty ;
     rdfs:domain artgov:Family ;
