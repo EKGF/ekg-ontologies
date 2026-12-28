@@ -74,7 +74,12 @@ class GraphArchPublicationTests(unittest.TestCase):
         self.assertEqual(set(overlay.objects(node, GA.definitions)),
                          {Literal("publication/grapharch.ttl")})
         self.assertEqual(set(overlay.objects(node, GA.excludeSourcePath)),
-                         {Literal("docs"), Literal("README.md")})
+                         {Literal("docs/documentation-audit.md"),
+                          Literal("docs/generated-reference.md"),
+                          Literal("docs/naming.md"),
+                          Literal("publication/diagrams/render.py")})
+        for path in overlay.objects(node, GA.excludeSourcePath):
+            self.assertTrue((ROOT / str(path)).is_file(), path)
 
     def test_earlier_ontology_addresses_belong_to_ontologies_of_this_repository(self):
         settings = Graph().parse(ROOT / "publication/grapharch.ttl")
