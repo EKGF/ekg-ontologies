@@ -151,14 +151,14 @@ persona:involvedInUseCase owl:propertyChainAxiom ( [ owl:inverseOf :playedBy ] :
     rdfs:domain :StoryInput ;
     rdfs:range xsd:boolean ;
     rdfs:label "is mandatory"@en ;
-    rdfs:comment "Whether this story's input usage is required for execution. A Story Service interprets an absent value as false; OWL and SHACL validation do not insert a value."@en ;
+    rdfs:comment "Whether this story's input usage is required for execution. The application that runs the story interprets an absent value as false; OWL and SHACL validation do not insert a value."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
 :isServerProvided a owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:domain :StoryInput ;
     rdfs:range xsd:boolean ;
     rdfs:label "is server provided"@en ;
-    rdfs:comment "Whether the Story Service supplies this story's input data element. Independent of requiredness. A Story Service interprets an absent value as false; the flag does not specify how the value is generated or injected."@en ;
+    rdfs:comment "Whether the application that runs the story supplies this story's input data element. Independent of requiredness. The application that runs the story interprets an absent value as false; the flag does not specify how the value is generated or injected."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 # 
 # https://ekgf.org/ontology/story#implementationType
@@ -308,7 +308,7 @@ persona:Persona a owl:Class .
 	rdfs:domain :Story ;
 	rdfs:range :StoryImplementation ;
 	rdfs:label "implemented by"@en ;
-	rdfs:comment "Links a story to one of its implementations. A story can have zero or more implementations, and each implementation belongs to exactly one story. Execution selection is a Story Service responsibility."@en .
+	rdfs:comment "Links a story to one of its implementations. A story can have zero or more implementations, and each implementation belongs to exactly one story. The application that runs the story selects the implementation to execute."@en .
 # 
 # https://ekgf.org/ontology/story#notFoundOnEmpty
 
@@ -1108,11 +1108,11 @@ other stories.
 
 An input usage can carry `isMandatory` and `isServerProvided`.
 `isMandatory` means that the input is required for execution;
-`isServerProvided` means that the Story Service supplies it. The flags are
-independent: an input can be mandatory and server-provided.
+`isServerProvided` means that the application that runs the story supplies it.
+The flags are independent: an input can be mandatory and server-provided.
 
-A Story Service interprets each absent flag as **false**. Missing flags remain
-valid data. `StoryInputShape` property shapes record `sh:defaultValue false`,
+The application that runs the story interprets each absent flag as **false**.
+Missing flags remain valid data. `StoryInputShape` property shapes record `sh:defaultValue false`,
 accept at most one value per flag, and require supplied values to be
 `xsd:boolean`. Invalid values are validation errors.
 
@@ -1208,7 +1208,7 @@ they reference the same data element.
 This class is a subclass of
 `StoryDataElementUsage` and the range of `input`. Input characteristics
 such as requiredness and server provision belong on the usage. Their
-false defaults are applied by the Story Service.
+false defaults are applied by the application that runs the story.
 
 `StoryInputShape` validates the flags, and `StoryDataElementUsageShape` validates
 the owner, data element, and usage role. See the ontology's Markdown description
@@ -1356,9 +1356,10 @@ migration from `hasImplementation` to `implementedBy`.
 Links a story to each of its implementations. Several implementations can
 belong to the same story.
 
-Execution selection belongs to the Story Service's execution context. This
-relationship records ownership of implementations. The retired
-`hasImplementation` predicate must be migrated to this predicate.
+Selecting the implementation to execute belongs to the execution context of the
+application that runs the story. This relationship records ownership of
+implementations. The retired `hasImplementation` predicate must be migrated to
+this predicate.
 """@en .
 
 #################################################################

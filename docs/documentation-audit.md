@@ -213,9 +213,9 @@ The implemented model uses `StoryInput`, `StoryOutput`, and
 `StoryDependent` as subclasses of `StoryDataElementUsage`. Specific story
 predicates range over those usage objects and specialize `dataElementUsage`,
 so the reasoner can infer the usage types. Each usage has one owning story and
-references one shared data element. A Story Service interprets absent
-`isMandatory` and `isServerProvided` flags as false. Missing flags remain
-valid; SHACL default annotations do not populate the graph.
+references one shared data element. The application that runs
+the story interprets absent `isMandatory` and `isServerProvided` flags as false.
+Missing flags remain valid; SHACL default annotations do not populate the graph.
 
 The [Story Ontology](../ekgf-story.ttl) declares these classes and predicates,
 OWL ownership and data element cardinalities, disjoint usage roles, and boolean

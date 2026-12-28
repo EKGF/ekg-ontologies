@@ -42,9 +42,9 @@ using the property do not become story usages.
 
 `isMandatory` and `isServerProvided` apply to input usages. Each accepts at
 most one `xsd:boolean` value. The flags are independent: an input can be both
-mandatory and supplied by the Story Service.
+mandatory and supplied by the application that runs the story.
 
-An absent flag means **false to a Story Service application**. Missing flags
+An absent flag means **false to the application that runs the story**. Missing flags
 are valid RDF and remain absent after OWL reasoning and SHACL validation.
 `StoryInputShape` records `sh:defaultValue false` for both flags; that annotation
 does not insert triples. An application may materialize explicit false values.
@@ -204,7 +204,7 @@ turns a statement template and supplied story input values into a SPARQL
 query or update. Template source and rendered SPARQL are different artifacts.
 Template placeholders are resolved before the resulting statement is executed.
 
-A Story Service supporting templates must:
+An application that runs stories and supports templates must:
 
 1. Select an explicitly supported, documented template-language profile;
    reject unknown profiles and unsupported syntax. A dollar prefix does not
