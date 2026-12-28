@@ -114,6 +114,8 @@ references to an authority, organization, family or artifact.
   phases and states.
 - [Lifecycle bindings](dataset/lifecycle-bindings.ttl): default
   lifecycle assignments for members of a class.
+- [Outcome states](dataset/outcome-states.ttl): the current state of
+  each theme and other outcome in the outcome ontology.
 - [Local artifact references](dataset/ekgf-family-references.ttl):
   registered references to the ontologies in this repository.
 

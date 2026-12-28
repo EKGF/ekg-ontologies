@@ -1,0 +1,89 @@
+@prefix achievement: <https://ekgf.org/lifecycle/achievement#> .
+@prefix lifecycle: <https://ekgf.org/ontology/lifecycle#> .
+@prefix outcome: <https://ekgf.org/ontology/outcome#> .
+
+#
+# The current state of each outcome that ekgf-outcome.ttl defines.
+#
+# An outcome follows the achievement lifecycle; see lifecycle-bindings.ttl.
+# The themes are in use, so they are active. Unknown Outcome is a placeholder
+# for an outcome that somebody still has to think about, so it is a draft.
+#
+# To record a new state, follow "Recording state history" in
+# docs/lifecycles.md.
+#
+
+outcome:ThemeAccountability lifecycle:inState <urn:uuid:0d37e0cd-1785-4f1f-a882-7095ff3276b1> .
+<urn:uuid:0d37e0cd-1785-4f1f-a882-7095ff3276b1>
+    a lifecycle:StateTransition ;
+    lifecycle:currentState achievement:Active .
+
+outcome:ThemeComposableBusiness lifecycle:inState <urn:uuid:194125d5-454e-4546-83f9-ce7b30f099e7> .
+<urn:uuid:194125d5-454e-4546-83f9-ce7b30f099e7>
+    a lifecycle:StateTransition ;
+    lifecycle:currentState achievement:Active .
+
+outcome:ThemeContextualTruth lifecycle:inState <urn:uuid:5ef2157d-8580-4bae-8789-10815ab68190> .
+<urn:uuid:5ef2157d-8580-4bae-8789-10815ab68190>
+    a lifecycle:StateTransition ;
+    lifecycle:currentState achievement:Active .
+
+outcome:ThemeDigitalAssets lifecycle:inState <urn:uuid:cec8c5a6-7a60-4a05-b8bb-33c8d941683c> .
+<urn:uuid:cec8c5a6-7a60-4a05-b8bb-33c8d941683c>
+    a lifecycle:StateTransition ;
+    lifecycle:currentState achievement:Active .
+
+outcome:ThemeEnvironmentalSustainability lifecycle:inState <urn:uuid:d1888f34-8f0a-465e-9335-f87a336a6d06> .
+<urn:uuid:d1888f34-8f0a-465e-9335-f87a336a6d06>
+    a lifecycle:StateTransition ;
+    lifecycle:currentState achievement:Active .
+
+outcome:ThemeFairness lifecycle:inState <urn:uuid:245d7dee-bfbe-469e-9a37-72133e755fb2> .
+<urn:uuid:245d7dee-bfbe-469e-9a37-72133e755fb2>
+    a lifecycle:StateTransition ;
+    lifecycle:currentState achievement:Active .
+
+outcome:ThemeManageProfitability lifecycle:inState <urn:uuid:938288e3-0d68-414a-9108-4283b65639be> .
+<urn:uuid:938288e3-0d68-414a-9108-4283b65639be>
+    a lifecycle:StateTransition ;
+    lifecycle:currentState achievement:Active .
+
+outcome:ThemeManageRiskAndCompliance lifecycle:inState <urn:uuid:f409ebcb-9ca2-4ed6-a284-d4588b002256> .
+<urn:uuid:f409ebcb-9ca2-4ed6-a284-d4588b002256>
+    a lifecycle:StateTransition ;
+    lifecycle:currentState achievement:Active .
+
+outcome:ThemeOpenness lifecycle:inState <urn:uuid:4bc49ceb-7863-4dca-b5cf-7d41528e201f> .
+<urn:uuid:4bc49ceb-7863-4dca-b5cf-7d41528e201f>
+    a lifecycle:StateTransition ;
+    lifecycle:currentState achievement:Active .
+
+outcome:ThemePowerOfAbstraction lifecycle:inState <urn:uuid:b82c3d75-33f0-41fe-96d0-3cc1ee59d18d> .
+<urn:uuid:b82c3d75-33f0-41fe-96d0-3cc1ee59d18d>
+    a lifecycle:StateTransition ;
+    lifecycle:currentState achievement:Active .
+
+outcome:ThemeResilience lifecycle:inState <urn:uuid:3f379cdb-b720-4ed8-ab56-cc477d302fbe> .
+<urn:uuid:3f379cdb-b720-4ed8-ab56-cc477d302fbe>
+    a lifecycle:StateTransition ;
+    lifecycle:currentState achievement:Active .
+
+outcome:ThemeReusability lifecycle:inState <urn:uuid:cd96e7dd-7e55-4c93-ba84-660899ba80a1> .
+<urn:uuid:cd96e7dd-7e55-4c93-ba84-660899ba80a1>
+    a lifecycle:StateTransition ;
+    lifecycle:currentState achievement:Active .
+
+outcome:ThemeSustainability lifecycle:inState <urn:uuid:fd768939-d3ef-4afa-b6c9-9cf6a1b1edcf> .
+<urn:uuid:fd768939-d3ef-4afa-b6c9-9cf6a1b1edcf>
+    a lifecycle:StateTransition ;
+    lifecycle:currentState achievement:Active .
+
+outcome:ThemeTransparency lifecycle:inState <urn:uuid:44c13141-3f65-4f2b-9682-9dbc36fd569f> .
+<urn:uuid:44c13141-3f65-4f2b-9682-9dbc36fd569f>
+    a lifecycle:StateTransition ;
+    lifecycle:currentState achievement:Active .
+
+outcome:UnknownOutcome lifecycle:inState <urn:uuid:4d9dc87a-fbd6-4fc1-9b32-b5f2f87aa942> .
+<urn:uuid:4d9dc87a-fbd6-4fc1-9b32-b5f2f87aa942>
+    a lifecycle:StateTransition ;
+    lifecycle:currentState achievement:Draft .

@@ -7,6 +7,8 @@ phases, states, permitted transitions and their assignments. The
 [lifecycle registry](../dataset/well-known-lifecycles.ttl) contains
 reusable lifecycles; [class bindings](../dataset/lifecycle-bindings.ttl)
 supply the default assignments.
+[Outcome states](../dataset/outcome-states.ttl) records the state of
+each outcome that the [outcome ontology](../ekgf-outcome.ttl) defines.
 
 ## Available lifecycles
 
