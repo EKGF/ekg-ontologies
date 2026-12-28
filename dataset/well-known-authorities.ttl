@@ -168,3 +168,17 @@
     artgov:authorityHost "vocab.deri.ie" ;
     artgov:baseIri "http://vocab.deri.ie"^^xsd:anyURI ;
     artgov:autoLoad false .
+
+# ── Legra ────────────────────────────────────────────────────
+
+<urn:uuid:aa8c4902-8816-4d97-b0cd-bc4981b70ed3>
+    rdf:type artgov:Authority ;
+    cmns-rlcmp:isPlayedBy <urn:uuid:6387b30f-8473-4fe0-b8d5-6f4257c1e25f> ;
+    annotation:slug "legra" ;
+    rdfs:label "Legra"@en ;
+    artgov:authorityHost "legra.ai" ;
+    artgov:baseIri "https://legra.ai"^^xsd:anyURI ;
+    artgov:publishingRole artgov:AuthorityOwnerRole ,
+                          artgov:AuthorityMaintainerRole ,
+                          artgov:AuthorityPublisherRole ;
+    artgov:autoLoad false .
