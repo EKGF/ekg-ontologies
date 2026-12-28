@@ -44,7 +44,7 @@ domain members of the affected properties.
 
 English `annotation:markdownDescription` literals also count as definitions,
 including when a resource has no plain-text definition. A regression check
-exercises that case. Markdown explanations in the Story, Story Service,
+exercises that case. Markdown explanations in the Story,
 Data element, and Use Case ontologies record ownership, reuse, and the agreed
 story-usage model. The initial pending implementation has since been completed
 as described below.
@@ -333,9 +333,6 @@ mapping-property semantics, and source-key identities remain separate improvemen
 
 | Area | Evidence in the current sources | Opportunity |
 | --- | --- | --- |
-| Story-service result keys | `story-service:resultKey` has domain `Parameter`, while `resultType` has domain `Result`. | Decide whether the key describes a parameter, a result, or both; add examples and tests before changing its domain. |
-| Parameter operations and directions | `parameterOp` has no datatype range; `parameterDirection` and `parameterType` are unconstrained strings. | Document the consumer vocabulary, then decide whether these are strings, RDF resources, or controlled values. |
-| Parameter generation | `shouldBeGeneratedBy` links `Parameter` to `StoryService`; the previous comment only questioned its purpose. | Confirm its distinction from the statement/service and story/service relationships, or remove it through an explicit model change. |
 | Capability structure | `SubCapability` is not declared a subclass of `Capability`; `CapabilityDomain` has no membership property. | Define the intended hierarchy and domain membership. The documentation deliberately does not invent those axioms. |
 | Two capability vocabularies | Capability and maturity-model ontologies both define `Capability` with separate IRIs. | Decide whether they represent the same concept, related concepts, or intentionally separate assessment and operational models. |
 | Maturity assessment criteria | The example model declares five numbered levels but no assessment criteria or named maturity stages. | Supply actual criteria and evidence requirements before presenting the example as a complete assessment standard. |
