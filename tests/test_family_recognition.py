@@ -174,6 +174,25 @@ class FamilyRecognitionTests(unittest.TestCase):
             self.assertEqual(recognize_family(data, "urn:opaque", source_path=source).families,
                              (family,))
 
+    def test_the_omg_libraries_have_their_own_families(self):
+        data = turtle("dataset/well-known-families.ttl")
+        for iri, acronym in (
+                ("https://www.omg.org/spec/Commons/AnnotationVocabulary/", "Commons"),
+                ("https://www.omg.org/spec/LCC/Countries/CountryRepresentation/", "LCC"),
+                ("https://www.omg.org/spec/MVF/ISO1087-TerminologyScience/", "MVF")):
+            families = recognize_family(data, iri).families
+            self.assertEqual([str(value) for family in families
+                              for value in data.objects(family, ARTGOV.familyAcronym)], [acronym])
+
+    def test_every_family_with_a_repository_is_pinned_to_one_commit(self):
+        data = turtle("dataset/well-known-families.ttl")
+        families = list(data.subjects(ARTGOV.gitRepositoryUrl, None))
+        self.assertTrue(families)
+        for family in families:
+            pins = [str(value) for value in data.objects(family, ARTGOV.gitBranch)]
+            self.assertEqual(len(pins), 1, family)
+            self.assertRegex(pins[0], r"^[0-9a-f]{40}$")
+
     def test_path_rules_classify_families_without_making_membership_assertions(self):
         data = Graph()
         data.add((EX.family, ARTGOV.filePathPrefix, Literal("models/")))
