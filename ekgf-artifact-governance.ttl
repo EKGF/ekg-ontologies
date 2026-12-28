@@ -46,7 +46,7 @@ artgov:Authority rdf:type owl:Class ;
 
 artgov:Family rdf:type owl:Class ;
     rdfs:label "Family"@en ;
-    rdfs:comment "An optional, enduring collection of related artifacts governed by one or more authorities, such as FIBO. A family spans artifact types: its ontologies, shapes graphs and taxonomies are members of the same family. Authorities can govern artifacts directly without organizing them into families. When used for publication, the family groups the artifacts across releases; each version and its approvals belong to a distinct standards release."@en .
+    rdfs:comment "An optional, enduring collection of related artifacts governed by one or more authorities, such as FIBO. A family spans artifact types: its ontologies, shapes graphs and taxonomies are members of the same family. Source repositories can be members too, so that an authority can organize the repositories it governs. Authorities can govern artifacts directly without organizing them into families. When used for publication, the family groups the artifacts across releases; each version and its approvals belong to a distinct standards release."@en .
 
 artgov:Reference rdf:type owl:Class ;
     rdfs:label "Reference"@en ;
@@ -56,6 +56,12 @@ artgov:Module rdf:type owl:Class ;
     owl:disjointWith artgov:Family , artgov:Reference , artgov:Authority ;
     rdfs:label "Module"@en ;
     rdfs:comment "A named group of artifacts within one family, such as a FIBO domain (FBC, SEC, FND) or a module nested inside one. A module belongs to exactly one family through inFamily. Artifacts, references and nested modules join it explicitly through inModule; IRI paths and file names do not create modules."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
+
+artgov:Repository rdf:type owl:Class ;
+    owl:disjointWith artgov:Family , artgov:Module , artgov:Reference , artgov:Authority ;
+    rdfs:label "Repository"@en ;
+    rdfs:comment "A version-controlled source repository, identified by the address of its home page, such as https://github.com/EKGF/dprod. It states its own place with inFamily or inModule. Its place says nothing about the artifacts in it: they can belong to other families."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/artifact-governance#> .
 
 artgov:AuthorityPublishingRole rdf:type owl:Class ;

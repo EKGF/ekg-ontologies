@@ -56,6 +56,25 @@ Inside a family, an ontology's name often repeats the family name, as in
 name a viewer can show under the family heading, such as "Identifiers
 Ontology", with at most one short title per language.
 
+## Repositories
+
+An authority with many source repositories can organize them the same way. An
+`ekg-artgov:Repository` is identified by the address of its home page, and
+states its own family or module. The authority describes its families once, in
+one place, with a label, a comment and an optional `ekg-annotation:sortKey` for
+their order.
+
+```turtle
+@prefix artgov: <https://ekgf.org/ontology/artifact-governance#> .
+@prefix ex: <https://example.org/> .
+
+<https://github.com/example-org/turtle-codec> a artgov:Repository ;
+    artgov:inFamily ex:codecs .
+```
+
+The family of a repository says nothing about the artifacts in it. The EKGF
+ontologies, for example, have a family of their own.
+
 ## Recognition
 
 For artifacts without explicit membership, these optional recognition
