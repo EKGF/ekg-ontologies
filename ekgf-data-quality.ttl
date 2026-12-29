@@ -348,7 +348,7 @@ ekg-data-quality:Structure rdf:type owl:NamedIndividual , ekg-data-quality:Issue
 ekg-data-quality:Rules rdf:type owl:NamedIndividual , ekg-data-quality:IssueGroup ;
     rdfs:label "Rules"@en ;
     rdfs:comment "Problems of the rules that infer facts from the data, and not of the data itself."@en ;
-    skos:member ekg-data-quality:RuleOverturnedByLaterFacts ;
+    skos:member ekg-data-quality:RuleOverturnedByLaterFacts , ekg-data-quality:RulesMayNotEnd ;
     rdfs:isDefinedBy ekg-data-quality: .
 
 ekg-data-quality:PersonalData rdf:type owl:NamedIndividual , ekg-data-quality:IssueGroup ;
@@ -503,6 +503,11 @@ ekg-data-quality:MalformedList rdf:type owl:NamedIndividual , ekg-data-quality:I
 ekg-data-quality:RuleOverturnedByLaterFacts rdf:type owl:NamedIndividual , ekg-data-quality:IssueKind ;
     rdfs:label "Rule overturned by later facts"@en ;
     rdfs:comment "A rule drew a conclusion because something was absent, or because a group of facts was complete, and facts inferred later changed that. The conclusion can be wrong. For example, a rule says that Bob has no manager, and a later rule infers that Bob has one. It has no quality dimension, because it is a problem of how the rules work together and not a flaw of the data."@en ;
+    rdfs:isDefinedBy ekg-data-quality: .
+
+ekg-data-quality:RulesMayNotEnd rdf:type owl:NamedIndividual , ekg-data-quality:IssueKind ;
+    rdfs:label "Rules that may not end"@en ;
+    rdfs:comment "A rule can give itself new values again and again, or several rules can do so together, such as a rule that counts its own results. Unless a condition or the data stops them, the run does not end. For example, a rule states how many statements there are about a customer, and that number is one more statement about the customer. A check that finds such rules before they run reports them as a note, because they may still come to an end. It has no quality dimension, because it is about how the rules work together and not a flaw of the data."@en ;
     rdfs:isDefinedBy ekg-data-quality: .
 
 #################################################################

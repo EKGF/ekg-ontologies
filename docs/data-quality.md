@@ -157,8 +157,8 @@ Each kind is in one group, shown by the headings below. The contradictions
 are in the W3C dimension *consistency*, a malformed list is in *syntactic
 validity*, and undeclared personal data is in *security*. `UncheckedLiteral` and
 `StatementWithoutEffect` have no dimension, because they are limits of the check
-and not flaws of the data. `RuleOverturnedByLaterFacts` has none either, because
-it is a problem of the rules.
+and not flaws of the data. `RuleOverturnedByLaterFacts` and `RulesMayNotEnd` have
+none either, because they are about the rules.
 
 A literal with an invalid lexical form, such as `"abc"^^xsd:integer`, is not
 in these tables: SHACL already has `sh:DatatypeConstraintComponent` for it.
@@ -222,6 +222,7 @@ Group `ekg-data-quality:Rules`.
 | Kind | What is wrong | OWL 2 RL rules |
 | --- | --- | --- |
 | `RuleOverturnedByLaterFacts` | A rule drew a conclusion because something was absent, or because a group of facts was complete, and facts inferred later changed that. The conclusion can be wrong. For example, a rule says that Bob has no manager, and a later rule infers that Bob has one. It has no quality dimension, because it is a problem of how the rules work together and not a flaw of the data. | – |
+| `RulesMayNotEnd` | A rule can give itself new values again and again, or several rules can do so together, such as a rule that counts its own results. Unless a condition or the data stops them, the run does not end. For example, a rule states how many statements there are about a customer, and that number is one more statement about the customer. A check that finds such rules before they run reports them as a note, because they may still come to an end. It has no quality dimension, because it is about how the rules work together and not a flaw of the data. | – |
 
 ### Personal data
 
