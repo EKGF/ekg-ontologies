@@ -12,10 +12,6 @@ doc:project a ga:Project ;
     dct:title "EKGF Ontologies" ;
     ga:repository <https://github.com/EKGF/ekg-ontologies> ;
     ga:target doc:website, doc:specification, doc:pdf ;
-    ga:contentSource "publication/site" ;
-    # The website collects its own Markdown images. Keep the family chapter's
-    # collectors out of the website's automatic RDF data discovery.
-    ga:excludeSourcePath "publication/data-element-figures.ttl" ;
     annotation:markdownDescription """
 The EKGF website introduces this **ontology family**. Its family browser has an
 overview, one reference page per ontology, and shared search. A separate book
@@ -117,3 +113,27 @@ doc:pdf a ga:Target ;
     ga:slug "ekgf" ;
     ga:accentColor "#4949b5" ;
     ga:url "https://ekgf.org/" .
+
+# Each ontology had a second, shorter reference page beside the family
+# reference. Links to these addresses lead to its page in spec/main/.
+<https://ekgf.org/ontology/annotation#> ga:routeAlias "/spec/ekg-annotation/" .
+<https://ekgf.org/ontology/artifact-dependency#> ga:routeAlias "/spec/ekg-artdep/" .
+<https://ekgf.org/ontology/artifact-governance#> ga:routeAlias "/spec/ekg-artgov/" .
+<https://ekgf.org/ontology/artifact-publication#> ga:routeAlias "/spec/ekg-artpub/" .
+<https://ekgf.org/ontology/authorization#> ga:routeAlias "/spec/ekg-authorization/" .
+<https://ekgf.org/ontology/capability#> ga:routeAlias "/spec/ekg-capability/" .
+<https://ekgf.org/ontology/communication#> ga:routeAlias "/spec/ekg-communication/" .
+<https://ekgf.org/ontology/data-element#> ga:routeAlias "/spec/ekg-data-element/" .
+<https://ekgf.org/ontology/data-quality#> ga:routeAlias "/spec/data-quality/" .
+<https://ekgf.org/ontology/dataops#> ga:routeAlias "/spec/ekg-dataops/" .
+<https://ekgf.org/ontology/file-system#> ga:routeAlias "/spec/ekg-file-system/" .
+<https://ekgf.org/ontology/lifecycle#> ga:routeAlias "/spec/ekg-lifecycle/" .
+<https://ekgf.org/ontology/ekgf-maturity-model#> ga:routeAlias "/spec/ekg-maturity-model/" .
+<https://ekgf.org/ontology/metering#> ga:routeAlias "/spec/ekg-metering/" .
+<https://ekgf.org/ontology/outcome#> ga:routeAlias "/spec/ekg-outcome/" .
+<https://ekgf.org/ontology/persona#> ga:routeAlias "/spec/ekg-persona/" .
+<https://ekgf.org/ontology/raw#> ga:routeAlias "/spec/ekg-raw/" .
+<https://ekgf.org/ontology/specification-by-example#> ga:routeAlias "/spec/ekg-specification-by-example/" .
+<https://ekgf.org/ontology/story-impl-sparql#> ga:routeAlias "/spec/ekg-story-impl-sparql/" .
+<https://ekgf.org/ontology/story#> ga:routeAlias "/spec/ekg-story/" .
+<https://ekgf.org/ontology/use-case#> ga:routeAlias "/spec/ekg-use-case/" .

@@ -5,8 +5,9 @@
 [GraphArch](https://github.com/EKGF/grapharch/releases) builds
 the EKGF website, a multipage ontology family reference and a PDF directly from
 this checkout. The publication settings are in
-[`publication/grapharch.ttl`](../publication/grapharch.ttl). They refer to the
-existing EKGF family and authority UUIDs; they do not redefine those identities
+[`publication/grapharch.ttl`](../publication/grapharch.ttl), which
+[`.grapharch/grapharch.ttl`](../.grapharch/grapharch.ttl) names. They refer to
+the existing EKGF family and authority UUIDs; they do not redefine those identities
 or change ontology axioms. The generated reference is an editor's draft, not an
 approved standards release.
 
@@ -23,8 +24,7 @@ introduction, data element guide and usage page live in
 [`publication/site/`](../publication/site/). The site's primary navigation
 places **Ontology family** and **PDF** in the second bar beside the site name.
 The top bar carries shared EKGF navigation. These links are relative to the
-website root, so the deployment location comes from the hosting profile rather
-than the definitions. Links between publications, such as the reference's
+website root. Links between publications, such as the reference's
 download links, name the target IRI and GraphArch resolves its published
 location.
 
@@ -42,10 +42,8 @@ is available as a restorable RDF archive.
 
 The [introductory guide](../publication/site/data-elements.md) and the HTML and
 PDF chapters share [four SVGs](../publication/site/figures/). GraphArch reads
-the website images from Markdown. The family build discovers [the ordered
-figures and captions](../publication/data-element-figures.ttl) as RDF. Keep this
-file excluded from the website's data discovery because the website renderer
-does not support family image collectors.
+the website images from Markdown, and [the ordered figures and
+captions](../publication/data-element-figures.ttl) of the chapters as RDF.
 
 To change a figure, edit its [Typst source](../publication/diagrams/) or the
 shared `style.typ`. With Typst 0.15.1, Fletcher 0.6.0 and Arial available,
@@ -61,17 +59,14 @@ the normal site build run without a separate Typst installation.
 
 ## Build locally
 
-Install the latest GraphArch release used by the workflow, then run from this repository's root.
+Install the latest [GraphArch](https://github.com/EKGF/grapharch/releases), then
+run this from the repository's root:
 
 ```sh
-python3 -B scripts/build_grapharch_pages.py --edition default
+grapharch build --output _site
 ```
 
-Use `--grapharch /path/to/grapharch` if the executable is not on `PATH`.
-The command requires a fresh `_site/` directory and fails if one already exists.
-Move or remove your previous generated `_site/` tree before rebuilding.
-
-The script explicitly selects three targets from `publication/grapharch.ttl`:
+One command builds the three targets of `publication/grapharch.ttl`:
 
 | Target | Renderer | Generated destination |
 | --- | --- | --- |
@@ -81,50 +76,33 @@ The script explicitly selects three targets from `publication/grapharch.ttl`:
 
 Here `doc:` is `urn:ekgf-ontologies:documentation:`. The website has its own
 scope and profile. The reference and the PDF edition use their own profiles,
-which both publish the registered family.
-The configuration records this arrangement in `annotation:markdownDescription`.
+which both publish the registered family. The configuration records this
+arrangement in `annotation:markdownDescription`.
 
-Each family target uses `publication build-family --local-repository .` with
-explicit `--definitions`, `--project` and `--target` arguments. The source
-checkout is read directly. Ontologies are not copied into another
-repository, and imports are not downloaded. Git provenance records the observed
-checkout state, including local edits. The website uses `publication build-site`
-with its own explicit target; its authored pages come from the project's
-`ga:contentSource "publication/site"`.
+The build reads this checkout, including local edits. It copies no ontologies
+into another repository and downloads no imports. `docs/` and `README.md` are
+documentation for maintainers and are not part of the website.
 
-The script checks each versioned JSON build report. GraphArch writes each
-target's documentation graph at its `ga:documentationGraphPath`, and the script
-verifies that it matches the reported archive. It then uses GraphArch's
-`publication package-site` with
-[`publication/hosting.yaml`](../publication/hosting.yaml), a GitHub Pages
-profile, to package the composed website. Packaging rejects collisions, private files and symlinks.
-Graph stores and intermediate build directories are excluded.
-
-The deployable static tree is `_site/pages/static/`. Its root is
-the EKGF website; the family reference is at `spec/main/`, and the PDF edition
-is at `pdf/`. The website and the family reference each have their own
-restorable `documentation.nq`; `pdf/` holds only the PDF, named
-`pdf/ekgf-spec-ekg-ontologies.pdf` on `main` and
+The website and the family reference each have their own restorable
+`documentation.nq`, at their `ga:documentationGraphPath`. `pdf/` holds only the
+PDF, named `pdf/ekgf-spec-ekg-ontologies.pdf` on `main` and
 `pdf/ekgf-spec-ekg-ontologies-pr-<number>.pdf` in pull-request previews.
-Serve the assembled tree to preview the complete site:
 
-```sh
-python3 -m http.server 8770 --directory _site/pages/static
-```
+Each ontology's earlier address, such as `spec/ekg-story/`, leads to its page
+in the family reference. `ga:routeAlias` states these addresses.
 
-`_site/` is ignored by Git
-and excluded from source discovery, so generated RDF cannot become an input to
-the next run. Do not commit generated output.
+To look at the website while you edit, run `grapharch serve`.
+
+`_site/` is ignored by Git and by the build. Do not commit generated output.
 
 ## Build in GitHub Actions
 
 The [GraphArch workflow](../.github/workflows/grapharch.yml) builds the site
 for pull requests, pushes to `main`, scheduled runs and manual runs. It uses
-the GraphArch action at `latest` to install the binary, then runs the same
-build script as the local command against the checkout. Pull requests use
-the preview edition and skip deployment. Successful builds on `main` deploy
-the assembled static tree, including the family reference, PDF and graphs,
-to GitHub Pages.
+the GraphArch action at `latest`, which runs the same command as above. Pull
+requests build a preview and skip deployment. Successful builds on `main`
+deploy the website, including the family reference, PDF and graphs, to GitHub
+Pages.
 
 Update the publication date and version URLs in the Turtle configuration when
 preparing a new publication. Authority labels, family members, descriptions and

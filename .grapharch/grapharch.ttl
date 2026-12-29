@@ -1,5 +1,18 @@
 @prefix artgov: <https://ekgf.org/ontology/artifact-governance#> .
+@prefix ga: <https://ekgf.org/ontology/grapharch#> .
 
 # Family "Ontologies", described in https://github.com/EKGF/.github/blob/main/.grapharch/families.ttl
 <https://github.com/EKGF/ekg-ontologies> a artgov:Repository ;
     artgov:inFamily <urn:uuid:a6e4a9b9-ef39-49f6-bda4-f6bc52a34143> .
+
+# What `grapharch build` publishes at https://ekgf.org/ekg-ontologies/: the
+# website, the ontology family reference and its PDF. The guides in docs/ and
+# README.md are part of the website, without the pages for maintainers and the
+# script that draws the diagrams.
+<urn:ekgf-ontologies:overlay> a ga:SiteOverlay ;
+    ga:definitions "publication/grapharch.ttl" ;
+    ga:excludeSourcePath
+        "docs/documentation-audit.md",
+        "docs/generated-reference.md",
+        "docs/naming.md",
+        "publication/diagrams/render.py" .

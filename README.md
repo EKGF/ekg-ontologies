@@ -186,11 +186,8 @@ requests build the reference for review; successful builds on `main` deploy it
 to [GitHub Pages](https://ekgf.org/ekg-ontologies/). It can also
 be started manually from the Actions tab.
 
-The workflow installs the GraphArch release of its pinned action commit.
-Dependabot opens a pull request for each newer GraphArch release. It selects the three targets
-declared in this repository and packages only their public artifacts.
-It requires no Rust build and does
-not publish an ontology release or change its approval status. See the
+The workflow uses the latest GraphArch release, which builds the three targets
+declared in this repository. It requires no Rust build and does not publish an ontology release or change its approval status. See the
 [reference generation guide](docs/generated-reference.md) for details.
 
 The publication build does not execute the complete ontology validation suite.

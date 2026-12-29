@@ -53,7 +53,6 @@ class GraphArchPublicationTests(unittest.TestCase):
         self.assertEqual(str(settings.value(DOC.website, GA.destination)), "site")
         self.assertEqual(set(settings.objects(DOC.website, GA.containsTarget)),
                          {DOC.specification, DOC.pdf})
-        self.assertEqual(str(settings.value(DOC.project, GA.contentSource)), "publication/site")
         for target, public, entry in ((DOC.specification, "spec/main", ""),
                                       (DOC.pdf, "pdf", "ekgf-spec-ekg-ontologies.pdf")):
             self.assertEqual(str(settings.value(target, GA.destination)), f"site/{public}")
@@ -68,9 +67,31 @@ class GraphArchPublicationTests(unittest.TestCase):
         self.assertIn((DOC.pdf, GA.documentType, GA.SpecificationDocument), settings)
         self.assertIn((AUTHORITY, GA.slug, Literal("ekgf")), settings)
         self.assertIn((FAMILY, GA.slug, Literal("ekg-ontologies")), settings)
-        hosting = (ROOT / "publication/hosting.yaml").read_text()
-        self.assertEqual(hosting, "version: 2\nplatform: github-pages\nmount: /\n"
-                                  "site: ../_site/site\n")
+
+    def test_the_build_reads_these_settings_and_leaves_maintainer_documentation_out(self):
+        overlay = Graph().parse(ROOT / ".grapharch/grapharch.ttl")
+        node = overlay.value(predicate=RDF.type, object=GA.SiteOverlay)
+        self.assertEqual(set(overlay.objects(node, GA.definitions)),
+                         {Literal("publication/grapharch.ttl")})
+        self.assertEqual(set(overlay.objects(node, GA.excludeSourcePath)),
+                         {Literal("docs/documentation-audit.md"),
+                          Literal("docs/generated-reference.md"),
+                          Literal("docs/naming.md"),
+                          Literal("publication/diagrams/render.py")})
+        for path in overlay.objects(node, GA.excludeSourcePath):
+            self.assertTrue((ROOT / str(path)).is_file(), path)
+
+    def test_earlier_ontology_addresses_belong_to_ontologies_of_this_repository(self):
+        settings = Graph().parse(ROOT / "publication/grapharch.ttl")
+        ontologies = {subject for path in ROOT.glob("ekgf-*.ttl")
+                      for subject in Graph().parse(path).subjects(
+                          RDF.type, URIRef("http://www.w3.org/2002/07/owl#Ontology"))}
+        aliases = list(settings.subject_objects(GA.routeAlias))
+        self.assertEqual(len(aliases), 21)
+        self.assertEqual(len({str(alias) for _, alias in aliases}), len(aliases))
+        for ontology, alias in aliases:
+            self.assertIn(ontology, ontologies)
+            self.assertRegex(str(alias), r"^/spec/[a-z-]+/$")
 
     def test_family_browser_and_ekgf_website_have_distinct_targets(self):
         settings = Graph().parse(ROOT / "publication/grapharch.ttl")
@@ -112,15 +133,14 @@ class GraphArchPublicationTests(unittest.TestCase):
         pins = re.findall(r"uses: EKGF/grapharch/.github/actions/grapharch@(latest)\n",
                           workflow)
         self.assertEqual(len(pins), 1, workflow)
-        self.assertIn("mode: install", workflow)
+        self.assertIn("mode: build", workflow)
         self.assertNotIn("version:", workflow)
         self.assertNotIn("expected-revision:", workflow)
         dependabot = (ROOT / ".github/dependabot.yml").read_text()
         self.assertIn("package-ecosystem: github-actions", dependabot)
         self.assertIn("interval: cron", dependabot)
         self.assertIn('cronjob: "12 14 * * *"', dependabot)
-        self.assertIn("scripts/build_grapharch_pages.py", workflow)
-        self.assertIn("_site/pages/static", workflow)
+        self.assertIn("path: _site/site\n", workflow)
 
     def test_publication_uses_the_registered_family_name(self):
         settings = Graph().parse(ROOT / "publication/grapharch.ttl")

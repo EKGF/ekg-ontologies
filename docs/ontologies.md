@@ -8,7 +8,7 @@ links to its Turtle source and names its preferred prefix.
 
 ## Ontology titles
 
-An ontology's canonical English `rdfs:label` uses **"<Subject> Ontology"**,
+An ontology's canonical English `rdfs:label` uses **"\<Subject> Ontology"**,
 with title capitalization, no leading "The", and no trailing punctuation.
 For example: "Artifact Governance Ontology", "DataOps Ontology", and
 "SPARQL Story Implementation Ontology". Each ontology has one canonical

@@ -2,8 +2,8 @@
 @prefix dct: <http://purl.org/dc/terms/> .
 @prefix doc: <urn:ekgf-ontologies:documentation:> .
 
-# build-family discovers these settings as RDF. The website collects images
-# directly from Markdown and does not accept family image collectors.
+# The website collects its images from Markdown; these are the figures of the
+# ontology's chapter in the family reference and the PDF.
 # The chapter and the introductory guide use the same four illustrations.
 <https://ekgf.org/ontology/data-element#> ga:figure
     doc:manifestations, doc:codeScanner, doc:sightings, doc:storyInputs .

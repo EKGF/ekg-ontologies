@@ -18,10 +18,8 @@ SVG = "{http://www.w3.org/2000/svg}"
 class DataElementFigureTests(unittest.TestCase):
     def test_chapter_and_guide_use_the_same_ordered_figures(self):
         config = Graph().parse(PUBLICATION / "grapharch.ttl")
-        # build-site discovers Markdown images itself and rejects family collectors.
+        # The collectors are stated once, beside the figures.
         self.assertFalse(list(config.subjects(GA.collectorType, GA.ImageCollector)))
-        self.assertIn("publication/data-element-figures.ttl",
-                      map(str, config.objects(PROJECT, GA.excludeSourcePath)))
         config.parse(PUBLICATION / "data-element-figures.ttl")
         figures = sorted(config.objects(URIRef(DATA_ELEMENT), GA.figure),
                          key=lambda f: int(config.value(f, GA.order, any=False)))
