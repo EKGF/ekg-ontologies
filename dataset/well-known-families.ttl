@@ -1,6 +1,8 @@
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix annotation: <https://ekgf.org/ontology/annotation#> .
 @prefix artgov: <https://ekgf.org/ontology/artifact-governance#> .
 
 #
@@ -148,6 +150,191 @@
     artgov:familyAcronym "GLEIF" ;
     artgov:governedBy <urn:uuid:b6be116b-484e-4b21-b5cf-14bfe86f79fc> ;
     artgov:namespaceIriPrefix "https://www.gleif.org/ontology/"^^xsd:anyURI .
+
+# ── W3C ──────────────────────────────────────────────────────
+#
+# The W3C publishes each standard separately and has no families. The EKGF
+# made this grouping, as dcterms:creator says; the W3C is the authority of
+# what is in it. A family covers every version of a standard, and it has
+# specifications without an ontology, such as file formats, too.
+#
+# https://ekgf.org/conformance-profiles/ shows the same families, and states
+# for each profile which one it is in. Keep the two in sync: a change here
+# needs the same change in EKGF/conformance-profiles.
+#
+# Reports of W3C community groups are not standards of the W3C, and are
+# not in these families.
+
+<urn:uuid:1f5b7c60-8846-4de2-a94b-6df3062c05a7>
+    rdf:type artgov:Family ;
+    annotation:slug "w3c-rdf-data-model" ;
+    annotation:sortKey "w3c-01" ;
+    rdfs:label "RDF data model"@en ;
+    rdfs:comment "Graphs, datasets and the terms in them, and the RDF vocabulary itself. A grouping by the EKGF of standards of the W3C."@en ;
+    dcterms:creator <urn:uuid:ee14e632-d8c2-43c1-95d8-72491ce7a846> ;
+    artgov:governedBy <urn:uuid:3129ef76-7e6d-48d4-92c2-4fe98c9621ce> ;
+    artgov:namespaceIriPrefix "http://www.w3.org/1999/02/22-rdf-syntax-ns"^^xsd:anyURI .
+
+<urn:uuid:b23d1ccd-fcd0-49d4-8e04-92bd15857031>
+    rdf:type artgov:Family ;
+    annotation:slug "w3c-rdf-serialization-formats" ;
+    annotation:sortKey "w3c-02" ;
+    rdfs:label "RDF serialization formats"@en ;
+    rdfs:comment "The file formats for RDF: Turtle, TriG, N-Triples, N-Quads, RDF/XML and JSON-LD. A grouping by the EKGF of standards of the W3C."@en ;
+    dcterms:creator <urn:uuid:ee14e632-d8c2-43c1-95d8-72491ce7a846> ;
+    artgov:governedBy <urn:uuid:3129ef76-7e6d-48d4-92c2-4fe98c9621ce> ;
+    artgov:namespaceIriPrefix "http://www.w3.org/ns/formats/"^^xsd:anyURI ,
+                              "http://www.w3.org/ns/json-ld"^^xsd:anyURI .
+
+<urn:uuid:26a49551-fed7-4fcd-92b8-1073f73daaec>
+    rdf:type artgov:Family ;
+    annotation:slug "w3c-rdfs-and-entailment" ;
+    annotation:sortKey "w3c-03" ;
+    rdfs:label "RDFS and entailment"@en ;
+    rdfs:comment "The RDF Schema vocabulary, what follows from RDF and RDFS data, and the datatypes that a reasoner recognizes. A grouping by the EKGF of standards of the W3C."@en ;
+    dcterms:creator <urn:uuid:ee14e632-d8c2-43c1-95d8-72491ce7a846> ;
+    artgov:governedBy <urn:uuid:3129ef76-7e6d-48d4-92c2-4fe98c9621ce> ;
+    artgov:namespaceIriPrefix "http://www.w3.org/2000/01/rdf-schema"^^xsd:anyURI ,
+                              "http://www.w3.org/ns/entailment/"^^xsd:anyURI .
+
+<urn:uuid:972d1f9f-5f5f-4548-b0c3-9f6e6e679ba9>
+    rdf:type artgov:Family ;
+    annotation:slug "w3c-owl2-language" ;
+    annotation:sortKey "w3c-04" ;
+    rdfs:label "OWL 2 language"@en ;
+    rdfs:comment "The OWL 2 vocabulary and the sizes of the language: Full, DL, EL, QL and RL. A grouping by the EKGF of standards of the W3C."@en ;
+    dcterms:creator <urn:uuid:ee14e632-d8c2-43c1-95d8-72491ce7a846> ;
+    artgov:governedBy <urn:uuid:3129ef76-7e6d-48d4-92c2-4fe98c9621ce> ;
+    artgov:namespaceIriPrefix "http://www.w3.org/2002/07/owl"^^xsd:anyURI ,
+                              "http://www.w3.org/ns/owl-profile/"^^xsd:anyURI .
+
+<urn:uuid:41a2c490-3e5d-48e0-a315-8e11f96c45ab>
+    rdf:type artgov:Family ;
+    annotation:slug "w3c-owl2-semantics" ;
+    annotation:sortKey "w3c-05" ;
+    rdfs:label "OWL 2 semantics"@en ;
+    rdfs:comment "What follows from an OWL 2 ontology: the Direct Semantics, the RDF-Based Semantics and the rules of OWL 2 RL. A grouping by the EKGF of standards of the W3C."@en ;
+    dcterms:creator <urn:uuid:ee14e632-d8c2-43c1-95d8-72491ce7a846> ;
+    artgov:governedBy <urn:uuid:3129ef76-7e6d-48d4-92c2-4fe98c9621ce> ;
+    artgov:namespaceIriPrefix "http://www.w3.org/ns/entailment/OWL-"^^xsd:anyURI .
+
+<urn:uuid:5baa5159-edc5-4688-9c7e-266da4b1f476>
+    rdf:type artgov:Family ;
+    annotation:slug "w3c-owl2-syntaxes" ;
+    annotation:sortKey "w3c-06" ;
+    rdfs:label "OWL 2 syntaxes"@en ;
+    rdfs:comment "The text formats for OWL 2 ontologies: Functional-Style Syntax, OWL/XML and Manchester Syntax, and the mapping to RDF graphs. A grouping by the EKGF of standards of the W3C."@en ;
+    dcterms:creator <urn:uuid:ee14e632-d8c2-43c1-95d8-72491ce7a846> ;
+    artgov:governedBy <urn:uuid:3129ef76-7e6d-48d4-92c2-4fe98c9621ce> .
+
+<urn:uuid:52776f92-454f-4e0c-a457-72f280f93b62>
+    rdf:type artgov:Family ;
+    annotation:slug "w3c-sparql-query-and-update" ;
+    annotation:sortKey "w3c-07" ;
+    rdfs:label "SPARQL query and update"@en ;
+    rdfs:comment "The language to ask questions of RDF data and to change it, also across several services and with entailment. A grouping by the EKGF of standards of the W3C."@en ;
+    dcterms:creator <urn:uuid:ee14e632-d8c2-43c1-95d8-72491ce7a846> ;
+    artgov:governedBy <urn:uuid:3129ef76-7e6d-48d4-92c2-4fe98c9621ce> ;
+    artgov:namespaceIriPrefix "http://www.w3.org/ns/sparql#"^^xsd:anyURI ,
+                              "http://www.w3.org/ns/sparql-service-description#SPARQL"^^xsd:anyURI .
+
+<urn:uuid:4eeaacd6-004e-44f3-b13c-2b76cf4149c8>
+    rdf:type artgov:Family ;
+    annotation:slug "w3c-sparql-result-formats" ;
+    annotation:sortKey "w3c-08" ;
+    rdfs:label "SPARQL result formats"@en ;
+    rdfs:comment "The formats for the answers to SPARQL queries: JSON, XML, CSV and TSV. A grouping by the EKGF of standards of the W3C."@en ;
+    dcterms:creator <urn:uuid:ee14e632-d8c2-43c1-95d8-72491ce7a846> ;
+    artgov:governedBy <urn:uuid:3129ef76-7e6d-48d4-92c2-4fe98c9621ce> ;
+    artgov:namespaceIriPrefix "http://www.w3.org/2005/sparql-results"^^xsd:anyURI .
+
+<urn:uuid:da20fc17-e455-4f80-be04-231c1cf4b8f7>
+    rdf:type artgov:Family ;
+    annotation:slug "w3c-sparql-protocols-and-services" ;
+    annotation:sortKey "w3c-09" ;
+    rdfs:label "SPARQL protocols and services"@en ;
+    rdfs:comment "How to send queries, updates and whole graphs over the Web, and how a service describes itself. A grouping by the EKGF of standards of the W3C."@en ;
+    dcterms:creator <urn:uuid:ee14e632-d8c2-43c1-95d8-72491ce7a846> ;
+    artgov:governedBy <urn:uuid:3129ef76-7e6d-48d4-92c2-4fe98c9621ce> ;
+    artgov:namespaceIriPrefix "http://www.w3.org/ns/sparql-service-description"^^xsd:anyURI .
+
+<urn:uuid:e5876932-65ea-47cf-8ded-7f1b57184191>
+    rdf:type artgov:Family ;
+    annotation:slug "w3c-shacl" ;
+    annotation:sortKey "w3c-10" ;
+    rdfs:label "SHACL"@en ;
+    rdfs:comment "The Shapes Constraint Language: shapes that data must have, and its extensions. A grouping by the EKGF of standards of the W3C."@en ;
+    artgov:familyAcronym "SHACL" ;
+    dcterms:creator <urn:uuid:ee14e632-d8c2-43c1-95d8-72491ce7a846> ;
+    artgov:governedBy <urn:uuid:3129ef76-7e6d-48d4-92c2-4fe98c9621ce> ;
+    artgov:namespaceIriPrefix "http://www.w3.org/ns/shacl"^^xsd:anyURI .
+
+<urn:uuid:8ed8db03-2a34-4b74-a0d3-a7cfff9d472a>
+    rdf:type artgov:Family ;
+    annotation:slug "w3c-rule-languages" ;
+    annotation:sortKey "w3c-11" ;
+    rdfs:label "W3C rule languages"@en ;
+    rdfs:comment "Languages for rules that derive new facts: RIF and SPARQL RL. A grouping by the EKGF of standards of the W3C."@en ;
+    dcterms:creator <urn:uuid:ee14e632-d8c2-43c1-95d8-72491ce7a846> ;
+    artgov:governedBy <urn:uuid:3129ef76-7e6d-48d4-92c2-4fe98c9621ce> ;
+    artgov:namespaceIriPrefix "http://www.w3.org/2007/rif"^^xsd:anyURI ,
+                              "http://www.w3.org/ns/entailment/RIF"^^xsd:anyURI .
+
+<urn:uuid:762a8dc6-47eb-41d2-9567-130adf66e200>
+    rdf:type artgov:Family ;
+    annotation:slug "w3c-skos" ;
+    annotation:sortKey "w3c-12" ;
+    rdfs:label "SKOS"@en ;
+    rdfs:comment "The Simple Knowledge Organization System, for thesauri, taxonomies and other lists of terms, with its extension for labels, SKOS-XL. A grouping by the EKGF of standards of the W3C."@en ;
+    artgov:familyAcronym "SKOS" ;
+    dcterms:creator <urn:uuid:ee14e632-d8c2-43c1-95d8-72491ce7a846> ;
+    artgov:governedBy <urn:uuid:3129ef76-7e6d-48d4-92c2-4fe98c9621ce> ;
+    artgov:namespaceIriPrefix "http://www.w3.org/2004/02/skos/"^^xsd:anyURI ,
+                              "http://www.w3.org/2008/05/skos-xl"^^xsd:anyURI .
+
+<urn:uuid:a92f4359-0cbc-4ce2-8945-16f541c48484>
+    rdf:type artgov:Family ;
+    annotation:slug "w3c-datasets-and-profiles" ;
+    annotation:sortKey "w3c-13" ;
+    rdfs:label "Datasets and profiles"@en ;
+    rdfs:comment "Vocabularies to describe catalogs of datasets (DCAT) and profiles of standards (PROF). A grouping by the EKGF of standards of the W3C."@en ;
+    dcterms:creator <urn:uuid:ee14e632-d8c2-43c1-95d8-72491ce7a846> ;
+    artgov:governedBy <urn:uuid:3129ef76-7e6d-48d4-92c2-4fe98c9621ce> ;
+    artgov:namespaceIriPrefix "http://www.w3.org/ns/dcat"^^xsd:anyURI ,
+                              "http://www.w3.org/ns/dx/prof"^^xsd:anyURI .
+
+<urn:uuid:e1b8e1d2-49db-480f-a985-c1df23b57a71>
+    rdf:type artgov:Family ;
+    annotation:slug "w3c-provenance" ;
+    annotation:sortKey "w3c-14" ;
+    rdfs:label "Provenance"@en ;
+    rdfs:comment "The PROV vocabularies: where data came from, who made it and how. A grouping by the EKGF of standards of the W3C."@en ;
+    artgov:familyAcronym "PROV" ;
+    dcterms:creator <urn:uuid:ee14e632-d8c2-43c1-95d8-72491ce7a846> ;
+    artgov:governedBy <urn:uuid:3129ef76-7e6d-48d4-92c2-4fe98c9621ce> ;
+    artgov:namespaceIriPrefix "http://www.w3.org/ns/prov"^^xsd:anyURI .
+
+<urn:uuid:3626d899-40ba-46fd-9f1a-9172b346ed84>
+    rdf:type artgov:Family ;
+    annotation:slug "w3c-policies" ;
+    annotation:sortKey "w3c-15" ;
+    rdfs:label "Policies"@en ;
+    rdfs:comment "The Open Digital Rights Language: what someone may, must and must not do with data. A grouping by the EKGF of standards of the W3C."@en ;
+    artgov:familyAcronym "ODRL" ;
+    dcterms:creator <urn:uuid:ee14e632-d8c2-43c1-95d8-72491ce7a846> ;
+    artgov:governedBy <urn:uuid:3129ef76-7e6d-48d4-92c2-4fe98c9621ce> ;
+    artgov:namespaceIriPrefix "http://www.w3.org/ns/odrl/"^^xsd:anyURI .
+
+<urn:uuid:d2c174e1-4bfa-41b3-8e7c-942a27bd5aa2>
+    rdf:type artgov:Family ;
+    annotation:slug "w3c-test-results" ;
+    annotation:sortKey "w3c-16" ;
+    rdfs:label "Test results"@en ;
+    rdfs:comment "The Evaluation and Report Language: which test was done on what, and the outcome. A grouping by the EKGF of standards of the W3C."@en ;
+    artgov:familyAcronym "EARL" ;
+    dcterms:creator <urn:uuid:ee14e632-d8c2-43c1-95d8-72491ce7a846> ;
+    artgov:governedBy <urn:uuid:3129ef76-7e6d-48d4-92c2-4fe98c9621ce> ;
+    artgov:namespaceIriPrefix "http://www.w3.org/ns/earl"^^xsd:anyURI .
 
 # ── DASH ─────────────────────────────────────────────────────
 
