@@ -144,7 +144,7 @@ persona:involvedInUseCase owl:propertyChainAxiom ( [ owl:inverseOf :playedBy ] :
     rdfs:domain use-case:UseCaseStereoType ;
     rdfs:range xsd:boolean ;
     rdfs:label "can have stories"@en ;
-    rdfs:comment "Whether a use case with this stereotype can have stories. An absent value means true, so a stereotype opts out with false. OWL and SHACL validation do not insert a value."@en ;
+    rdfs:comment "Whether a use case with this stereotype can have stories. Without a value, the stereotype has the value of the stereotypes it is a kind of, and otherwise the value is true, so a stereotype opts out with false. OWL and SHACL validation do not insert a value."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
 :isMandatory a owl:DatatypeProperty , owl:FunctionalProperty ;
@@ -559,13 +559,46 @@ data-element:GraphPatternPosition a owl:NamedIndividual ;
             SELECT DISTINCT $this ?useCase ?stereoType WHERE {
                 $this story:partOfUseCase ?useCase .
                 ?useCase use-case:hasStereoType ?stereoType .
-                ?stereoType story:canHaveStories ?allowed .
+                ?stereoType use-case:subStereoTypeOf* ?source .
+                ?source story:canHaveStories ?allowed .
                 FILTER (?allowed = false)
+                FILTER NOT EXISTS {
+                    ?stereoType use-case:subStereoTypeOf* ?nearer .
+                    ?nearer use-case:subStereoTypeOf+ ?source ;
+                        story:canHaveStories ?own .
+                }
             }
         """
     ] ;
     rdfs:label "Story Allowed Use Case Shape"@en ;
-    rdfs:comment "A story must be part of a use case whose stereotype allows stories. Stories are allowed unless canHaveStories is false."@en ;
+    rdfs:comment "A story must be part of a use case whose stereotype allows stories. Stories are allowed unless canHaveStories is false. A stereotype without a value has that of the stereotypes it is a kind of."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
+
+:UseCaseStereoTypeAgreeingStorySupportShape a sh:NodeShape ;
+    sh:targetSubjectsOf use-case:subStereoTypeOf ;
+    sh:sparql [
+        sh:message "This stereotype has two different values of canHaveStories: {?firstValue} from {?first} and {?secondValue} from {?second}. State its own value."@en ;
+        sh:select """
+            PREFIX story: <https://ekgf.org/ontology/story#>
+            PREFIX use-case: <https://ekgf.org/ontology/use-case#>
+            SELECT DISTINCT $this ?first ?firstValue ?second ?secondValue WHERE {
+                $this use-case:subStereoTypeOf+ ?first , ?second .
+                ?first story:canHaveStories ?firstValue .
+                ?second story:canHaveStories ?secondValue .
+                FILTER (STR(?first) < STR(?second) && ?firstValue != ?secondValue)
+                FILTER NOT EXISTS { $this story:canHaveStories ?own }
+                FILTER NOT EXISTS {
+                    $this use-case:subStereoTypeOf+ ?nearer .
+                    ?nearer story:canHaveStories ?nearerValue .
+                    { ?nearer use-case:subStereoTypeOf+ ?first }
+                    UNION
+                    { ?nearer use-case:subStereoTypeOf+ ?second }
+                }
+            }
+        """
+    ] ;
+    rdfs:label "Use Case Stereotype Agreeing Story Support Shape"@en ;
+    rdfs:comment "A stereotype that is a kind of two stereotypes with different values of canHaveStories must state its own value. Only the nearest values count: a stereotype that states its own value hides the values above it."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/story#> .
 
 :UseCaseStereoTypeValidStorySupportShape a sh:PropertyShape ;

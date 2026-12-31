@@ -38,10 +38,15 @@ They apply in this order:
 Only the direct parent counts. A use case under a use case under a capability can
 be included in its parent.
 
-A stereotype without `canIncludeParts` states no rule of its own, so its use
-cases can include parts. A stereotype without `defaultPackaging` has no default.
-The ontology then does not say how a use case without its own `packaging` is
-packaged; neither does it for a use case without a stereotype.
+A stereotype that states no `canIncludeParts` or `defaultPackaging` has the value
+of the stereotypes it is a [kind of](stereotype-kinds.md). A Regulatory Report
+that is a kind of Use Case is packaged like a use case.
+
+A stereotype without `canIncludeParts`, also from the stereotypes above it,
+states no rule, so its use cases can include parts. A stereotype without
+`defaultPackaging` has no default. The ontology then does not say how a use case
+without its own `packaging` is packaged; neither does it for a use case without
+a stereotype.
 
 ## Built-in stereotypes
 
@@ -157,6 +162,11 @@ ex:RegulatoryReport a owl:NamedIndividual , use-case:UseCaseStereoType ;
 
 Both are optional. A stereotype that sets neither is valid.
 
+A stereotype that is a kind of two stereotypes with different values, such as
+Use Case and Business Capability, must set its own.
+`UseCaseStereoTypeAgreeingParentsShape` reports it otherwise. See
+[kinds of stereotypes](stereotype-kinds.md).
+
 ## Finding the packaging
 
 This query gives the packaging of each use case. Run it on the use cases together
@@ -168,12 +178,26 @@ PREFIX use-case: <https://ekgf.org/ontology/use-case#>
 SELECT ?useCase ?packaging WHERE {
     ?useCase a use-case:UseCase .
     OPTIONAL { ?useCase use-case:packaging ?stated }
-    OPTIONAL { ?useCase use-case:hasStereoType/use-case:defaultPackaging ?default }
+    OPTIONAL {
+        ?useCase use-case:hasStereoType/use-case:subStereoTypeOf* ?source .
+        ?source use-case:defaultPackaging ?default .
+        FILTER NOT EXISTS {
+            ?useCase use-case:hasStereoType/use-case:subStereoTypeOf* ?nearer .
+            ?nearer use-case:subStereoTypeOf+ ?source ;
+                use-case:defaultPackaging ?own .
+        }
+    }
     OPTIONAL {
         ?useCase use-case:partOf ?parent .
         BIND (EXISTS {
-            ?parent use-case:hasStereoType/use-case:canIncludeParts ?included .
+            ?parent use-case:hasStereoType/use-case:subStereoTypeOf* ?limit .
+            ?limit use-case:canIncludeParts ?included .
             FILTER (?included = false)
+            FILTER NOT EXISTS {
+                ?parent use-case:hasStereoType/use-case:subStereoTypeOf* ?closer .
+                ?closer use-case:subStereoTypeOf+ ?limit ;
+                    use-case:canIncludeParts ?other .
+            }
         } AS ?refused)
     }
     BIND (IF(!BOUND(?parent), use-case:PackagingAlone,
@@ -182,7 +206,8 @@ SELECT ?useCase ?packaging WHERE {
 ```
 
 `?packaging` has no value when the ontology does not say how the use case is
-packaged.
+packaged. The two `FILTER NOT EXISTS` parts take the nearest value: that of the
+stereotype itself, and otherwise that of the stereotypes it is a kind of.
 
 ## Validation
 
@@ -192,8 +217,9 @@ packaged.
 | `UseCaseValidPackagingShape` | `packaging` must be a single one of the three values. |
 | `UseCaseStereoTypeValidDefaultPackagingShape` | `defaultPackaging` must be a single one of the three values. |
 | `UseCaseStereoTypeValidPartInclusionShape` | `canIncludeParts` must be a single boolean. |
+| `UseCaseStereoTypeAgreeingParentsShape` | A stereotype that is a kind of two stereotypes with different values must state its own. |
 
-All four are in the Use Case Ontology. The stereotypes, with their values, must
+All five are in the Use Case Ontology. The stereotypes, with their values, must
 be in the validated graph, together with the use cases.
 
 `tests/test_use_case_packaging.py` runs the examples and the query on this page.

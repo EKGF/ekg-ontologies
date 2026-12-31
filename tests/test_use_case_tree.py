@@ -130,6 +130,13 @@ class UseCaseTreeTests(unittest.TestCase):
                                   USE_CASE.UseCaseStereoTypeValidLimitShape,
                                   USE_CASE.UseCaseAllowedRootShape,
                                   USE_CASE.UseCaseStereoTypeValidRootShape,
+                                  USE_CASE.UseCaseStereoTypeAcyclicShape,
+                                  USE_CASE.UseCaseStereoTypeValidParentShape,
+                                  USE_CASE.UseCaseStereoTypeAgreeingParentsShape,
+                                  USE_CASE.PartOfClaimShape,
+                                  USE_CASE.PartOfClaimSingleParentShape,
+                                  USE_CASE.StereoTypeClaimShape,
+                                  USE_CASE.NeedClaimUseCaseShape,
                                   USE_CASE.UseCaseEkgidShape})
         for shape in shapes:
             for predicate in (RDFS.label, RDFS.comment):

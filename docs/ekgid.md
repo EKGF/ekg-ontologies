@@ -55,6 +55,9 @@ same rule:
 | `outcome:Outcome` | `outcome:OutcomeEkgidShape` |
 | `data-element:DataElement` | `data-element:DataElementEkgidShape` |
 
+A need that use cases fill, a `claim:Need`, is identified by an EKGID in the
+same way, and `claim:NeedEkgidShape` has the same rule. See [claims](claims.md).
+
 A result of these shapes is a violation, so it is an error and not a warning.
 These five are all refused:
 
@@ -122,6 +125,9 @@ that.
 Ontologies, taxonomies, datasets and data products keep the IRI that they
 already have. So do stereotypes, data element sets and the other terms of an
 ontology. They get no EKGID.
+
+A [claim](claims.md) is identified by the address of its file. It names the
+things it is about by their EKGID, and a stereotype by its own IRI.
 
 The themes that the Outcome Ontology supplies, such as Resilience, are outcomes.
 They have an EKGID like every other outcome, and are not terms of the ontology.

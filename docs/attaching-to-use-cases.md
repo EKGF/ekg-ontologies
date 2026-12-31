@@ -5,7 +5,8 @@
 The use case is the center of the Use Case Tree Method. The
 [Use Case Ontology](../ekgf-use-case.ttl) describes the use case, its stereotype
 and its place in the tree, and nothing else. It imports only the Annotation
-Ontology.
+Ontology and the [Claim Ontology](../ekgf-claim.ttl), which has the general
+terms for [claims](claims.md) and knows nothing about use cases.
 
 Everything around a use case is a satellite with its own ontology. A satellite
 imports the Use Case Ontology and defines its own links to it. The Use Case

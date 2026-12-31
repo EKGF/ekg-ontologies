@@ -68,6 +68,12 @@ use that version. The version that the OMG has published is in
   use case go below and above each other, can be a root, and can have stories.
 - [Packaging of use cases](docs/use-case-packaging.md): whether a use case is in
   the package of its parent, has its own package, or both.
+- [Kinds of stereotypes](docs/stereotype-kinds.md): a stereotype that is a kind
+  of another one, the rules it inherits, and what a tool does that does not know
+  it.
+- [Claims](docs/claims.md): how anyone places a use case, persona, outcome or
+  stereotype under a parent of somebody else, with one file for each claim, and
+  how needs, same-as claims and endorsements work.
 - [Personas in use cases](docs/persona-involvement.md): involvement as the main
   link, stakeholders in the background, security roles, and the exceptions that a
   data quality check reports.
@@ -164,6 +170,11 @@ optionality, cardinality, and independence from implementation technology.
 Outcome-relationship checks cover UUID identities, endpoint cardinality in
 either source direction, shared outcomes, contribution text, summary inference,
 and explicit references independent of use-case hierarchy and ownership.
+Claim checks cover a correct and a refused example of every class of claim, one
+claimant, one parent at a time for each claimant, endorsements with their
+checksum, and things of the wrong class, such as a persona under an outcome.
+Stereotype checks cover kinds of stereotypes, inherited rules, and two parents
+that disagree.
 Outcome-contribution checks cover the short form and contributions of stories,
 phrases in several languages, one owning story, the derived short form, and
 warnings for wording and for outcomes that the use case does not have.

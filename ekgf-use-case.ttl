@@ -7,6 +7,7 @@
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix ekg-use-case: <https://ekgf.org/ontology/use-case#> .
 @prefix annotation: <https://ekgf.org/ontology/annotation#> .
+@prefix claim: <https://ekgf.org/ontology/claim#> .
 @base <https://ekgf.org/ontology/use-case#> .
 
 <https://ekgf.org/ontology/use-case#>
@@ -15,9 +16,9 @@
         sh:prefix "ekg-use-case" ;
         sh:namespace "https://ekgf.org/ontology/use-case#"^^xsd:anyURI
     ] ;
-    owl:imports annotation: ;
+    owl:imports annotation: , claim: ;
     rdfs:label "Use Case Ontology"@en ;
-    rdfs:comment "The EKGF Use Case Ontology, based on the EKG/Method as documented on https://method.ekgf.org. It describes the use case, its stereotype and its place in the use case tree. Stories, outcomes, personas, data elements and anything else attach to a use case from their own ontologies. The lifecycle of a use case is described with the Lifecycle Ontology."@en .
+    rdfs:comment "The EKGF Use Case Ontology, based on the EKG/Method as documented on https://method.ekgf.org. It describes the use case, its stereotype and its place in the use case tree, and the claims with which organizations place use cases and stereotypes under parents that are not their own. Stories, outcomes, personas, data elements and anything else attach to a use case from their own ontologies. The lifecycle of a use case is described with the Lifecycle Ontology."@en .
 
 #################################################################
 #    Classes
@@ -69,21 +70,29 @@ use-case:allowedChildStereoType rdf:type owl:ObjectProperty ;
     rdfs:domain use-case:UseCaseStereoType ;
     rdfs:range use-case:UseCaseStereoType ;
     rdfs:label "allowed child stereotype"@en ;
-    rdfs:comment "A stereotype that direct children of use cases with this stereotype can have. With one or more values, no other stereotype is allowed. Without a value, there is no limit."@en ;
+    rdfs:comment "A stereotype that direct children of use cases with this stereotype can have. With one or more values, no other stereotype is allowed; a kind of an allowed stereotype is allowed too. Without a value, the stereotype has the values of the stereotypes it is a kind of, and otherwise there is no limit."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
 
 use-case:allowedParentStereoType rdf:type owl:ObjectProperty ;
     rdfs:domain use-case:UseCaseStereoType ;
     rdfs:range use-case:UseCaseStereoType ;
     rdfs:label "allowed parent stereotype"@en ;
-    rdfs:comment "A stereotype that the parent of a use case with this stereotype can have. With one or more values, no other stereotype is allowed. Without a value, there is no limit."@en ;
+    rdfs:comment "A stereotype that the parent of a use case with this stereotype can have. With one or more values, no other stereotype is allowed; a kind of an allowed stereotype is allowed too. Without a value, the stereotype has the values of the stereotypes it is a kind of, and otherwise there is no limit."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
 
 use-case:canBeRoot rdf:type owl:DatatypeProperty ;
     rdfs:domain use-case:UseCaseStereoType ;
     rdfs:range xsd:boolean ;
     rdfs:label "can be root"@en ;
-    rdfs:comment "Whether a use case with this stereotype can be a root, which is a use case without a parent. As soon as one stereotype has the value true, only stereotypes with the value true can be roots. Without a value there is no limit of its own."@en ;
+    rdfs:comment "Whether a use case with this stereotype can be a root, which is a use case without a parent. As soon as one stereotype has the value true, only stereotypes with the value true can be roots. Without a value, the stereotype has the value of the stereotypes it is a kind of, and otherwise there is no limit of its own."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:subStereoTypeOf rdf:type owl:ObjectProperty ,
+                                  owl:IrreflexiveProperty ;
+    rdfs:domain use-case:UseCaseStereoType ;
+    rdfs:range use-case:UseCaseStereoType ;
+    rdfs:label "sub-stereotype of"@en ;
+    rdfs:comment "A more general stereotype that this stereotype is a kind of, such as Regulatory Report of Use Case. A stereotype can be a kind of several others. It has their rules unless it states its own, and a tool that does not know it treats it as the stereotype it is a kind of."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
 
 use-case:hasColor rdf:type owl:ObjectProperty ;
@@ -206,14 +215,14 @@ use-case:defaultPackaging rdf:type owl:ObjectProperty ;
     rdfs:domain use-case:UseCaseStereoType ;
     rdfs:range use-case:Packaging ;
     rdfs:label "default packaging"@en ;
-    rdfs:comment "How a use case with this stereotype is packaged when it does not state its own packaging. Without a value, the stereotype has no default of its own."@en ;
+    rdfs:comment "How a use case with this stereotype is packaged when it does not state its own packaging. Without a value, the stereotype has the default of the stereotypes it is a kind of, and otherwise none."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
 
 use-case:canIncludeParts rdf:type owl:DatatypeProperty ;
     rdfs:domain use-case:UseCaseStereoType ;
     rdfs:range xsd:boolean ;
     rdfs:label "can include parts"@en ;
-    rdfs:comment "Whether the package of a use case with this stereotype can include its parts. With the value false, every use case directly under it is packaged alone. Without a value there is no limit of its own."@en ;
+    rdfs:comment "Whether the package of a use case with this stereotype can include its parts. With the value false, every use case directly under it is packaged alone. Without a value, the stereotype has the value of the stereotypes it is a kind of, and otherwise there is no limit of its own."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
 
 use-case:UseCaseStereoTypeEnterprise
@@ -264,8 +273,14 @@ use-case:UseCaseIncludedPartShape a sh:NodeShape ;
                 FILTER (?packaging IN (use-case:PackagingWithParentOnly,
                                        use-case:PackagingWithParentAndAlone))
                 ?parent use-case:hasStereoType ?parentStereoType .
-                ?parentStereoType use-case:canIncludeParts ?included .
+                ?parentStereoType use-case:subStereoTypeOf* ?source .
+                ?source use-case:canIncludeParts ?included .
                 FILTER (?included = false)
+                FILTER NOT EXISTS {
+                    ?parentStereoType use-case:subStereoTypeOf* ?nearer .
+                    ?nearer use-case:subStereoTypeOf+ ?source ;
+                        use-case:canIncludeParts ?own .
+                }
             }
         """
     ] ;
@@ -282,7 +297,7 @@ use-case:UseCaseIncludedPartShape a sh:NodeShape ;
         """
     ] ;
     rdfs:label "Use Case Included Part Shape"@en ;
-    rdfs:comment "A use case that is packaged with its parent must have a parent whose stereotype can include parts. A root has no parent, so it cannot be packaged with one."@en ;
+    rdfs:comment "A use case that is packaged with its parent must have a parent whose stereotype can include parts. That stereotype has the value of the stereotypes it is a kind of when it states none. A root has no parent, so it cannot be packaged with one."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
 
 use-case:UseCaseValidPackagingShape a sh:PropertyShape ;
@@ -530,16 +545,28 @@ use-case:UseCaseAllowedChildShape a sh:NodeShape ;
             SELECT DISTINCT $this ?parent ?parentStereoType WHERE {
                 $this use-case:partOf ?parent .
                 ?parent use-case:hasStereoType ?parentStereoType .
-                ?parentStereoType use-case:allowedChildStereoType ?any .
+                ?parentStereoType use-case:subStereoTypeOf* ?source .
+                ?source use-case:allowedChildStereoType ?any .
                 FILTER NOT EXISTS {
-                    $this use-case:hasStereoType ?stereoType .
-                    ?parentStereoType use-case:allowedChildStereoType ?stereoType .
+                    ?parentStereoType use-case:subStereoTypeOf* ?nearer .
+                    ?nearer use-case:subStereoTypeOf+ ?source ;
+                        use-case:allowedChildStereoType ?own .
+                }
+                FILTER NOT EXISTS {
+                    $this use-case:hasStereoType/use-case:subStereoTypeOf* ?allowed .
+                    ?parentStereoType use-case:subStereoTypeOf* ?list .
+                    ?list use-case:allowedChildStereoType ?allowed .
+                    FILTER NOT EXISTS {
+                        ?parentStereoType use-case:subStereoTypeOf* ?closer .
+                        ?closer use-case:subStereoTypeOf+ ?list ;
+                            use-case:allowedChildStereoType ?other .
+                    }
                 }
             }
         """
     ] ;
     rdfs:label "Use Case Allowed Child Shape"@en ;
-    rdfs:comment "A use case must have a stereotype that its parent's stereotype allows as a child."@en ;
+    rdfs:comment "A use case must have a stereotype that its parent's stereotype allows as a child, or a kind of such a stereotype. The stereotype of the parent has the list of the stereotypes it is a kind of when it states none."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
 
 use-case:UseCaseAllowedParentShape a sh:NodeShape ;
@@ -551,16 +578,28 @@ use-case:UseCaseAllowedParentShape a sh:NodeShape ;
             SELECT DISTINCT $this ?parent ?stereoType WHERE {
                 $this use-case:partOf ?parent ;
                     use-case:hasStereoType ?stereoType .
-                ?stereoType use-case:allowedParentStereoType ?any .
+                ?stereoType use-case:subStereoTypeOf* ?source .
+                ?source use-case:allowedParentStereoType ?any .
                 FILTER NOT EXISTS {
-                    ?parent use-case:hasStereoType ?parentStereoType .
-                    ?stereoType use-case:allowedParentStereoType ?parentStereoType .
+                    ?stereoType use-case:subStereoTypeOf* ?nearer .
+                    ?nearer use-case:subStereoTypeOf+ ?source ;
+                        use-case:allowedParentStereoType ?own .
+                }
+                FILTER NOT EXISTS {
+                    ?parent use-case:hasStereoType/use-case:subStereoTypeOf* ?allowed .
+                    ?stereoType use-case:subStereoTypeOf* ?list .
+                    ?list use-case:allowedParentStereoType ?allowed .
+                    FILTER NOT EXISTS {
+                        ?stereoType use-case:subStereoTypeOf* ?closer .
+                        ?closer use-case:subStereoTypeOf+ ?list ;
+                            use-case:allowedParentStereoType ?other .
+                    }
                 }
             }
         """
     ] ;
     rdfs:label "Use Case Allowed Parent Shape"@en ;
-    rdfs:comment "A use case must have a parent whose stereotype its own stereotype allows. A root has no parent, so it passes."@en ;
+    rdfs:comment "A use case must have a parent whose stereotype its own stereotype allows, or a kind of such a stereotype. Its own stereotype has the list of the stereotypes it is a kind of when it states none. A root has no parent, so it passes."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
 
 use-case:UseCaseStereoTypeValidLimitShape a sh:PropertyShape ;
@@ -583,23 +622,35 @@ use-case:UseCaseAllowedRootShape a sh:NodeShape ;
                 $this a ?type .
                 FILTER NOT EXISTS { $this use-case:partOf ?parent }
                 FILTER NOT EXISTS {
-                    $this use-case:hasStereoType/use-case:canBeRoot ?allowed .
+                    $this use-case:hasStereoType/use-case:subStereoTypeOf* ?source .
+                    ?source use-case:canBeRoot ?allowed .
                     FILTER (?allowed = true)
+                    FILTER NOT EXISTS {
+                        $this use-case:hasStereoType/use-case:subStereoTypeOf* ?nearer .
+                        ?nearer use-case:subStereoTypeOf+ ?source ;
+                            use-case:canBeRoot ?own .
+                    }
                 }
                 FILTER (
                     EXISTS {
                         ?anyStereoType use-case:canBeRoot ?anyAllowed .
                         FILTER (?anyAllowed = true)
                     } || EXISTS {
-                        $this use-case:hasStereoType/use-case:canBeRoot ?refused .
+                        $this use-case:hasStereoType/use-case:subStereoTypeOf* ?refusing .
+                        ?refusing use-case:canBeRoot ?refused .
                         FILTER (?refused = false)
+                        FILTER NOT EXISTS {
+                            $this use-case:hasStereoType/use-case:subStereoTypeOf* ?closer .
+                            ?closer use-case:subStereoTypeOf+ ?refusing ;
+                                use-case:canBeRoot ?other .
+                        }
                     }
                 )
             }
         """
     ] ;
     rdfs:label "Use Case Allowed Root Shape"@en ;
-    rdfs:comment "A use case without a parent must have a stereotype that allows it to be a root. The rule applies to all roots once one stereotype has canBeRoot true, and otherwise only to stereotypes with canBeRoot false."@en ;
+    rdfs:comment "A use case without a parent must have a stereotype that allows it to be a root. The rule applies to all roots once one stereotype has canBeRoot true, and otherwise only to stereotypes with canBeRoot false. A stereotype has the value of the stereotypes it is a kind of when it states none."@en ;
     rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
 
 use-case:UseCaseStereoTypeValidRootShape a sh:PropertyShape ;
@@ -640,8 +691,10 @@ single-enterprise constraint or automatic parent assignment.
 <https://ekgf.org/ontology/use-case#>
     annotation:markdownDescription """
 A use case describes a business need and has a place in a tree. This ontology
-defines the use case, its stereotype and its place in the tree, and imports only
-the Annotation Ontology.
+defines the use case, its stereotype and its place in the tree. It imports only
+the Annotation Ontology and the Claim Ontology, which has the general terms for
+the claims that place a use case or a stereotype under a parent of another
+organization.
 
 Everything else attaches to a use case from its own ontology. The EKGF
 ontologies for stories, outcomes, personas and data elements work this way. So can
@@ -750,6 +803,259 @@ other use case without a parent.
 The stereotypes in this ontology have no limits, because organizations arrange
 their trees differently. Set limits on them in your own dataset. See the
 [guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/use-case-stereotypes.md).
+
+A stereotype can be a kind of another one, with `subStereoTypeOf`. It then has
+the rules of that one unless it states its own. See
+[kinds of stereotypes](https://github.com/EKGF/ekg-ontologies/blob/main/docs/stereotype-kinds.md).
+"""@en .
+
+#################################################################
+#    Kinds of stereotypes
+#################################################################
+
+use-case:UseCaseStereoTypeAcyclicShape a sh:NodeShape ;
+    sh:targetSubjectsOf use-case:subStereoTypeOf ;
+    sh:sparql [
+        sh:message "A stereotype must not be a kind of itself, directly or through the stereotypes it is a kind of."@en ;
+        sh:select """
+            PREFIX use-case: <https://ekgf.org/ontology/use-case#>
+            SELECT $this WHERE { $this use-case:subStereoTypeOf+ $this . }
+        """
+    ] ;
+    rdfs:label "Use Case Stereotype Acyclic Shape"@en ;
+    rdfs:comment "A use case stereotype must not be a kind of itself, directly or through the stereotypes it is a kind of."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:UseCaseStereoTypeValidParentShape a sh:PropertyShape ;
+    sh:targetSubjectsOf use-case:subStereoTypeOf ;
+    sh:path use-case:subStereoTypeOf ;
+    sh:nodeKind sh:IRI ;
+    sh:class use-case:UseCaseStereoType ;
+    sh:message "A use case stereotype must be a kind of a UseCaseStereoType with an IRI."@en ;
+    rdfs:label "Use Case Stereotype Valid Parent Shape"@en ;
+    rdfs:comment "A use case stereotype must be a kind of a UseCaseStereoType with an IRI. This also finds a stereotype that was never described, and an outcome stereotype."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:UseCaseStereoTypeAgreeingParentsShape a sh:NodeShape ;
+    sh:targetSubjectsOf use-case:subStereoTypeOf ;
+    sh:sparql [
+        sh:message "This stereotype has two different values of {?rule}: {?firstValue} from {?first} and {?secondValue} from {?second}. State its own value."@en ;
+        sh:select """
+            PREFIX use-case: <https://ekgf.org/ontology/use-case#>
+            SELECT DISTINCT $this ?rule ?first ?firstValue ?second ?secondValue WHERE {
+                $this use-case:subStereoTypeOf+ ?first , ?second .
+                ?first ?rule ?firstValue .
+                ?second ?rule ?secondValue .
+                FILTER (?rule IN (use-case:canIncludeParts, use-case:defaultPackaging,
+                                  use-case:canBeRoot))
+                FILTER (STR(?first) < STR(?second) && ?firstValue != ?secondValue)
+                FILTER NOT EXISTS { $this ?rule ?own }
+                FILTER NOT EXISTS {
+                    $this use-case:subStereoTypeOf+ ?nearer .
+                    ?nearer ?rule ?nearerValue .
+                    { ?nearer use-case:subStereoTypeOf+ ?first }
+                    UNION
+                    { ?nearer use-case:subStereoTypeOf+ ?second }
+                }
+            }
+        """
+    ] ;
+    rdfs:label "Use Case Stereotype Agreeing Parents Shape"@en ;
+    rdfs:comment "A stereotype that is a kind of two stereotypes with different values of canIncludeParts, defaultPackaging or canBeRoot must state its own value. Only the nearest values count: a stereotype that states its own value hides the values above it."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:subStereoTypeOf annotation:markdownDescription """
+Says that a stereotype is a kind of a more general one:
+
+```turtle
+ex:RegulatoryReport a use-case:UseCaseStereoType ;
+    use-case:subStereoTypeOf use-case:UseCaseStereoTypeUseCase .
+```
+
+- **Fallback.** A tool that does not know Regulatory Report treats such a use
+  case as a Use Case.
+- **Rules.** Regulatory Report has the rules of Use Case, such as
+  `canIncludeParts` and `defaultPackaging`, unless it states its own. The
+  nearest value counts.
+- **Several parents.** A stereotype can be a kind of several others. Where two
+  of them have different values of a rule with a single value, it must state its
+  own; `UseCaseStereoTypeAgreeingParentsShape` reports it otherwise. Lists, such
+  as `allowedChildStereoType`, add up.
+
+The stereotypes in this ontology are the tops: none is a kind of another. A
+stereotype keeps its own IRI and has no EKGID. See the
+[guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/stereotype-kinds.md).
+"""@en .
+
+#################################################################
+#    Claims
+#################################################################
+
+use-case:PartOfClaim rdf:type owl:Class ;
+    rdfs:subClassOf claim:ParentClaim ;
+    claim:acceptedAs use-case:partOf ;
+    rdfs:label "Part Of Claim"@en ;
+    rdfs:comment "The claim that a use case is part of another use case, which need not belong to the claimant. A viewer who accepts it has partOf from the child to the parent in their own tree. A claimant gives a use case one parent at a time."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:StereoTypeClaim rdf:type owl:Class ;
+    rdfs:subClassOf claim:ParentClaim ;
+    claim:acceptedAs use-case:subStereoTypeOf ;
+    rdfs:label "Use Case Stereotype Claim"@en ;
+    rdfs:comment "The claim that a use case stereotype is a kind of another use case stereotype, which need not belong to the claimant. A viewer who accepts it has subStereoTypeOf from the child to the parent in their own data."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:PartOfClaimShape a sh:NodeShape ;
+    sh:targetClass use-case:PartOfClaim ;
+    sh:property [ sh:path [ sh:alternativePath ( claim:child claim:parent ) ] ;
+                  sh:pattern "^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" ;
+                  sh:message "A part-of claim must name both use cases by their EKGID: a UUID URN of version 7 in lower case."@en ] ;
+    sh:sparql [
+        sh:message "A part-of claim must be about use cases, but {?thing} is described as something else."@en ;
+        sh:select """
+            PREFIX claim: <https://ekgf.org/ontology/claim#>
+            PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            PREFIX use-case: <https://ekgf.org/ontology/use-case#>
+            SELECT DISTINCT $this ?thing WHERE {
+                $this claim:child|claim:parent ?thing .
+                ?thing rdf:type ?type .
+                FILTER (!STRSTARTS(STR(?type), "http://www.w3.org/1999/02/22-rdf-syntax-ns#")
+                     && !STRSTARTS(STR(?type), "http://www.w3.org/2000/01/rdf-schema#")
+                     && !STRSTARTS(STR(?type), "http://www.w3.org/2002/07/owl#"))
+                FILTER NOT EXISTS { ?thing rdf:type/rdfs:subClassOf* use-case:UseCase }
+            }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "This claim places {?child} below {?parent}, which is itself part of {?child}. A use case must not be part of itself."@en ;
+        sh:select """
+            PREFIX claim: <https://ekgf.org/ontology/claim#>
+            PREFIX use-case: <https://ekgf.org/ontology/use-case#>
+            SELECT DISTINCT $this ?child ?parent WHERE {
+                $this claim:child ?child ;
+                    claim:parent ?parent .
+                ?parent use-case:partOf+ ?child .
+            }
+        """
+    ] ;
+    rdfs:label "Part Of Claim Shape"@en ;
+    rdfs:comment "Validates a part-of claim: the child and the parent are named by an EKGID. When the validated graph says what they are, they must be use cases, and the parent must not already be part of the child."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:PartOfClaimSingleParentShape a sh:NodeShape ;
+    sh:targetClass use-case:PartOfClaim ;
+    sh:sparql [
+        sh:message "The claimant {?claimant} places the use case {?child} under {?parent} here and under {?otherParent} in {?other}. A use case has one parent at a time: withdraw one claim, or give the later one a from date."@en ;
+        sh:select """
+            PREFIX claim: <https://ekgf.org/ontology/claim#>
+            PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            PREFIX use-case: <https://ekgf.org/ontology/use-case#>
+            SELECT DISTINCT $this ?claimant ?child ?parent ?other ?otherParent WHERE {
+                $this claim:child ?child ;
+                    claim:parent ?parent ;
+                    claim:claimedBy ?claimant .
+                ?other claim:child ?child ;
+                    claim:parent ?otherParent ;
+                    claim:claimedBy ?claimant ;
+                    rdf:type/rdfs:subClassOf* use-case:PartOfClaim .
+                FILTER (?other != $this && ?otherParent != ?parent)
+                OPTIONAL { $this claim:from ?start }
+                OPTIONAL { ?other claim:from ?otherStart }
+                FILTER ((!BOUND(?start) && !BOUND(?otherStart))
+                     || (BOUND(?start) && BOUND(?otherStart) && ?start = ?otherStart))
+            }
+        """
+    ] ;
+    rdfs:label "Part Of Claim Single Parent Shape"@en ;
+    rdfs:comment "A claimant gives a use case one parent at a time. Two part-of claims of the same claimant that give the same use case different parents must count from different dates. Claims of different claimants can differ: the viewer chooses."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:StereoTypeClaimShape a sh:NodeShape ;
+    sh:targetClass use-case:StereoTypeClaim ;
+    sh:sparql [
+        sh:message "A use case stereotype claim must be about use case stereotypes, but {?thing} is described as something else."@en ;
+        sh:select """
+            PREFIX claim: <https://ekgf.org/ontology/claim#>
+            PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            PREFIX use-case: <https://ekgf.org/ontology/use-case#>
+            SELECT DISTINCT $this ?thing WHERE {
+                $this claim:child|claim:parent ?thing .
+                ?thing rdf:type ?type .
+                FILTER (!STRSTARTS(STR(?type), "http://www.w3.org/1999/02/22-rdf-syntax-ns#")
+                     && !STRSTARTS(STR(?type), "http://www.w3.org/2000/01/rdf-schema#")
+                     && !STRSTARTS(STR(?type), "http://www.w3.org/2002/07/owl#"))
+                FILTER NOT EXISTS { ?thing rdf:type/rdfs:subClassOf* use-case:UseCaseStereoType }
+            }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "This claim places {?child} below {?parent}, which is itself a kind of {?child}. A stereotype must not be a kind of itself."@en ;
+        sh:select """
+            PREFIX claim: <https://ekgf.org/ontology/claim#>
+            PREFIX use-case: <https://ekgf.org/ontology/use-case#>
+            SELECT DISTINCT $this ?child ?parent WHERE {
+                $this claim:child ?child ;
+                    claim:parent ?parent .
+                ?parent use-case:subStereoTypeOf+ ?child .
+            }
+        """
+    ] ;
+    rdfs:label "Use Case Stereotype Claim Shape"@en ;
+    rdfs:comment "Validates a use case stereotype claim. When the validated graph says what the child and the parent are, they must be use case stereotypes, and the parent must not already be a kind of the child. A stereotype keeps its own IRI, so no EKGID is asked for."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:NeedClaimUseCaseShape a sh:NodeShape ;
+    sh:targetClass claim:NeedClaim ;
+    sh:targetSubjectsOf claim:filledBy ;
+    sh:property [ sh:path claim:filledBy ;
+                  sh:pattern "^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" ;
+                  sh:message "A need claim must name the use case that fills the need by its EKGID: a UUID URN of version 7 in lower case."@en ] ;
+    sh:sparql [
+        sh:message "A need is filled by a use case, but {?thing} is described as something else."@en ;
+        sh:select """
+            PREFIX claim: <https://ekgf.org/ontology/claim#>
+            PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            PREFIX use-case: <https://ekgf.org/ontology/use-case#>
+            SELECT DISTINCT $this ?thing WHERE {
+                $this claim:filledBy ?thing .
+                ?thing rdf:type ?type .
+                FILTER (!STRSTARTS(STR(?type), "http://www.w3.org/1999/02/22-rdf-syntax-ns#")
+                     && !STRSTARTS(STR(?type), "http://www.w3.org/2000/01/rdf-schema#")
+                     && !STRSTARTS(STR(?type), "http://www.w3.org/2002/07/owl#"))
+                FILTER NOT EXISTS { ?thing rdf:type/rdfs:subClassOf* use-case:UseCase }
+            }
+        """
+    ] ;
+    rdfs:label "Need Claim Use Case Shape"@en ;
+    rdfs:comment "A need claim must name the use case that fills the need by its EKGID. When the validated graph says what that thing is, it must be a use case. The Claim Ontology does not know use cases, so this shape is here."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:PartOfClaim annotation:markdownDescription """
+One file contains one claim, and `<>` is that file:
+
+```turtle
+<> a use-case:PartOfClaim ;
+    claim:child <urn:uuid:01942b6e-7c1a-7e42-844a-89e67ecba2be> ;    # CRM, from Acme
+    claim:parent <urn:uuid:01942b6e-7c1a-75a9-8a0f-c7985ee834d3> ;   # Client 360, from somebody else
+    claim:claimedBy <https://github.com/acme> .
+```
+
+Inside one repository nothing changes: `partOf` stays in the source file. Use a
+claim only when the parent is in another repository.
+
+A use case has one parent in a tree. Claims of different claimants can give it
+different parents, and the viewer chooses one. One claimant gives it one parent
+at a time; `PartOfClaimSingleParentShape` reports two claims of the same
+claimant that disagree. A planned move has a `claim:from` date.
+
+The two use cases are usually not described in the claim file. `PartOfClaimShape`
+therefore checks their EKGIDs always, and their class only when the validated
+graph says what they are. See the
+[guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/claims.md).
 """@en .
 
 #################################################################

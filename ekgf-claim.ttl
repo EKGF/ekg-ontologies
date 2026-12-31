@@ -1,0 +1,413 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix annotation: <https://ekgf.org/ontology/annotation#> .
+@prefix claim: <https://ekgf.org/ontology/claim#> .
+@prefix ekg-claim: <https://ekgf.org/ontology/claim#> .
+@base <https://ekgf.org/ontology/claim#> .
+
+<https://ekgf.org/ontology/claim#>
+    rdf:type owl:Ontology ;
+    sh:declare [
+        sh:prefix "ekg-claim" ;
+        sh:namespace "https://ekgf.org/ontology/claim#"^^xsd:anyURI
+    ] ;
+    owl:imports annotation: ;
+    rdfs:label "Claim Ontology"@en ;
+    rdfs:comment "What a party claims about things that need not be its own: that a child belongs under a parent in a tree, that two things are the same, that a use case fills a need, and that a claim of somebody else is recommended. A claim is one file in the repository of the claimant. Each viewer chooses which claims are in their own tree. The class for each tree is defined in the ontology of that tree. SHACL shapes validate a claim."@en ;
+    annotation:markdownDescription """
+Anyone can claim that a use case, persona, outcome or stereotype belongs under a
+parent, also when the parent belongs to somebody else. Nobody has to approve a
+claim. A claim proves who says something, not that it is right, and each viewer
+chooses which claims are in their own tree.
+
+## Kinds of claims
+
+| Class | Says | Own rule |
+| --- | --- | --- |
+| `Claim` | Anything that a party claims | Exactly one claimant, `claimedBy` |
+| `ParentClaim` | A child belongs under a parent | One `child` and one `parent`, which differ |
+| `SameAsClaim` | These two are the same thing | Two things, `same`, of the same class |
+| `NeedClaim` | This use case fills that need | One `need` and one `filledBy` |
+| `Endorsement` | We recommend this claim | The claim, `endorses`, and its checksum, `sha256` |
+
+`ParentClaim` is general. The class for one tree is a subclass of it, defined in
+the ontology of that tree: `PartOfClaim` in the Use Case Ontology,
+`SubPersonaClaim` in the Persona Ontology, and so on. A new tree adds a class in
+its own ontology, and this ontology stays the same. This ontology imports only
+the Annotation Ontology and names no use case, persona or outcome.
+
+## One file for each claim
+
+A file contains one claim and nothing else. `<>` is the document, so a claim is
+identified by the address of its file:
+
+```turtle
+<> a use-case:PartOfClaim ;
+    claim:child <urn:uuid:01942b6e-7c1a-7e42-844a-89e67ecba2be> ;
+    claim:parent <urn:uuid:01942b6e-7c1a-75a9-8a0f-c7985ee834d3> ;
+    claim:claimedBy <https://github.com/acme> .
+```
+
+The properties of a claim have no range. The things that a claim is about are
+described in other repositories, and a reasoner must not conclude from a claim
+what they are. The shapes refuse a claim about things of the wrong class when
+the validated graph says what they are, and pass it when it does not.
+
+See the [guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/claims.md)
+for an example of every class and for what the shapes check.
+"""@en .
+
+#################################################################
+#    Classes
+#################################################################
+
+claim:Claim rdf:type owl:Class ;
+    rdfs:label "Claim"@en ;
+    rdfs:comment "Anything that one party claims. A claim is a file in the repository of the claimant and is identified by the address of that file. It proves who says something, not that it is right."@en ;
+    annotation:markdownDescription """
+A claim has exactly one claimant, `claimedBy`. It counts from the moment it is
+on the default branch of the repository of the claimant, for as long as it stays
+there unchanged. An optional `from` date is for a planned change.
+
+A registry, not this ontology, checks that the claimant owns the repository, that
+the file is on the default branch, and that the file contains nothing else.
+"""@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/claim#> .
+
+claim:ParentClaim rdf:type owl:Class ;
+    rdfs:subClassOf claim:Claim ;
+    rdfs:label "Parent Claim"@en ;
+    rdfs:comment "The claim that a child belongs under a parent in a tree. What that means depends on the tree, so each tree has its own subclass, defined in the ontology of that tree."@en ;
+    annotation:markdownDescription """
+A parent claim names one `child` and one `parent`. It must not place something
+below itself.
+
+Use the subclass of the tree, not this class. The subclass names, with
+`acceptedAs`, the property that says the same in ordinary data, such as
+`use-case:partOf`. A viewer who accepts the claim has just that property in
+their own tree.
+
+Inside one repository nothing changes: the ordinary property stays in the source
+file. A claim replaces it only when the parent is in another repository, so that
+each fact is stated once.
+"""@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/claim#> .
+
+claim:SameAsClaim rdf:type owl:Class ;
+    rdfs:subClassOf claim:Claim ;
+    rdfs:label "Same As Claim"@en ;
+    rdfs:comment "The claim that two things are the same thing, such as the Chief Financial Officer personas of two organizations. A viewer who accepts it sees one thing. Both things have the same class."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/claim#> .
+
+claim:NeedClaim rdf:type owl:Class ;
+    rdfs:subClassOf claim:Claim ;
+    rdfs:label "Need Claim"@en ;
+    rdfs:comment "The claim that a use case fills a need, such as customer relationship management. Use cases that fill the same need are alternatives for each other."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/claim#> .
+
+claim:Endorsement rdf:type owl:Class ;
+    rdfs:subClassOf claim:Claim ;
+    rdfs:label "Endorsement"@en ;
+    rdfs:comment "The claim that a claim of somebody else is recommended. It names that claim and the checksum of its file, so that it endorses one exact text. Anyone can endorse: the owner of the parent, an industry body or a customer."@en ;
+    annotation:markdownDescription """
+An endorsement names the claim with `endorses` and the SHA-256 checksum of its
+file with `sha256`. When the claim file changes, it is another claim, and the
+endorsement no longer applies. An endorsement ends together with the claim that
+it endorses.
+
+An endorsement is itself a claim, so it has one claimant: the endorser.
+"""@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/claim#> .
+
+claim:Need rdf:type owl:Class ;
+    rdfs:label "Need"@en ;
+    rdfs:comment "Something that organizations need and that several use cases can fill, such as customer relationship management. It is identified by an EKGID, so that claims of different parties can name the same need."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/claim#> .
+
+#################################################################
+#    Properties
+#################################################################
+
+claim:claimedBy rdf:type owl:ObjectProperty ;
+    rdfs:domain claim:Claim ;
+    rdfs:label "claimed by"@en ;
+    rdfs:comment "The one party that makes the claim, given as an IRI, such as the address of its organization on GitHub. A registry checks that this party owns the repository of the claim file."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/claim#> .
+
+claim:child rdf:type owl:ObjectProperty ;
+    rdfs:domain claim:ParentClaim ;
+    rdfs:label "child"@en ;
+    rdfs:comment "The one thing that a parent claim places under a parent. Something with an EKGID is named by it."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/claim#> .
+
+claim:parent rdf:type owl:ObjectProperty ;
+    rdfs:domain claim:ParentClaim ;
+    rdfs:label "parent"@en ;
+    rdfs:comment "The one thing under which a parent claim places the child. It often belongs to another party than the claimant. Something with an EKGID is named by it."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/claim#> .
+
+claim:same rdf:type owl:ObjectProperty ;
+    rdfs:domain claim:SameAsClaim ;
+    rdfs:label "same"@en ;
+    rdfs:comment "One of the two things that a same-as claim says are the same. The claim has two values, and their order has no meaning."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/claim#> .
+
+claim:need rdf:type owl:ObjectProperty ;
+    rdfs:domain claim:NeedClaim ;
+    rdfs:label "need"@en ;
+    rdfs:comment "The one need that a need claim is about, named by its EKGID."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/claim#> .
+
+claim:filledBy rdf:type owl:ObjectProperty ;
+    rdfs:domain claim:NeedClaim ;
+    rdfs:label "filled by"@en ;
+    rdfs:comment "The one use case that fills the need of a need claim, named by its EKGID."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/claim#> .
+
+claim:endorses rdf:type owl:ObjectProperty ;
+    rdfs:domain claim:Endorsement ;
+    rdfs:label "endorses"@en ;
+    rdfs:comment "The one claim that an endorsement recommends, given as the address of its file. That address includes the commit that brought the file onto the default branch, so that it always gives the same text."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/claim#> .
+
+claim:sha256 rdf:type owl:DatatypeProperty ;
+    rdfs:domain claim:Endorsement ;
+    rdfs:range xsd:string ;
+    rdfs:label "SHA-256"@en ;
+    rdfs:comment "The SHA-256 checksum of the file of the endorsed claim, as 64 hexadecimal digits in lower case."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/claim#> .
+
+claim:from rdf:type owl:DatatypeProperty ;
+    rdfs:domain claim:Claim ;
+    rdfs:range xsd:date ;
+    rdfs:label "from"@en ;
+    rdfs:comment "The date from which a claim counts, for a planned change. Without it, a claim counts from the moment it is on the default branch. A claim with a new parent from a date ends the claim of the same claimant about the old parent on that date."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/claim#> .
+
+claim:acceptedAs rdf:type owl:AnnotationProperty ;
+    rdfs:label "accepted as"@en ;
+    rdfs:comment "The ordinary property for which a class of parent claims stands. When a viewer accepts a claim of that class, their own tree states this property from the child to the parent. Each class of a tree names its property once."@en ;
+    annotation:markdownDescription """
+The class of a tree names its property once:
+
+```turtle
+use-case:PartOfClaim claim:acceptedAs use-case:partOf .
+```
+
+This query turns the claims that a viewer accepts into their tree. Run it on the
+accepted claims together with the ontologies:
+
+```sparql
+PREFIX claim: <https://ekgf.org/ontology/claim#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+CONSTRUCT { ?child ?property ?parent }
+WHERE {
+    ?accepted rdf:type/rdfs:subClassOf* ?class ;
+        claim:child ?child ;
+        claim:parent ?parent .
+    ?class claim:acceptedAs ?property .
+}
+```
+
+It is an annotation property, because its subject is a class and its value a
+property.
+"""@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/claim#> .
+
+#################################################################
+#    Validation shapes
+#################################################################
+
+claim:ClaimShape rdf:type sh:NodeShape ;
+    rdfs:label "Claim Shape"@en ;
+    rdfs:comment "Validates every claim: it is identified by an IRI, has exactly one claimant, and at most one date from which it counts. Anything that uses a property of a claim is validated as a claim, also when the class of its tree is not loaded."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/claim#> ;
+    sh:targetClass claim:Claim ;
+    sh:targetSubjectsOf claim:claimedBy , claim:from , claim:child , claim:parent , claim:same ,
+        claim:need , claim:filledBy , claim:endorses , claim:sha256 ;
+    sh:nodeKind sh:IRI ;
+    sh:message "A claim must be identified by an IRI: the address of its file. Others cannot refer to a blank node."@en ;
+    sh:property [ sh:path claim:claimedBy ;
+                  sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+                  sh:message "A claim must have exactly one claimant, given as an IRI with claimedBy."@en ] ;
+    sh:property [ sh:path claim:from ;
+                  sh:maxCount 1 ; sh:datatype xsd:date ;
+                  sh:message "A claim can have at most one from, and it must be a date, such as \"2027-01-01\"^^xsd:date."@en ] .
+
+claim:ParentClaimShape rdf:type sh:NodeShape ;
+    rdfs:label "Parent Claim Shape"@en ;
+    rdfs:comment "Validates a parent claim: it names exactly one child and exactly one parent, both by an IRI, and they differ. It has the class of its tree, because ParentClaim alone does not say what being a child means."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/claim#> ;
+    sh:targetClass claim:ParentClaim ;
+    sh:targetSubjectsOf claim:child , claim:parent ;
+    sh:property [ sh:path claim:child ;
+                  sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+                  sh:message "A parent claim must name exactly one child, by its IRI."@en ] ;
+    sh:property [ sh:path claim:parent ;
+                  sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+                  sh:message "A parent claim must name exactly one parent, by its IRI."@en ] ;
+    sh:property [ sh:path claim:child ;
+                  sh:disjoint claim:parent ;
+                  sh:message "A claim must not place something below itself: the child and the parent are the same."@en ] ;
+    sh:sparql [
+        sh:message "A parent claim must have the class of its tree, such as PartOfClaim of the Use Case Ontology. Without it, the claim does not say what being a child means."@en ;
+        sh:select """
+            PREFIX claim: <https://ekgf.org/ontology/claim#>
+            PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+            SELECT DISTINCT $this WHERE {
+                $this claim:child|claim:parent ?thing .
+                FILTER NOT EXISTS {
+                    $this rdf:type ?class .
+                    FILTER (?class NOT IN (claim:Claim, claim:ParentClaim)
+                         && !STRSTARTS(STR(?class), "http://www.w3.org/1999/02/22-rdf-syntax-ns#")
+                         && !STRSTARTS(STR(?class), "http://www.w3.org/2000/01/rdf-schema#")
+                         && !STRSTARTS(STR(?class), "http://www.w3.org/2002/07/owl#"))
+                }
+            }
+        """
+    ] .
+
+claim:SameAsClaimShape rdf:type sh:NodeShape ;
+    rdfs:label "Same As Claim Shape"@en ;
+    rdfs:comment "Validates a same-as claim: it names exactly two different things by their IRI. When the validated graph says of both what they are, they must have a class in common."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/claim#> ;
+    sh:targetClass claim:SameAsClaim ;
+    sh:targetSubjectsOf claim:same ;
+    sh:class claim:SameAsClaim ;
+    sh:message "Only a same-as claim has same; state that it is a SameAsClaim."@en ;
+    sh:property [ sh:path claim:same ;
+                  sh:minCount 2 ; sh:maxCount 2 ; sh:nodeKind sh:IRI ;
+                  sh:message "A same-as claim must name exactly two different things with same, each by its IRI."@en ] ;
+    sh:sparql [
+        sh:message "A same-as claim must be about two things of the same class, but {?first} and {?second} have no class in common."@en ;
+        sh:select """
+            PREFIX claim: <https://ekgf.org/ontology/claim#>
+            PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            SELECT DISTINCT $this ?first ?second WHERE {
+                $this claim:same ?first , ?second .
+                FILTER (STR(?first) < STR(?second))
+                FILTER EXISTS {
+                    ?first rdf:type ?firstType .
+                    FILTER (!STRSTARTS(STR(?firstType), "http://www.w3.org/1999/02/22-rdf-syntax-ns#")
+                         && !STRSTARTS(STR(?firstType), "http://www.w3.org/2000/01/rdf-schema#")
+                         && !STRSTARTS(STR(?firstType), "http://www.w3.org/2002/07/owl#"))
+                }
+                FILTER EXISTS {
+                    ?second rdf:type ?secondType .
+                    FILTER (!STRSTARTS(STR(?secondType), "http://www.w3.org/1999/02/22-rdf-syntax-ns#")
+                         && !STRSTARTS(STR(?secondType), "http://www.w3.org/2000/01/rdf-schema#")
+                         && !STRSTARTS(STR(?secondType), "http://www.w3.org/2002/07/owl#"))
+                }
+                FILTER NOT EXISTS {
+                    ?first rdf:type/rdfs:subClassOf* ?common .
+                    ?second rdf:type/rdfs:subClassOf* ?common .
+                    FILTER (!STRSTARTS(STR(?common), "http://www.w3.org/1999/02/22-rdf-syntax-ns#")
+                         && !STRSTARTS(STR(?common), "http://www.w3.org/2000/01/rdf-schema#")
+                         && !STRSTARTS(STR(?common), "http://www.w3.org/2002/07/owl#"))
+                }
+            }
+        """
+    ] .
+
+claim:NeedClaimShape rdf:type sh:NodeShape ;
+    rdfs:label "Need Claim Shape"@en ;
+    rdfs:comment "Validates a need claim: it names exactly one need, by its EKGID, and exactly one thing that fills it. When the validated graph says what the need is, it must be a need. The Use Case Ontology checks that a use case fills it."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/claim#> ;
+    sh:targetClass claim:NeedClaim ;
+    sh:targetSubjectsOf claim:need , claim:filledBy ;
+    sh:class claim:NeedClaim ;
+    sh:message "Only a need claim has need and filledBy; state that it is a NeedClaim."@en ;
+    sh:property [ sh:path claim:need ;
+                  sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+                  sh:pattern "^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" ;
+                  sh:message "A need claim must name exactly one need, by its EKGID: a UUID URN of version 7 in lower case."@en ] ;
+    sh:property [ sh:path claim:filledBy ;
+                  sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+                  sh:message "A need claim must name exactly one use case that fills the need, with filledBy."@en ] ;
+    sh:sparql [
+        sh:message "A need claim must point to a need, but {?need} is described as something else."@en ;
+        sh:select """
+            PREFIX claim: <https://ekgf.org/ontology/claim#>
+            PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            SELECT DISTINCT $this ?need WHERE {
+                $this claim:need ?need .
+                ?need rdf:type ?type .
+                FILTER (!STRSTARTS(STR(?type), "http://www.w3.org/1999/02/22-rdf-syntax-ns#")
+                     && !STRSTARTS(STR(?type), "http://www.w3.org/2000/01/rdf-schema#")
+                     && !STRSTARTS(STR(?type), "http://www.w3.org/2002/07/owl#"))
+                FILTER NOT EXISTS { ?need rdf:type/rdfs:subClassOf* claim:Need }
+            }
+        """
+    ] .
+
+claim:EndorsementShape rdf:type sh:NodeShape ;
+    rdfs:label "Endorsement Shape"@en ;
+    rdfs:comment "Validates an endorsement: it names exactly one claim, by the address of its file, and exactly one SHA-256 checksum of 64 hexadecimal digits in lower case. It does not endorse itself. When the validated graph says what the endorsed thing is, it must be a claim."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/claim#> ;
+    sh:targetClass claim:Endorsement ;
+    sh:targetSubjectsOf claim:endorses , claim:sha256 ;
+    sh:class claim:Endorsement ;
+    sh:message "Only an endorsement has endorses and sha256; state that it is an Endorsement."@en ;
+    sh:property [ sh:path claim:endorses ;
+                  sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+                  sh:message "An endorsement must name exactly one claim, by the address of its file."@en ] ;
+    sh:property [ sh:path claim:sha256 ;
+                  sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+                  sh:pattern "^[0-9a-f]{64}$" ;
+                  sh:message "An endorsement must give exactly one SHA-256 checksum of the file of the claim, as 64 hexadecimal digits in lower case."@en ] ;
+    sh:sparql [
+        sh:message "An endorsement must not endorse itself."@en ;
+        sh:select """
+            PREFIX claim: <https://ekgf.org/ontology/claim#>
+            SELECT $this WHERE { $this claim:endorses $this . }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "An endorsement must endorse a claim, but {?endorsed} is described as something else."@en ;
+        sh:select """
+            PREFIX claim: <https://ekgf.org/ontology/claim#>
+            PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            SELECT DISTINCT $this ?endorsed WHERE {
+                $this claim:endorses ?endorsed .
+                ?endorsed rdf:type ?type .
+                FILTER (!STRSTARTS(STR(?type), "http://www.w3.org/1999/02/22-rdf-syntax-ns#")
+                     && !STRSTARTS(STR(?type), "http://www.w3.org/2000/01/rdf-schema#")
+                     && !STRSTARTS(STR(?type), "http://www.w3.org/2002/07/owl#"))
+                FILTER NOT EXISTS { ?endorsed rdf:type/rdfs:subClassOf* claim:Claim }
+            }
+        """
+    ] .
+
+claim:NeedEkgidShape rdf:type sh:NodeShape ;
+    sh:targetClass claim:Need ;
+    sh:nodeKind sh:IRI ;
+    sh:pattern "^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" ;
+    sh:message "A need must be identified by an EKGID: a UUID URN of version 7 in lower case, such as urn:uuid:01942b6e-7c1a-7f3e-9b52-4d8e6a10c3f7."@en ;
+    rdfs:label "Need EKGID Shape"@en ;
+    rdfs:comment "A need must be identified by an EKGID: a UUID URN of version 7, written in lower case. Any other identifier is refused, also a UUID of another version, a web address and a blank node."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/claim#> .
+
+#################################################################
+#    Documentation annotations
+#################################################################
+
+<https://ekgf.org/ontology/claim#>
+    <http://purl.org/dc/terms/license> <https://opensource.org/licenses/MIT> ;
+    <https://www.omg.org/spec/Commons/AnnotationVocabulary/copyright> "Copyright (c) 2020-2024 agnos.ai U.K. Ltd" , "Copyright (c) 2025-2026 EDM Association" ,
+        "Copyright (c) 2024-2026 DataRoad Inc, Delaware USA, operating under the name Legra" ;
+    <http://purl.org/dc/terms/creator> <http://orcid.org/0000-0003-2309-5068> ;
+    <http://purl.org/dc/terms/rightsHolder> <urn:uuid:4cdd2ad4-9f4b-4923-b5b5-b48fc94cccfb> , <urn:uuid:c2c98445-9dac-4515-bd06-ce6c5bdace11> , <urn:uuid:6387b30f-8473-4fe0-b8d5-6f4257c1e25f> .
+
+#################################################################
+#    Shapes graph
+#################################################################
+
+<https://ekgf.org/ontology/claim#> a sh:ShapesGraph .

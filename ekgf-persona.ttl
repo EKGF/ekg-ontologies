@@ -9,6 +9,7 @@
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix use-case: <https://ekgf.org/ontology/use-case#> .
 @prefix annotation: <https://ekgf.org/ontology/annotation#> .
+@prefix claim: <https://ekgf.org/ontology/claim#> .
 @prefix ekg-persona: <https://ekgf.org/ontology/persona#> .
 @base <https://ekgf.org/ontology/persona#> .
 
@@ -17,7 +18,7 @@ persona: rdf:type owl:Ontology ;
       sh:prefix "ekg-persona" ;
       sh:namespace "https://ekgf.org/ontology/persona#"^^xsd:anyURI
   ] ;
-  owl:imports <https://ekgf.org/ontology/annotation#> , <https://ekgf.org/ontology/use-case#> ;
+  owl:imports <https://ekgf.org/ontology/annotation#> , <https://ekgf.org/ontology/use-case#> , <https://ekgf.org/ontology/claim#> ;
                                       rdfs:comment "A vocabulary for personas participating in EKG stories, their accountabilities, and sub-persona relationships. Persona identities are distinct from individual people."@en ;
                                       rdfs:label "Persona Ontology"@en .
 
@@ -318,6 +319,72 @@ reports it. The
 [guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/persona-involvement.md)
 has examples, all exceptions that are reported, and a query that creates the missing
 involvements.
+"""@en .
+
+#################################################################
+#    Claims
+#################################################################
+
+:SubPersonaClaim rdf:type owl:Class ;
+    rdfs:subClassOf claim:ParentClaim ;
+    claim:acceptedAs :isSubPersonaOf ;
+    rdfs:label "Sub Persona Claim"@en ;
+    rdfs:comment "The claim that a persona is a kind of another persona, which need not belong to the claimant. A viewer who accepts it has isSubPersonaOf from the child to the parent in their own data. A persona can be a kind of several others."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/persona#> .
+
+:SubPersonaClaimShape a sh:NodeShape ;
+    sh:targetClass :SubPersonaClaim ;
+    sh:property [ sh:path [ sh:alternativePath ( claim:child claim:parent ) ] ;
+                  sh:pattern "^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" ;
+                  sh:message "A sub-persona claim must name both personas by their EKGID: a UUID URN of version 7 in lower case."@en ] ;
+    sh:sparql [
+        sh:message "A sub-persona claim must be about personas, but {?thing} is described as something else."@en ;
+        sh:select """
+            PREFIX claim: <https://ekgf.org/ontology/claim#>
+            PREFIX persona: <https://ekgf.org/ontology/persona#>
+            PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            SELECT DISTINCT $this ?thing WHERE {
+                $this claim:child|claim:parent ?thing .
+                ?thing rdf:type ?type .
+                FILTER (!STRSTARTS(STR(?type), "http://www.w3.org/1999/02/22-rdf-syntax-ns#")
+                     && !STRSTARTS(STR(?type), "http://www.w3.org/2000/01/rdf-schema#")
+                     && !STRSTARTS(STR(?type), "http://www.w3.org/2002/07/owl#"))
+                FILTER NOT EXISTS { ?thing rdf:type/rdfs:subClassOf* persona:Persona }
+            }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "This claim places {?child} below {?parent}, which is itself a kind of {?child}. A persona must not be a kind of itself."@en ;
+        sh:select """
+            PREFIX claim: <https://ekgf.org/ontology/claim#>
+            PREFIX persona: <https://ekgf.org/ontology/persona#>
+            SELECT DISTINCT $this ?child ?parent WHERE {
+                $this claim:child ?child ;
+                    claim:parent ?parent .
+                ?parent persona:isSubPersonaOf+ ?child .
+            }
+        """
+    ] ;
+    rdfs:label "Sub Persona Claim Shape"@en ;
+    rdfs:comment "Validates a sub-persona claim: the child and the parent are named by an EKGID. When the validated graph says what they are, they must be personas, and the parent must not already be a kind of the child."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/persona#> .
+
+:SubPersonaClaim annotation:markdownDescription """
+Every organization has its own Chief Financial Officer. With a claim, an
+organization places its persona under a general one that somebody else
+publishes, such as Executive:
+
+```turtle
+<> a persona:SubPersonaClaim ;
+    claim:child <urn:uuid:01942b6e-7c1a-789e-8606-3b445199bf9e> ;    # Group CFO, from Acme
+    claim:parent <urn:uuid:01942b6e-7c1a-7180-8b98-8a36f655a375> ;   # Executive, from somebody else
+    claim:claimedBy <https://github.com/acme> .
+```
+
+Inside one repository nothing changes: `isSubPersonaOf` stays in the source file.
+A `claim:SameAsClaim` says that two personas are the same one. See the
+[guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/claims.md).
 """@en .
 
 #################################################################

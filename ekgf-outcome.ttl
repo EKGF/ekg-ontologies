@@ -11,6 +11,7 @@
 @prefix ekg-outcome: <https://ekgf.org/ontology/outcome#> .
 @prefix use-case: <https://ekgf.org/ontology/use-case#> .
 @prefix annotation: <https://ekgf.org/ontology/annotation#> .
+@prefix claim: <https://ekgf.org/ontology/claim#> .
 #
 #
 # #################################################################
@@ -104,9 +105,9 @@
       sh:prefix "ekg-outcome" ;
       sh:namespace "https://ekgf.org/ontology/outcome#"^^xsd:anyURI
   ] ;
-  owl:imports <https://ekgf.org/ontology/annotation#> , <https://ekgf.org/ontology/use-case#> ;
+  owl:imports <https://ekgf.org/ontology/annotation#> , <https://ekgf.org/ontology/use-case#> , <https://ekgf.org/ontology/claim#> ;
   rdfs:label "Outcome Ontology"@en ;
-  rdfs:comment "Business results, goals, benefits and themes, their optional classifications and priorities, and the contributions that stories and use cases make to them. Outcome lifecycles are described with the Lifecycle Ontology."@en .
+  rdfs:comment "Business results, goals, benefits and themes, their optional classifications and priorities, the contributions that stories and use cases make to them, and the contributions of outcomes to other outcomes. Outcome lifecycles are described with the Lifecycle Ontology."@en .
 
 dc:creator a owl:AnnotationProperty .
 
@@ -150,6 +151,20 @@ dc:date a owl:AnnotationProperty .
   rdfs:range :OutcomeStereoType ;
   rdfs:label "stereotype"@en ;
   rdfs:comment "The kind of outcome: theme, goal, objective or benefit."@en .
+
+:contributesTo a owl:ObjectProperty , owl:IrreflexiveProperty ;
+  rdfs:domain :Outcome ;
+  rdfs:range :Outcome ;
+  rdfs:label "contributes to"@en ;
+  rdfs:comment "A broader outcome that this outcome contributes to, such as a goal to a theme. An outcome can contribute to several others. The contribution of a story or a use case to an outcome is an OutcomeContribution instead."@en ;
+  rdfs:isDefinedBy <https://ekgf.org/ontology/outcome#> .
+
+:subStereoTypeOf a owl:ObjectProperty , owl:IrreflexiveProperty ;
+  rdfs:domain :OutcomeStereoType ;
+  rdfs:range :OutcomeStereoType ;
+  rdfs:label "sub-stereotype of"@en ;
+  rdfs:comment "A more general outcome stereotype that this stereotype is a kind of, such as Key Result of Objective. A stereotype can be a kind of several others. A tool that does not know it treats it as the stereotype it is a kind of."@en ;
+  rdfs:isDefinedBy <https://ekgf.org/ontology/outcome#> .
 
 :priority a owl:DatatypeProperty ;
   rdfs:domain :Outcome ;
@@ -583,6 +598,179 @@ This shape validates relationship instances; it does not require every UseCase
 to have one, determine business ownership, infer inheritance or assess whether
 the contribution description is accurate.
 """@en .
+
+#################################################################
+#    Outcome tree
+#################################################################
+
+:OutcomeAcyclicShape a sh:NodeShape ;
+  sh:targetSubjectsOf :contributesTo ;
+  sh:sparql [
+    sh:message "An outcome must not contribute to itself, directly or through the outcomes it contributes to."@en ;
+    sh:select """
+      PREFIX outcome: <https://ekgf.org/ontology/outcome#>
+      SELECT $this WHERE { $this outcome:contributesTo+ $this . }
+    """
+  ] ;
+  rdfs:label "Outcome Acyclic Shape"@en ;
+  rdfs:comment "An outcome must not contribute to itself, directly or through the outcomes it contributes to."@en ;
+  rdfs:isDefinedBy <https://ekgf.org/ontology/outcome#> .
+
+:OutcomeValidParentShape a sh:PropertyShape ;
+  sh:targetSubjectsOf :contributesTo ;
+  sh:path :contributesTo ;
+  sh:nodeKind sh:IRI ;
+  sh:class :Outcome ;
+  sh:message "An outcome must contribute to an Outcome with an IRI."@en ;
+  rdfs:label "Outcome Valid Parent Shape"@en ;
+  rdfs:comment "An outcome must contribute to an Outcome with an IRI. This also finds an outcome that was deleted or never described."@en ;
+  rdfs:isDefinedBy <https://ekgf.org/ontology/outcome#> .
+
+:OutcomeStereoTypeAcyclicShape a sh:NodeShape ;
+  sh:targetSubjectsOf :subStereoTypeOf ;
+  sh:sparql [
+    sh:message "A stereotype must not be a kind of itself, directly or through the stereotypes it is a kind of."@en ;
+    sh:select """
+      PREFIX outcome: <https://ekgf.org/ontology/outcome#>
+      SELECT $this WHERE { $this outcome:subStereoTypeOf+ $this . }
+    """
+  ] ;
+  rdfs:label "Outcome Stereotype Acyclic Shape"@en ;
+  rdfs:comment "An outcome stereotype must not be a kind of itself, directly or through the stereotypes it is a kind of."@en ;
+  rdfs:isDefinedBy <https://ekgf.org/ontology/outcome#> .
+
+:OutcomeStereoTypeValidParentShape a sh:PropertyShape ;
+  sh:targetSubjectsOf :subStereoTypeOf ;
+  sh:path :subStereoTypeOf ;
+  sh:nodeKind sh:IRI ;
+  sh:class :OutcomeStereoType ;
+  sh:message "An outcome stereotype must be a kind of an OutcomeStereoType with an IRI."@en ;
+  rdfs:label "Outcome Stereotype Valid Parent Shape"@en ;
+  rdfs:comment "An outcome stereotype must be a kind of an OutcomeStereoType with an IRI. This also finds a stereotype that was never described, and a use case stereotype."@en ;
+  rdfs:isDefinedBy <https://ekgf.org/ontology/outcome#> .
+
+:contributesTo annotation:markdownDescription """
+Outcomes form a tree: an objective contributes to a goal, and a goal to a theme.
+An outcome can contribute to several others, so it can have several parents.
+
+```turtle
+<urn:uuid:01942b6e-7c1a-7835-8eef-f1a4565eb92a> a outcome:Outcome ;   # Higher client retention
+    outcome:contributesTo <urn:uuid:01a2cd7b-97f8-726a-8b7c-5170ee9b6267> .   # Manage Profitability
+```
+
+The themes in this ontology are the tops: none contributes to another.
+
+This property links two outcomes. What a story or a use case contributes to an
+outcome is an `OutcomeContribution`, and `story:contributesTo` is its short form.
+When the broader outcome is in another repository, state an
+`outcome:ContributionClaim` instead. See the
+[guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/claims.md).
+"""@en .
+
+:subStereoTypeOf annotation:markdownDescription """
+Says that an outcome stereotype is a kind of a more general one:
+
+```turtle
+ex:KeyResult a outcome:OutcomeStereoType ;
+    outcome:subStereoTypeOf outcome:OutcomeStereoTypeObjective .
+```
+
+A tool that does not know Key Result treats such an outcome as an Objective.
+Theme, Goal, Objective and Benefit are the tops: none is a kind of another. A
+stereotype keeps its own IRI and has no EKGID. See the
+[guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/stereotype-kinds.md).
+"""@en .
+
+#################################################################
+#    Claims
+#################################################################
+
+:ContributionClaim a owl:Class ;
+  rdfs:subClassOf claim:ParentClaim ;
+  claim:acceptedAs :contributesTo ;
+  rdfs:label "Contribution Claim"@en ;
+  rdfs:comment "The claim that an outcome contributes to another outcome, which need not belong to the claimant. A viewer who accepts it has contributesTo from the child to the parent in their own data. An outcome can contribute to several others."@en ;
+  rdfs:isDefinedBy <https://ekgf.org/ontology/outcome#> .
+
+:StereoTypeClaim a owl:Class ;
+  rdfs:subClassOf claim:ParentClaim ;
+  claim:acceptedAs :subStereoTypeOf ;
+  rdfs:label "Outcome Stereotype Claim"@en ;
+  rdfs:comment "The claim that an outcome stereotype is a kind of another outcome stereotype, which need not belong to the claimant. A viewer who accepts it has subStereoTypeOf from the child to the parent in their own data."@en ;
+  rdfs:isDefinedBy <https://ekgf.org/ontology/outcome#> .
+
+:ContributionClaimShape a sh:NodeShape ;
+  sh:targetClass :ContributionClaim ;
+  sh:property [ sh:path [ sh:alternativePath ( claim:child claim:parent ) ] ;
+                sh:pattern "^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" ;
+                sh:message "A contribution claim must name both outcomes by their EKGID: a UUID URN of version 7 in lower case."@en ] ;
+  sh:sparql [
+    sh:message "A contribution claim must be about outcomes, but {?thing} is described as something else."@en ;
+    sh:select """
+            PREFIX claim: <https://ekgf.org/ontology/claim#>
+            PREFIX outcome: <https://ekgf.org/ontology/outcome#>
+            PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            SELECT DISTINCT $this ?thing WHERE {
+                $this claim:child|claim:parent ?thing .
+                ?thing rdf:type ?type .
+                FILTER (!STRSTARTS(STR(?type), "http://www.w3.org/1999/02/22-rdf-syntax-ns#")
+                     && !STRSTARTS(STR(?type), "http://www.w3.org/2000/01/rdf-schema#")
+                     && !STRSTARTS(STR(?type), "http://www.w3.org/2002/07/owl#"))
+                FILTER NOT EXISTS { ?thing rdf:type/rdfs:subClassOf* outcome:Outcome }
+            }
+    """
+  ] ;
+  sh:sparql [
+    sh:message "This claim places {?child} below {?parent}, which itself contributes to {?child}. An outcome must not contribute to itself."@en ;
+    sh:select """
+            PREFIX claim: <https://ekgf.org/ontology/claim#>
+            PREFIX outcome: <https://ekgf.org/ontology/outcome#>
+            SELECT DISTINCT $this ?child ?parent WHERE {
+                $this claim:child ?child ;
+                    claim:parent ?parent .
+                ?parent outcome:contributesTo+ ?child .
+            }
+    """
+  ] ;
+  rdfs:label "Contribution Claim Shape"@en ;
+  rdfs:comment "Validates a contribution claim: the child and the parent are named by an EKGID. When the validated graph says what they are, they must be outcomes, and the parent must not already contribute to the child."@en ;
+  rdfs:isDefinedBy <https://ekgf.org/ontology/outcome#> .
+
+:StereoTypeClaimShape a sh:NodeShape ;
+  sh:targetClass :StereoTypeClaim ;
+  sh:sparql [
+    sh:message "An outcome stereotype claim must be about outcome stereotypes, but {?thing} is described as something else."@en ;
+    sh:select """
+            PREFIX claim: <https://ekgf.org/ontology/claim#>
+            PREFIX outcome: <https://ekgf.org/ontology/outcome#>
+            PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            SELECT DISTINCT $this ?thing WHERE {
+                $this claim:child|claim:parent ?thing .
+                ?thing rdf:type ?type .
+                FILTER (!STRSTARTS(STR(?type), "http://www.w3.org/1999/02/22-rdf-syntax-ns#")
+                     && !STRSTARTS(STR(?type), "http://www.w3.org/2000/01/rdf-schema#")
+                     && !STRSTARTS(STR(?type), "http://www.w3.org/2002/07/owl#"))
+                FILTER NOT EXISTS { ?thing rdf:type/rdfs:subClassOf* outcome:OutcomeStereoType }
+            }
+    """
+  ] ;
+  sh:sparql [
+    sh:message "This claim places {?child} below {?parent}, which is itself a kind of {?child}. A stereotype must not be a kind of itself."@en ;
+    sh:select """
+            PREFIX claim: <https://ekgf.org/ontology/claim#>
+            PREFIX outcome: <https://ekgf.org/ontology/outcome#>
+            SELECT DISTINCT $this ?child ?parent WHERE {
+                $this claim:child ?child ;
+                    claim:parent ?parent .
+                ?parent outcome:subStereoTypeOf+ ?child .
+            }
+    """
+  ] ;
+  rdfs:label "Outcome Stereotype Claim Shape"@en ;
+  rdfs:comment "Validates an outcome stereotype claim. When the validated graph says what the child and the parent are, they must be outcome stereotypes, and the parent must not already be a kind of the child. A stereotype keeps its own IRI, so no EKGID is asked for."@en ;
+  rdfs:isDefinedBy <https://ekgf.org/ontology/outcome#> .
 
 #################################################################
 #    EKGID
