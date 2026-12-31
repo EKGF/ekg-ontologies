@@ -7,6 +7,7 @@ from pyshacl import validate
 from rdflib import BNode, Graph, Literal, Namespace, RDF, RDFS
 from rdflib.namespace import OWL, XSD
 
+from ekgid import ID
 from test_governance_registry import EX, ROOT, turtle
 
 
@@ -49,14 +50,14 @@ class UseCasePackagingTests(unittest.TestCase):
     def tree(self, parent=None, child=None, packaging=None, statements=()):
         """A parent and a child, each with a stereotype or none, and the packaging of the child."""
         data = Graph()
-        for node, kind in ((EX.parent, parent), (EX.child, child)):
+        for node, kind in ((ID.parent, parent), (ID.child, child)):
             data.add((node, RDF.type, USE_CASE.UseCase))
             if kind is not None:
                 data.add((node, USE_CASE.hasStereoType, kind))
-        data.add((EX.child, USE_CASE.partOf, EX.parent))
+        data.add((ID.child, USE_CASE.partOf, ID.parent))
         data.add((OWN, RDF.type, USE_CASE.UseCaseStereoType))
         if packaging is not None:
-            data.add((EX.child, USE_CASE.packaging, packaging))
+            data.add((ID.child, USE_CASE.packaging, packaging))
         for statement in statements:
             data.add(statement)
         return data
@@ -114,7 +115,7 @@ class UseCasePackagingTests(unittest.TestCase):
                     self.assertEqual(self.failures(data), set())
 
     def test_a_statement_that_contradicts_the_parent_is_reported(self):
-        contradiction = {(EX.child, USE_CASE.UseCaseIncludedPartShape)}
+        contradiction = {(ID.child, USE_CASE.UseCaseIncludedPartShape)}
         structural = [name for name, (includes, _) in BUILT_IN.items() if not includes]
         self.assertEqual(len(structural), 7)
         for name in structural:
@@ -133,24 +134,24 @@ class UseCasePackagingTests(unittest.TestCase):
         _, report, _ = validate(data, shacl_graph=self.ontology, ont_graph=self.ontology,
                                 do_owl_imports=False)
         message, = report.objects(None, SH.resultMessage)
-        self.assertIn(str(EX.parent), message)
+        self.assertIn(str(ID.parent), message)
         self.assertIn(str(built_in("BusinessCapability")), message)
 
     def test_only_the_direct_parent_decides(self):
         data = self.tree(built_in("UseCase"), built_in("UseCase"), ONLY)
-        data.add((EX.parent, USE_CASE.partOf, EX.capability))
-        data.add((EX.capability, RDF.type, USE_CASE.UseCase))
-        data.add((EX.capability, USE_CASE.hasStereoType, built_in("BusinessCapability")))
+        data.add((ID.parent, USE_CASE.partOf, ID.capability))
+        data.add((ID.capability, RDF.type, USE_CASE.UseCase))
+        data.add((ID.capability, USE_CASE.hasStereoType, built_in("BusinessCapability")))
         self.assertEqual(self.failures(data), set())
 
     def test_a_root_cannot_be_packaged_with_a_parent(self):
         for way in WAYS:
             with self.subTest(way=way):
                 data = Graph()
-                data.add((EX.root, RDF.type, USE_CASE.UseCase))
-                data.add((EX.root, USE_CASE.hasStereoType, built_in("UseCase")))
-                data.add((EX.root, USE_CASE.packaging, way))
-                expected = {(EX.root, USE_CASE.UseCaseIncludedPartShape)} if way in INCLUDED else set()
+                data.add((ID.root, RDF.type, USE_CASE.UseCase))
+                data.add((ID.root, USE_CASE.hasStereoType, built_in("UseCase")))
+                data.add((ID.root, USE_CASE.packaging, way))
+                expected = {(ID.root, USE_CASE.UseCaseIncludedPartShape)} if way in INCLUDED else set()
                 self.assertEqual(self.failures(data), expected)
 
     def test_a_default_never_contradicts(self):
@@ -160,8 +161,8 @@ class UseCasePackagingTests(unittest.TestCase):
                 data = self.tree(built_in(parent), built_in("UseCase"))
                 self.assertEqual(self.failures(data), set())
         root = Graph()
-        root.add((EX.root, RDF.type, USE_CASE.UseCase))
-        root.add((EX.root, USE_CASE.hasStereoType, built_in("UseCase")))
+        root.add((ID.root, RDF.type, USE_CASE.UseCase))
+        root.add((ID.root, USE_CASE.hasStereoType, built_in("UseCase")))
         self.assertEqual(self.failures(root), set())
 
     def test_an_own_stereotype_that_sets_nothing_is_valid(self):
@@ -173,8 +174,8 @@ class UseCasePackagingTests(unittest.TestCase):
         self.assertEqual(self.failures(self.tree(OWN, OWN)), set())
         # It states no rule of its own: parts can be included, and it has no default.
         derived = self.packaging(self.tree(OWN, built_in("UseCase")))
-        self.assertEqual(derived[EX.child], ONLY)
-        self.assertIsNone(self.packaging(self.tree(built_in("UseCase"), OWN))[EX.child])
+        self.assertEqual(derived[ID.child], ONLY)
+        self.assertIsNone(self.packaging(self.tree(built_in("UseCase"), OWN))[ID.child])
 
     def test_an_own_stereotype_can_set_both(self):
         self.assertEqual(self.failures(self.own), set())
@@ -182,10 +183,10 @@ class UseCasePackagingTests(unittest.TestCase):
         self.assertIn((OWN, USE_CASE.defaultPackaging, BOTH), self.own)
         data = self.tree(OWN, OWN) + self.own
         self.assertEqual(self.failures(data), set())
-        self.assertEqual(self.packaging(data), {EX.parent: ALONE, EX.child: BOTH})
+        self.assertEqual(self.packaging(data), {ID.parent: ALONE, ID.child: BOTH})
         refused = self.tree(OWN, OWN, statements=[(OWN, USE_CASE.canIncludeParts, Literal(False)),
                                                   (OWN, USE_CASE.defaultPackaging, BOTH)])
-        self.assertEqual(self.packaging(refused), {EX.parent: ALONE, EX.child: ALONE})
+        self.assertEqual(self.packaging(refused), {ID.parent: ALONE, ID.child: ALONE})
 
     def test_the_packaging_follows_the_statement_then_the_default(self):
         for parent, (includes, _) in BUILT_IN.items():
@@ -195,11 +196,11 @@ class UseCasePackagingTests(unittest.TestCase):
                         data = self.tree(built_in(parent), built_in(child), stated)
                         expected = (stated or default) if includes else ALONE
                         self.assertEqual(self.packaging(data),
-                                         {EX.parent: ALONE, EX.child: expected})
+                                         {ID.parent: ALONE, ID.child: expected})
 
     def test_the_values_are_single_and_of_the_right_kind(self):
         for subject, predicate, shape, wrong in (
-            (EX.child, USE_CASE.packaging, USE_CASE.UseCaseValidPackagingShape,
+            (ID.child, USE_CASE.packaging, USE_CASE.UseCaseValidPackagingShape,
              ((Literal("alone"),), (BNode(),), (EX.Alone,), (USE_CASE.Packaging,), (ALONE, BOTH))),
             (OWN, USE_CASE.defaultPackaging, USE_CASE.UseCaseStereoTypeValidDefaultPackagingShape,
              ((Literal("alone"),), (BNode(),), (EX.Alone,), (USE_CASE.Packaging,), (ALONE, ONLY))),
@@ -232,16 +233,16 @@ class UseCasePackagingTests(unittest.TestCase):
     def test_documented_tree(self):
         self.assertEqual(self.failures(self.example), set())
         self.assertEqual({self.example.value(node, USE_CASE.packaging) for node in (
-            EX.creditCheck, EX.affordabilityRules, EX.fraudScreening)}, {ONLY, BOTH, ALONE})
+            ID.creditCheck, ID.affordabilityRules, ID.fraudScreening)}, {ONLY, BOTH, ALONE})
         self.assertEqual(self.packaging(self.example), {
-            EX.lending: ALONE, EX.loanApproval: ALONE, EX.creditCheck: ONLY,
-            EX.affordabilityRules: BOTH, EX.fraudScreening: ALONE, EX.deviceCheck: ONLY})
+            ID.lending: ALONE, ID.loanApproval: ALONE, ID.creditCheck: ONLY,
+            ID.affordabilityRules: BOTH, ID.fraudScreening: ALONE, ID.deviceCheck: ONLY})
         misplaced = Graph()
         misplaced += self.example
-        misplaced.set((EX.creditCheck, USE_CASE.partOf, EX.lending))
+        misplaced.set((ID.creditCheck, USE_CASE.partOf, ID.lending))
         self.assertEqual(self.failures(misplaced),
-                         {(EX.creditCheck, USE_CASE.UseCaseIncludedPartShape)})
-        self.assertEqual(self.packaging(misplaced)[EX.creditCheck], ALONE)
+                         {(ID.creditCheck, USE_CASE.UseCaseIncludedPartShape)})
+        self.assertEqual(self.packaging(misplaced)[ID.creditCheck], ALONE)
 
     def test_the_guides_and_the_catalog_name_the_terms(self):
         for path in ("README.md", "docs/ontologies.md", "docs/use-case-stereotypes.md"):

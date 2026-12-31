@@ -338,7 +338,9 @@ use-case:packaging annotation:markdownDescription """
 State it on the use case, next to its `partOf`:
 
 ```turtle
-ex:affordabilityRules use-case:partOf ex:loanApproval ;
+# Affordability Rules is part of Loan Approval.
+<urn:uuid:01942b6e-7c1a-7ed1-8eca-ea9b3629718d>
+    use-case:partOf <urn:uuid:01942b6e-7c1a-740d-8508-b33bd0a9425b> ;
     use-case:packaging use-case:PackagingWithParentAndAlone .
 ```
 

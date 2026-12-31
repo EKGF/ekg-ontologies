@@ -72,33 +72,38 @@ the three ways:
 
 ```turtle
 @prefix use-case: <https://ekgf.org/ontology/use-case#> .
-@prefix ex: <https://example.test/> .
 
-ex:lending a use-case:UseCase ;
+# Lending
+<urn:uuid:01942b6e-7c1a-733e-8c8d-9d589c9ec5ec> a use-case:UseCase ;
     use-case:hasStereoType use-case:UseCaseStereoTypeBusinessCapability .
 
-ex:loanApproval a use-case:UseCase ;
+# Loan Approval
+<urn:uuid:01942b6e-7c1a-740d-8508-b33bd0a9425b> a use-case:UseCase ;
     use-case:hasStereoType use-case:UseCaseStereoTypeUseCase ;
-    use-case:partOf ex:lending .
+    use-case:partOf <urn:uuid:01942b6e-7c1a-733e-8c8d-9d589c9ec5ec> .   # Lending
 
-ex:creditCheck a use-case:UseCase ;
+# Credit Check
+<urn:uuid:01942b6e-7c1a-70af-8f7c-fe52bdb7f370> a use-case:UseCase ;
     use-case:hasStereoType use-case:UseCaseStereoTypeUseCase ;
-    use-case:partOf ex:loanApproval ;
+    use-case:partOf <urn:uuid:01942b6e-7c1a-740d-8508-b33bd0a9425b> ;   # Loan Approval
     use-case:packaging use-case:PackagingWithParentOnly .
 
-ex:affordabilityRules a use-case:UseCase ;
+# Affordability Rules
+<urn:uuid:01942b6e-7c1a-7ed1-8eca-ea9b3629718d> a use-case:UseCase ;
     use-case:hasStereoType use-case:UseCaseStereoTypeUseCase ;
-    use-case:partOf ex:loanApproval ;
+    use-case:partOf <urn:uuid:01942b6e-7c1a-740d-8508-b33bd0a9425b> ;   # Loan Approval
     use-case:packaging use-case:PackagingWithParentAndAlone .
 
-ex:fraudScreening a use-case:UseCase ;
+# Fraud Screening
+<urn:uuid:01942b6e-7c1a-718c-851c-12973501fcca> a use-case:UseCase ;
     use-case:hasStereoType use-case:UseCaseStereoTypeUseCase ;
-    use-case:partOf ex:loanApproval ;
+    use-case:partOf <urn:uuid:01942b6e-7c1a-740d-8508-b33bd0a9425b> ;   # Loan Approval
     use-case:packaging use-case:PackagingAlone .
 
-ex:deviceCheck a use-case:UseCase ;
+# Device Check
+<urn:uuid:01942b6e-7c1a-7d21-80cc-be26eed7578a> a use-case:UseCase ;
     use-case:hasStereoType use-case:UseCaseStereoTypeUseCase ;
-    use-case:partOf ex:fraudScreening .
+    use-case:partOf <urn:uuid:01942b6e-7c1a-718c-851c-12973501fcca> .   # Fraud Screening
 ```
 
 | Use case | Packaging | Because |
