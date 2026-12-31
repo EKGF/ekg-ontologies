@@ -141,6 +141,15 @@ class GovernanceRegistryTests(unittest.TestCase):
             len(set(self.authorities.objects(topquadrant, ARTGOV.authorityHost))), 2
         )
 
+    def test_no_two_authorities_have_the_same_base_iri(self):
+        bases = [str(base) for base in self.authorities.objects(None, ARTGOV.baseIri)]
+        self.assertEqual(len(bases), len(set(bases)))
+
+    def test_every_governing_authority_is_registered(self):
+        registered = set(self.authorities.subjects(RDF.type, ARTGOV.Authority))
+        governors = set(turtle("dataset/well-known-families.ttl").objects(None, ARTGOV.governedBy))
+        self.assertLessEqual(governors, registered)
+
     def test_commons_imports_supply_the_organization_and_role_model(self):
         imports = set(self.ontology.objects(URIRef(str(ARTGOV)), OWL.imports))
         self.assertTrue(

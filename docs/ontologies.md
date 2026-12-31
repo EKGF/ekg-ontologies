@@ -203,7 +203,12 @@ the ontology IRI without `#`; its declared term namespace retains `#`.
 
 ## Data products
 
-The Data Product Ontology (DPROD) is maintained separately in
-[EKGF/dprod](https://github.com/EKGF/dprod), with namespace
-`https://www.omg.org/spec/DPROD/dprod/` and prefix `dprod`. Load it from
-that repository when using data product terms.
+The Data Product Ontology (DPROD) is maintained separately. It exists as
+two ontologies, whose terms have different IRIs:
+
+| Version | Namespace | Load it from |
+| ------- | --------- | ------------ |
+| 1.0 beta 2, [published by the OMG](https://www.omg.org/spec/DPROD/) | `https://www.omg.org/spec/DPROD/` | [EKGF/omg-dprod](https://github.com/EKGF/omg-dprod) |
+| The next version, in development at the EKGF | `https://ekgf.org/dprod/spec/develop/` | [EKGF/dprod](https://github.com/EKGF/dprod) |
+
+The ontologies here use the version of the OMG, with prefix `dprod`.

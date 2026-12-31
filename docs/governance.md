@@ -54,6 +54,14 @@ A shared host, especially a namespace service such as PURL, does
 not establish that all artifacts there have the same governing
 authority.
 
+Who governs an artifact is stated with `ekg-artgov:governedBy`, on the
+artifact, its reference or its family. Only when none of these says so,
+compare the artifact's IRI with the base IRIs. The authority with the
+longest base IRI that the artifact's IRI starts with is the likely one.
+Do not take every match: an authority can have a base IRI below that of
+another, for a vocabulary that it maintains at the other's address. If
+different authorities have equally long matches, the question stays open.
+
 The authority UUIDs replace the former host-derived UUIDs. Consumers
 must load the registered identifiers and updated references instead
 of computing identities from hosts.

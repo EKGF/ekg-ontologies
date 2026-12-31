@@ -6,7 +6,7 @@ from rdflib import Graph, Literal, RDF, URIRef
 from rdflib.namespace import XSD
 
 from scripts.recognize_family import RecognitionError, recognize_family
-from test_governance_registry import ARTGOV, EX, reason, turtle
+from test_governance_registry import ANNOTATION, ARTGOV, EX, reason, turtle
 
 
 EKGF = URIRef("urn:uuid:c0eda36a-f42a-4fa3-aea9-c7a5543207eb")
@@ -183,6 +183,33 @@ class FamilyRecognitionTests(unittest.TestCase):
             families = recognize_family(data, iri).families
             self.assertEqual([str(value) for family in families
                               for value in data.objects(family, ARTGOV.familyAcronym)], [acronym])
+
+    def test_the_published_and_the_draft_dprod_are_different_families(self):
+        data = turtle("dataset/well-known-families.ttl")
+        authorities = turtle("dataset/well-known-authorities.ttl")
+        for iri, acronym, authority in (
+                ("https://www.omg.org/spec/DPROD/", "DPROD", "omg"),
+                ("https://www.omg.org/spec/DPROD/shapes/", "DPROD", "omg"),
+                ("https://ekgf.org/dprod/spec/develop/", "DPROD-DEV", "ekgf"),
+                ("https://ekgf.org/dprod/spec/develop/contracts/shapes/", "DPROD-DEV", "ekgf")):
+            with self.subTest(iri=iri):
+                (family,) = recognize_family(data, iri).families
+                self.assertEqual(str(data.value(family, ARTGOV.familyAcronym)), acronym)
+                (governor,) = data.objects(family, ARTGOV.governedBy)
+                self.assertEqual(str(authorities.value(governor, ANNOTATION.slug)), authority)
+
+    def test_the_gleif_ontologies_are_one_family(self):
+        data = turtle("dataset/well-known-families.ttl")
+        for name in ("Base", "EntityLegalForm", "Geocoding", "L1", "L2",
+                     "RegistrationAuthority", "ReportingException"):
+            with self.subTest(name=name):
+                (family,) = recognize_family(data, f"https://www.gleif.org/ontology/{name}/").families
+                self.assertEqual(str(data.value(family, ARTGOV.familyAcronym)), "GLEIF")
+
+    def test_w3c_vocabularies_have_no_family(self):
+        data = turtle("dataset/well-known-families.ttl")
+        for iri in ("http://www.w3.org/ns/dcat#", "http://www.w3.org/ns/adms"):
+            self.assertEqual(recognize_family(data, iri).basis, "unmatched")
 
     def test_every_family_with_a_repository_is_pinned_to_one_commit(self):
         data = turtle("dataset/well-known-families.ttl")
