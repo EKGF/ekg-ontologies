@@ -319,3 +319,29 @@ reports it. The
 has examples, all exceptions that are reported, and a query that creates the missing
 involvements.
 """@en .
+
+#################################################################
+#    EKGID
+#################################################################
+
+<https://ekgf.org/ontology/persona#PersonaEkgidShape> a sh:NodeShape ;
+    sh:targetClass <https://ekgf.org/ontology/persona#Persona> ;
+    sh:nodeKind sh:IRI ;
+    sh:pattern "^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" ;
+    sh:message "A persona must be identified by an EKGID: a UUID URN of version 7 in lower case, such as urn:uuid:01942b6e-7c1a-7f3e-9b52-4d8e6a10c3f7."@en ;
+    rdfs:label "Persona EKGID Shape"@en ;
+    rdfs:comment "A persona must be identified by an EKGID: a UUID URN of version 7, written in lower case. Any other identifier is refused, also a UUID of another version, a web address and a blank node."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/persona#> ;
+    annotation:markdownDescription """
+The EKGID is the subject of the persona in RDF. It says which persona is meant, and
+it never changes. Titles, slugs and publishers can all change.
+
+```turtle
+<urn:uuid:01942b6e-7c1a-7f3e-9b52-4d8e6a10c3f7> a <https://ekgf.org/ontology/persona#Persona> .
+```
+
+Only a UUID of version 7 is valid, in lower case. Create it once and keep it in the
+source file. The shape checks the form of the identifier. It cannot see that two
+files use the same EKGID for different things. See the
+[guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/ekgid.md).
+"""@en .

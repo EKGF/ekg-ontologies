@@ -8,6 +8,7 @@ from pyshacl import validate
 from rdflib import BNode, Graph, Literal, Namespace, RDF, RDFS, URIRef
 from rdflib.namespace import OWL
 
+from ekgid import ID
 from test_governance_registry import ERROR, EX, ROOT, turtle
 
 
@@ -33,7 +34,7 @@ class OutcomeContributionTests(unittest.TestCase):
 
     def data(self, statements=""):
         """A story in a use case, and two outcomes, completed with these statements."""
-        return Graph().parse(format="turtle", data=f"""
+        text = f"""
             @prefix outcome: <{OUTCOME}> .
             @prefix story: <{STORY}> .
             @prefix use-case: <{USE_CASE}> .
@@ -44,7 +45,10 @@ class OutcomeContributionTests(unittest.TestCase):
             ex:trust a outcome:Outcome .
             ex:story a story:Story ; story:partOfUseCase ex:useCase .
             {statements}
-        """)
+        """
+        text = re.sub(r"\bex:(useCase|efficiency|trust|story|other|parent|root|sibling)\b",
+                      lambda name: f"<{ID[name[1]]}>", text)
+        return Graph().parse(format="turtle", data=text)
 
     def results(self, data, inference="rdfs"):
         """The severity and the shape of each result, and the whole report as text."""
@@ -190,24 +194,24 @@ class OutcomeContributionTests(unittest.TestCase):
             ex:story story:outcomeContribution [ outcome:targetOutcome ex:efficiency ] ,
                 ex:contribution .
             ex:contribution outcome:targetOutcome ex:trust ."""))
-        self.assertEqual(set(graph.objects(EX.story, STORY.contributesTo)),
-                         {EX.efficiency, EX.trust})
+        self.assertEqual(set(graph.objects(ID.story, STORY.contributesTo)),
+                         {ID.efficiency, ID.trust})
         self.assertIn((EX.contribution, RDF.type, OUTCOME.OutcomeContribution), graph)
         self.assertEqual(list(graph.subjects(RDF.type, OUTCOME.OutcomeRelationship)), [])
-        self.assertNotIn((EX.efficiency, OWL.sameAs, EX.trust), graph)
+        self.assertNotIn((ID.efficiency, OWL.sameAs, ID.trust), graph)
         self.assertFalse(list(graph.objects(None, ERROR)))
 
     def test_reasoning_invents_no_contribution_for_the_short_form(self):
         graph = self.reason(self.data("ex:story story:contributesTo ex:efficiency ."))
         self.assertEqual(list(graph.subjects(RDF.type, OUTCOME.OutcomeContribution)), [])
-        self.assertEqual(list(graph.objects(EX.story, STORY.outcomeContribution)), [])
+        self.assertEqual(list(graph.objects(ID.story, STORY.outcomeContribution)), [])
 
     def test_a_use_case_contribution_is_an_outcome_contribution(self):
         graph = self.reason(self.data(f"""<{RELATIONSHIP}> outcome:useCase ex:useCase ;
             outcome:targetOutcome ex:efficiency ."""))
         for kind in (OUTCOME.OutcomeRelationship, OUTCOME.OutcomeContribution):
             self.assertIn((RELATIONSHIP, RDF.type, kind), graph)
-        self.assertIn((EX.useCase, OUTCOME.hasOutcome, EX.efficiency), graph)
+        self.assertIn((ID.useCase, OUTCOME.hasOutcome, ID.efficiency), graph)
 
     def test_owl_reports_a_contribution_shared_by_distinct_stories(self):
         graph = self.reason(self.data("""ex:story story:outcomeContribution ex:contribution ;
@@ -264,7 +268,7 @@ class OutcomeContributionTests(unittest.TestCase):
     def test_an_outcome_from_elsewhere_is_a_warning(self):
         self.assert_reported(self.TREE + self.ELSEWHERE + """
             ex:root outcome:hasOutcome ex:trust .""",
-            f"contributes to {EX.efficiency}", SH.Warning)
+            f"contributes to {ID.efficiency}", SH.Warning)
 
     def test_outcomes_are_not_checked_without_the_data_of_the_use_cases(self):
         stated = "ex:useCase outcome:hasOutcome ex:trust ."
@@ -305,9 +309,9 @@ class OutcomeContributionTests(unittest.TestCase):
         severities, text = self.results(data)
         self.assertEqual(severities, [], text)
         expected = {
-            (EX.seeCustomer, EX.operationalEfficiency, "we spend less time on manual reviews"),
-            (EX.seeCustomer, EX.customerTrust, None),
-            (EX.recordDecision, EX.operationalEfficiency, None),
+            (ID.seeCustomer, ID.operationalEfficiency, "we spend less time on manual reviews"),
+            (ID.seeCustomer, ID.customerTrust, None),
+            (ID.recordDecision, ID.operationalEfficiency, None),
         }
         for graph in (data, self.reason(data)):
             rows = [(row.story, row.outcome, row.soThat and str(row.soThat))

@@ -92,26 +92,26 @@ input, so its effective application values are false.
 @prefix sparql: <https://ekgf.org/ontology/story-impl-sparql#> .
 @prefix use-case: <https://ekgf.org/ontology/use-case#> .
 
-ex:customerManagement a use-case:UseCase ;
+<urn:uuid:01942b6e-7c1a-7427-8209-53c4bd42cacc> a use-case:UseCase ;  # Customer management
     rdfs:label "Customer management"@en .
 
-ex:findCustomer a story:Story ;
-    story:partOfUseCase ex:customerManagement ;
+<urn:uuid:01942b6e-7c1a-7c7a-891d-f946a8bc1f3c> a story:Story ;  # Find customer
+    story:partOfUseCase <urn:uuid:01942b6e-7c1a-7427-8209-53c4bd42cacc> ;  # Customer management
     story:input [
-        data-element:dataElement ex:customerIdentifier ;
+        data-element:dataElement <urn:uuid:01942b6e-7c1a-7536-8633-cf094bdebe7c> ;  # Customer identifier
         story:isMandatory true
     ] , [
-        data-element:dataElement ex:tenantIdentifier ;
+        data-element:dataElement <urn:uuid:01942b6e-7c1a-7156-8a60-936d96d29673> ;  # Tenant identifier
         story:isMandatory true ;
         story:isServerProvided true
     ] ;
-    story:output [ data-element:dataElement ex:customer ] ;
-    story:dependent [ data-element:dataElement ex:activeCustomer ] ;
+    story:output [ data-element:dataElement <urn:uuid:01942b6e-7c1a-72a1-8595-ff7c2c9da120> ] ;  # Customer
+    story:dependent [ data-element:dataElement <urn:uuid:01942b6e-7c1a-7185-8087-1e731d453951> ] ;  # Active customer
     story:implementedBy ex:findCustomerSPARQL .
 
-ex:updateCustomer a story:Story ;
-    story:partOfUseCase ex:customerManagement ;
-    story:input [ data-element:dataElement ex:customerIdentifier ] ;
+<urn:uuid:01942b6e-7c1a-7b46-8369-897582076d3b> a story:Story ;  # Update customer
+    story:partOfUseCase <urn:uuid:01942b6e-7c1a-7427-8209-53c4bd42cacc> ;  # Customer management
+    story:input [ data-element:dataElement <urn:uuid:01942b6e-7c1a-7536-8633-cf094bdebe7c> ] ;  # Customer identifier
     story:implementedBy ex:updateCustomerSPARQL .
 
 ex:findCustomerSPARQL
@@ -136,11 +136,11 @@ ex:dollarTemplateLanguage a data-element:TemplateLanguage ;
 ex:exampleRenderer a sparql:TemplateRenderer ;
     sparql:supportsTemplateLanguage ex:dollarTemplateLanguage .
 
-ex:customerIdentifier a data-element:DataElement ;
+<urn:uuid:01942b6e-7c1a-7536-8633-cf094bdebe7c> a data-element:DataElement ;  # Customer identifier
     data-element:manifestation ex:customerIdentifierTemplateParameter .
-ex:tenantIdentifier a data-element:DataElement .
-ex:customer a data-element:DataElement .
-ex:activeCustomer a data-element:DataElement .
+<urn:uuid:01942b6e-7c1a-7156-8a60-936d96d29673> a data-element:DataElement .  # Tenant identifier
+<urn:uuid:01942b6e-7c1a-72a1-8595-ff7c2c9da120> a data-element:DataElement .  # Customer
+<urn:uuid:01942b6e-7c1a-7185-8087-1e731d453951> a data-element:DataElement .  # Active customer
 
 ex:customerIdentifierTemplateParameter a data-element:TemplateParameterManifestation ;
     data-element:templateLanguage ex:dollarTemplateLanguage ;

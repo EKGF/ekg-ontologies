@@ -303,3 +303,36 @@
     artgov:renamedTo <https://ekgf.org/ontology/data-element#ownsDataElementSet> .
 <https://ekgf.org/ontology/use-case#usesConcept>
     artgov:retirementNote "Follow https://ekgf.org/ontology/data-element#usedInUseCase backwards."@en .
+
+# ── built-in outcomes: identified by an EKGID ───────────────
+
+<https://ekgf.org/ontology/outcome#ThemeAccountability>
+    artgov:renamedTo <urn:uuid:01a2cd7b-97f8-7230-9ec0-0ab2e173ade1> .
+<https://ekgf.org/ontology/outcome#ThemeComposableBusiness>
+    artgov:renamedTo <urn:uuid:01a2cd7b-97f8-7574-824f-0e3689eac3ed> .
+<https://ekgf.org/ontology/outcome#ThemeContextualTruth>
+    artgov:renamedTo <urn:uuid:01a2cd7b-97f8-7e89-9098-18eea79ee0d2> .
+<https://ekgf.org/ontology/outcome#ThemeDigitalAssets>
+    artgov:renamedTo <urn:uuid:01a2cd7b-97f8-71d4-9339-668ed4552d04> .
+<https://ekgf.org/ontology/outcome#ThemeEnvironmentalSustainability>
+    artgov:renamedTo <urn:uuid:01a2cd7b-97f8-78db-950a-80692cf907ef> .
+<https://ekgf.org/ontology/outcome#ThemeFairness>
+    artgov:renamedTo <urn:uuid:01a2cd7b-97f8-72c6-9b66-ed8e48f25d23> .
+<https://ekgf.org/ontology/outcome#ThemeManageProfitability>
+    artgov:renamedTo <urn:uuid:01a2cd7b-97f8-726a-8b7c-5170ee9b6267> .
+<https://ekgf.org/ontology/outcome#ThemeManageRiskAndCompliance>
+    artgov:renamedTo <urn:uuid:01a2cd7b-97f8-77a0-b6c3-19b5c93df37d> .
+<https://ekgf.org/ontology/outcome#ThemeOpenness>
+    artgov:renamedTo <urn:uuid:01a2cd7b-97f8-7e50-b59e-2bea8761789c> .
+<https://ekgf.org/ontology/outcome#ThemePowerOfAbstraction>
+    artgov:renamedTo <urn:uuid:01a2cd7b-97f8-7b88-8268-74816e72e625> .
+<https://ekgf.org/ontology/outcome#ThemeResilience>
+    artgov:renamedTo <urn:uuid:01a2cd7b-97f8-7355-a20a-5aa169ba83a7> .
+<https://ekgf.org/ontology/outcome#ThemeReusability>
+    artgov:renamedTo <urn:uuid:01a2cd7b-97f8-7713-aac1-35a7f53f78fb> .
+<https://ekgf.org/ontology/outcome#ThemeSustainability>
+    artgov:renamedTo <urn:uuid:01a2cd7b-97f8-74d8-8d82-66d2ac10c193> .
+<https://ekgf.org/ontology/outcome#ThemeTransparency>
+    artgov:renamedTo <urn:uuid:01a2cd7b-97f8-7c6e-ac6e-5243b1ddcf3a> .
+<https://ekgf.org/ontology/outcome#UnknownOutcome>
+    artgov:renamedTo <urn:uuid:01a2cd7b-97f8-777b-9b02-449f48ca8805> .

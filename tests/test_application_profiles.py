@@ -8,6 +8,7 @@ from pyshacl import validate
 from rdflib import Graph, Namespace, RDF, RDFS
 from rdflib.namespace import DCTERMS, OWL, PROF
 
+from ekgid import ID
 from test_governance_registry import ARTGOV, ERROR, EX, ROOT, turtle
 
 
@@ -29,7 +30,7 @@ class ApplicationProfileTests(unittest.TestCase):
 
     def data(self, statements=""):
         """Two profiles, and four use cases below each other: root, area, child and leaf."""
-        return Graph().parse(format="turtle", data=f"""
+        text = f"""
             @prefix artgov: <{ARTGOV}> .
             @prefix dcterms: <{DCTERMS}> .
             @prefix prof: <{PROF}> .
@@ -43,7 +44,9 @@ class ApplicationProfileTests(unittest.TestCase):
             ex:leaf a use-case:UseCase ; use-case:partOf ex:child .
             ex:other a use-case:UseCase ; use-case:partOf ex:root .
             {statements}
-        """)
+        """
+        text = re.sub(r"\bex:(root|area|child|leaf|other|second)\b", lambda name: f"<{ID[name[1]]}>", text)
+        return Graph().parse(format="turtle", data=text)
 
     def failures(self, data, inference="none"):
         """The focus node and the shape of each result."""
@@ -57,7 +60,7 @@ class ApplicationProfileTests(unittest.TestCase):
             with self.subTest(inference=inference):
                 self.assertEqual(self.failures(data, inference), set())
 
-    def assert_reported(self, statements, node=EX.area):
+    def assert_reported(self, statements, node=ID.area):
         found = self.failures(self.data(statements))
         self.assertEqual({focus for focus, _ in found}, {node}, found)
         self.assertEqual(len(found), 1, found)
@@ -81,7 +84,7 @@ class ApplicationProfileTests(unittest.TestCase):
 
     def test_the_link_does_not_claim_that_the_use_case_conforms(self):
         graph = self.reason(self.data("ex:area artgov:applicationProfile ex:catalog ."))
-        self.assertEqual(list(graph.objects(EX.area, DCTERMS.conformsTo)), [])
+        self.assertEqual(list(graph.objects(ID.area, DCTERMS.conformsTo)), [])
         self.assertEqual(list(graph.objects(EX.catalog, USE_CASE.attachedTo)), [])
 
     # Valid data
@@ -121,24 +124,24 @@ class ApplicationProfileTests(unittest.TestCase):
         data = self.data("""ex:area artgov:applicationProfile ex:catalog .
             ex:child artgov:applicationProfile ex:privacy .""")
         self.assertEqual(self.applicable(data), {
-            (EX.area, EX.catalog, EX.area),
-            (EX.child, EX.catalog, EX.area),
-            (EX.leaf, EX.catalog, EX.area),
-            (EX.child, EX.privacy, EX.child),
-            (EX.leaf, EX.privacy, EX.child),
+            (ID.area, EX.catalog, ID.area),
+            (ID.child, EX.catalog, ID.area),
+            (ID.leaf, EX.catalog, ID.area),
+            (ID.child, EX.privacy, ID.child),
+            (ID.leaf, EX.privacy, ID.child),
         })
 
     def test_a_repeated_profile_names_every_use_case_that_states_it(self):
         data = self.data("""ex:root artgov:applicationProfile ex:catalog .
             ex:child artgov:applicationProfile ex:catalog .""")
-        self.assertEqual({source for case, _, source in self.applicable(data) if case == EX.leaf},
-                         {EX.root, EX.child})
+        self.assertEqual({source for case, _, source in self.applicable(data) if case == ID.leaf},
+                         {ID.root, ID.child})
 
     def test_being_used_in_a_use_case_does_not_pass_on_its_profiles(self):
         data = self.data("""ex:other artgov:applicationProfile ex:catalog .
             ex:leaf use-case:usedIn ex:other .""")
         for graph in (data, self.reason(data)):
-            self.assertEqual(self.applicable(graph), {(EX.other, EX.catalog, EX.other)})
+            self.assertEqual(self.applicable(graph), {(ID.other, EX.catalog, ID.other)})
 
     def test_reasoning_adds_no_statement_that_hides_the_source(self):
         data = self.data("""ex:root artgov:applicationProfile ex:catalog .
@@ -152,21 +155,21 @@ class ApplicationProfileTests(unittest.TestCase):
         data = self.data("""ex:second a use-case:UseCase ; artgov:applicationProfile ex:privacy .
             ex:child use-case:partOf ex:second .
             ex:area artgov:applicationProfile ex:catalog .""")
-        self.assertEqual(self.failures(data), {(EX.child, USE_CASE.UseCaseSingleParentShape)})
+        self.assertEqual(self.failures(data), {(ID.child, USE_CASE.UseCaseSingleParentShape)})
         for graph in (data, self.reason(data)):
-            for case in (EX.child, EX.leaf):
+            for case in (ID.child, ID.leaf):
                 self.assertEqual({row[1:] for row in self.applicable(graph) if row[0] == case},
-                                 {(EX.catalog, EX.area), (EX.privacy, EX.second)})
+                                 {(EX.catalog, ID.area), (EX.privacy, ID.second)})
 
     def test_a_cycle_is_reported_and_the_query_still_ends(self):
         data = self.data("""ex:root use-case:partOf ex:child .
             ex:area artgov:applicationProfile ex:catalog .""")
-        cycle = {EX.root, EX.area, EX.child}
+        cycle = {ID.root, ID.area, ID.child}
         self.assertEqual(self.failures(data),
                          {(case, USE_CASE.UseCaseAcyclicShape) for case in cycle})
         for graph in (data, self.reason(data)):
             self.assertEqual(self.applicable(graph), {
-                (case, EX.catalog, EX.area) for case in cycle | {EX.leaf, EX.other}})
+                (case, EX.catalog, ID.area) for case in cycle | {ID.leaf, ID.other}})
 
     # Documentation
 

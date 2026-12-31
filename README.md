@@ -60,6 +60,8 @@ the OMG has published is in
   classifications, independent of implementation technology.
 - [Naming predicates](docs/naming.md): when to use `is`, and how the use case
   links got their names.
+- [EKGID](docs/ekgid.md): the identifier of a use case, persona, story, outcome
+  and data element, and why it is a UUID of version 7.
 - [Attaching your own things to use cases](docs/attaching-to-use-cases.md):
   how a project, business process or product links to a use case.
 - [Limits on use case stereotypes](docs/use-case-stereotypes.md): which kinds of

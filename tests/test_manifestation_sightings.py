@@ -9,6 +9,7 @@ from owlrl import DeductiveClosure, OWLRL_Semantics
 from pyshacl import validate
 from rdflib import BNode, Graph, Literal, Namespace, OWL, RDF, RDFS, URIRef
 
+from ekgid import ID
 from story_data import in_use_case
 
 
@@ -83,16 +84,16 @@ class SightingSourceTests(unittest.TestCase):
         for kind in (DATA_ELEMENT.ManifestationOccurrence, DATA_ELEMENT.DataElement,
                      DATA_ELEMENT.SPARQLVariableManifestation, DATA_ELEMENT.StatementPosition):
             with self.subTest(kind=kind):
-                data = self.sighting(artifacts=(EX.artifact,))
-                data.add((EX.artifact, RDF.type, kind))
+                data = self.sighting(artifacts=(ID.artifact,))
+                data.add((ID.artifact, RDF.type, kind))
                 self.assert_valid(data, False)
 
     def test_found_in_cannot_be_asserted_on_a_data_element_or_manifestation(self):
         for kind in (DATA_ELEMENT.DataElement, DATA_ELEMENT.BusinessTerm):
             with self.subTest(kind=kind):
                 data = Graph()
-                data.add((EX.thing, RDF.type, kind))
-                data.add((EX.thing, DATA_ELEMENT.foundIn, EX.dataset))
+                data.add((ID.thing, RDF.type, kind))
+                data.add((ID.thing, DATA_ELEMENT.foundIn, EX.dataset))
                 self.assert_valid(data, False)
 
     def test_built_in_positions_are_distinct_documented_individuals(self):
@@ -156,10 +157,10 @@ class SightingSourceTests(unittest.TestCase):
         self.assert_valid(data, inference="none")
 
     def test_a_data_element_cannot_double_as_a_position(self):
-        data = self.sighting(positions=(EX.data_element,))
-        data.add((EX.data_element, RDF.type, DATA_ELEMENT.DataElement))
-        data.add((EX.data_element, RDFS.label, Literal("Data element", lang="en")))
-        data.add((EX.data_element, RDFS.comment, Literal("A meaning.", lang="en")))
+        data = self.sighting(positions=(ID.data_element,))
+        data.add((ID.data_element, RDF.type, DATA_ELEMENT.DataElement))
+        data.add((ID.data_element, RDFS.label, Literal("Data element", lang="en")))
+        data.add((ID.data_element, RDFS.comment, Literal("A meaning.", lang="en")))
         self.assert_valid(data, False)
 
     def test_new_terms_and_validators_are_documented_and_registered(self):
@@ -215,7 +216,7 @@ class UndeclaredDataElementUsageTests(unittest.TestCase):
         self.assertEqual(violations, [], text)
         return sorted((focus, value, message) for focus, value, _, message in rows)
 
-    def implemented_story(self, data=None, story=EX.story, implementation=EX.implementation,
+    def implemented_story(self, data=None, story=ID.story, implementation=EX.implementation,
               declared=()):
         data = Graph() if data is None else data
         data.add((story, RDF.type, STORY.Story))
@@ -252,79 +253,79 @@ class UndeclaredDataElementUsageTests(unittest.TestCase):
 
     def test_the_story_ontology_alone_supplies_the_position_mappings(self):
         data = self.implemented_story()
-        self.sight(data, EX.category, (DATA_ELEMENT.ParameterPosition,))
+        self.sight(data, ID.category, (DATA_ELEMENT.ParameterPosition,))
         self.assertEqual(len(self.warnings(data, ontology=self.story)), 1)
 
     def test_parameter_evidence_without_an_input_usage_warns(self):
-        data = self.implemented_story(declared=((EX.category, STORY.StoryDependent),))
-        self.sight(data, EX.category, (DATA_ELEMENT.ParameterPosition,))
+        data = self.implemented_story(declared=((ID.category, STORY.StoryDependent),))
+        self.sight(data, ID.category, (DATA_ELEMENT.ParameterPosition,))
         warnings = self.warnings(data)
         self.assertEqual(len(warnings), 1, warnings)
         focus, value, message = warnings[0]
-        self.assertEqual((focus, value), (EX.implementation, EX.category))
+        self.assertEqual((focus, value), (EX.implementation, ID.category))
         self.assertIn("Used, not declared", message)
         self.assertIn(str(STORY.StoryInput), message)
 
     def test_projection_and_graph_template_evidence_expect_output_usages(self):
         for position in (DATA_ELEMENT.ProjectionPosition, DATA_ELEMENT.GraphTemplatePosition):
             with self.subTest(position=position):
-                data = self.implemented_story(declared=((EX.product, STORY.StoryInput),))
-                self.sight(data, EX.product, (position,))
+                data = self.implemented_story(declared=((ID.product, STORY.StoryInput),))
+                self.sight(data, ID.product, (position,))
                 warnings = self.warnings(data)
                 self.assertEqual([(focus, value) for focus, value, _ in warnings],
-                                 [(EX.implementation, EX.product)])
+                                 [(EX.implementation, ID.product)])
                 self.assertIn(str(STORY.StoryOutput), warnings[0][2])
 
     def test_matching_declarations_satisfy_the_evidence(self):
         for position, role in POSITIONS.items():
             with self.subTest(position=position):
-                data = self.implemented_story(declared=((EX.data_element, role),))
-                self.sight(data, EX.data_element, (position,))
+                data = self.implemented_story(declared=((ID.data_element, role),))
+                self.sight(data, ID.data_element, (position,))
                 self.assertEqual(self.warnings(data), [])
 
     def test_general_usage_link_with_explicit_role_satisfies_the_evidence(self):
         data = self.implemented_story()
-        data.add((EX.story, STORY.dataElementUsage, EX.usage))
+        data.add((ID.story, STORY.dataElementUsage, EX.usage))
         data.add((EX.usage, RDF.type, STORY.StoryInput))
-        data.add((EX.usage, DATA_ELEMENT.dataElement, EX.category))
-        self.sight(data, EX.category, (DATA_ELEMENT.ParameterPosition,))
+        data.add((EX.usage, DATA_ELEMENT.dataElement, ID.category))
+        self.sight(data, ID.category, (DATA_ELEMENT.ParameterPosition,))
         self.assertEqual(self.warnings(data), [])
         self.assertEqual(self.warnings(data, inference="none"), [])
 
     def test_specialized_link_satisfies_the_evidence_without_inference(self):
-        data = self.implemented_story(declared=((EX.category, STORY.StoryInput),))
-        self.sight(data, EX.category, (DATA_ELEMENT.ParameterPosition,))
+        data = self.implemented_story(declared=((ID.category, STORY.StoryInput),))
+        self.sight(data, ID.category, (DATA_ELEMENT.ParameterPosition,))
         self.assertEqual(self.warnings(data, inference="none"), [])
 
     def test_pattern_only_evidence_expects_some_declared_usage(self):
         data = self.implemented_story()
-        self.sight(data, EX.status, (DATA_ELEMENT.GraphPatternPosition,))
+        self.sight(data, ID.status, (DATA_ELEMENT.GraphPatternPosition,))
         warnings = self.warnings(data)
         self.assertEqual([(focus, value) for focus, value, _ in warnings],
-                         [(EX.implementation, EX.status)])
+                         [(EX.implementation, ID.status)])
         self.assertIn(str(STORY.StoryDependent), warnings[0][2])
         for role in POSITIONS.values():
             with self.subTest(role=role):
-                data = self.implemented_story(declared=((EX.status, role),))
-                self.sight(data, EX.status, (DATA_ELEMENT.GraphPatternPosition,))
+                data = self.implemented_story(declared=((ID.status, role),))
+                self.sight(data, ID.status, (DATA_ELEMENT.GraphPatternPosition,))
                 self.assertEqual(self.warnings(data), [])
 
     def test_input_or_output_evidence_replaces_the_dependent_expectation(self):
         data = self.implemented_story()
-        self.sight(data, EX.category, (DATA_ELEMENT.ParameterPosition,
+        self.sight(data, ID.category, (DATA_ELEMENT.ParameterPosition,
                                        DATA_ELEMENT.GraphPatternPosition))
-        self.sight(data, EX.category, (DATA_ELEMENT.GraphPatternPosition,))
+        self.sight(data, ID.category, (DATA_ELEMENT.GraphPatternPosition,))
         warnings = self.warnings(data)
         self.assertEqual(len(warnings), 1, warnings)
         self.assertIn(str(STORY.StoryInput), warnings[0][2])
-        data = self.implemented_story(declared=((EX.category, STORY.StoryInput),))
-        self.sight(data, EX.category, (DATA_ELEMENT.ParameterPosition,))
-        self.sight(data, EX.category, (DATA_ELEMENT.GraphPatternPosition,))
+        data = self.implemented_story(declared=((ID.category, STORY.StoryInput),))
+        self.sight(data, ID.category, (DATA_ELEMENT.ParameterPosition,))
+        self.sight(data, ID.category, (DATA_ELEMENT.GraphPatternPosition,))
         self.assertEqual(self.warnings(data), [])
 
     def test_one_data_element_can_be_expected_as_input_and_output(self):
         data = self.implemented_story()
-        self.sight(data, EX.category, (DATA_ELEMENT.ParameterPosition,
+        self.sight(data, ID.category, (DATA_ELEMENT.ParameterPosition,
                                        DATA_ELEMENT.ProjectionPosition))
         messages = [message for _, _, message in self.warnings(data)]
         self.assertEqual(len(messages), 2, messages)
@@ -334,23 +335,23 @@ class UndeclaredDataElementUsageTests(unittest.TestCase):
     def test_repeated_sightings_report_each_missing_role_once(self):
         data = self.implemented_story()
         for _ in range(3):
-            self.sight(data, EX.category, (DATA_ELEMENT.ParameterPosition,))
+            self.sight(data, ID.category, (DATA_ELEMENT.ParameterPosition,))
         self.assertEqual(len(self.warnings(data)), 1)
 
     def test_evidence_is_scoped_to_each_implementation_and_its_story(self):
-        data = self.implemented_story(declared=((EX.category, STORY.StoryInput),))
-        self.implemented_story(data, story=EX.otherStory, implementation=EX.otherImplementation)
-        self.sight(data, EX.category, (DATA_ELEMENT.ParameterPosition,))
-        self.sight(data, EX.category, (DATA_ELEMENT.GraphPatternPosition,),
+        data = self.implemented_story(declared=((ID.category, STORY.StoryInput),))
+        self.implemented_story(data, story=ID.otherStory, implementation=EX.otherImplementation)
+        self.sight(data, ID.category, (DATA_ELEMENT.ParameterPosition,))
+        self.sight(data, ID.category, (DATA_ELEMENT.GraphPatternPosition,),
                    implementation=EX.otherImplementation)
         warnings = self.warnings(data)
         self.assertEqual([(focus, value) for focus, value, _ in warnings],
-                         [(EX.otherImplementation, EX.category)])
+                         [(EX.otherImplementation, ID.category)])
         self.assertIn(str(STORY.StoryDependent), warnings[0][2])
 
     def test_sightings_outside_story_implementations_are_not_compared(self):
         data = self.implemented_story()
-        dataset_sighting = self.sight(data, EX.category, (DATA_ELEMENT.ParameterPosition,),
+        dataset_sighting = self.sight(data, ID.category, (DATA_ELEMENT.ParameterPosition,),
                                       implementation=EX.dataset)
         data.add((EX.dataset, RDF.type, DATASET.Dataset))
         self.assertEqual(self.warnings(data), [])
@@ -359,7 +360,7 @@ class UndeclaredDataElementUsageTests(unittest.TestCase):
 
     def test_preferred_manifestation_links_count_with_rdfs_inference(self):
         data = self.implemented_story()
-        data.add((EX.category, DATA_ELEMENT.preferredResultColumnManifestation, EX.column))
+        data.add((ID.category, DATA_ELEMENT.preferredResultColumnManifestation, EX.column))
         data.add((EX.sighting, DATA_ELEMENT.occurrenceOf, EX.column))
         data.add((EX.sighting, DATA_ELEMENT.foundIn, EX.implementation))
         data.add((EX.sighting, DATA_ELEMENT.statementPosition, DATA_ELEMENT.ProjectionPosition))
@@ -367,7 +368,7 @@ class UndeclaredDataElementUsageTests(unittest.TestCase):
 
     def test_positions_without_an_expected_role_are_rejected(self):
         data = self.implemented_story()
-        self.sight(data, EX.category, (EX.customPosition,))
+        self.sight(data, ID.category, (EX.customPosition,))
         conforms, rows, text = self.results(data)
         self.assertFalse(conforms)
         self.assertTrue(any(severity == SH.Violation and focus == EX.customPosition
@@ -380,7 +381,7 @@ class UndeclaredDataElementUsageTests(unittest.TestCase):
                       (Literal("input"),)):
             with self.subTest(roles=roles):
                 data = self.implemented_story()
-                self.sight(data, EX.category, (EX.customPosition,))
+                self.sight(data, ID.category, (EX.customPosition,))
                 for role in roles:
                     data.add((EX.customPosition, STORY.expectedUsageRole, role))
                 conforms, rows, text = self.results(data)
@@ -389,7 +390,7 @@ class UndeclaredDataElementUsageTests(unittest.TestCase):
 
     def test_missing_mappings_fail_instead_of_skipping_the_comparison(self):
         data = self.implemented_story()
-        self.sight(data, EX.category, (DATA_ELEMENT.ParameterPosition,))
+        self.sight(data, ID.category, (DATA_ELEMENT.ParameterPosition,))
         conforms, rows, text = self.results(data, ontology=Graph())
         self.assertFalse(conforms)
         self.assertTrue(any(severity == SH.Violation and focus == DATA_ELEMENT.ParameterPosition
@@ -397,11 +398,11 @@ class UndeclaredDataElementUsageTests(unittest.TestCase):
 
     def test_evidence_does_not_create_story_declarations(self):
         data = self.implemented_story()
-        self.sight(data, EX.category, (DATA_ELEMENT.ParameterPosition,))
+        self.sight(data, ID.category, (DATA_ELEMENT.ParameterPosition,))
         graph = self.ontology + data
         DeductiveClosure(OWLRL_Semantics).expand(graph)
         self.assertFalse(list(graph.subjects(RDF.type, STORY.StoryDataElementUsage)))
-        self.assertFalse(list(graph.objects(EX.story, STORY.input)))
+        self.assertFalse(list(graph.objects(ID.story, STORY.input)))
         self.assertFalse(list(graph.objects(None, ERROR)))
 
     def test_new_story_terms_are_documented_and_registered(self):
@@ -443,7 +444,7 @@ class DocumentedSightingsTests(unittest.TestCase):
         result, = results
         self.assertEqual(report.value(result, SH.resultSeverity), SH.Warning)
         self.assertEqual(report.value(result, SH.focusNode), EX.listProductsImplementation)
-        self.assertEqual(report.value(result, SH.value), EX.productCategory)
+        self.assertEqual(report.value(result, SH.value), ID.productCategory)
         self.assertIn(str(STORY.StoryInput), str(report.value(result, SH.resultMessage)))
         conforms, _, _ = validate(
             self.data, shacl_graph=self.story, ont_graph=self.story,

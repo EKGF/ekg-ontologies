@@ -25,22 +25,22 @@ Reviewer plays a story of Loan Approval, and has an involvement in it:
 @prefix use-case: <https://ekgf.org/ontology/use-case#> .
 @prefix ex: <https://example.test/> .
 
-ex:banking a use-case:UseCase .
-ex:lending a use-case:UseCase ;
-    use-case:partOf ex:banking .
-ex:loanApproval a use-case:UseCase ;
-    use-case:partOf ex:lending .
+<urn:uuid:01942b6e-7c1a-768b-8a9b-33ad38d5d458> a use-case:UseCase .  # Banking
+<urn:uuid:01942b6e-7c1a-733e-8c8d-9d589c9ec5ec> a use-case:UseCase ;  # Lending
+    use-case:partOf <urn:uuid:01942b6e-7c1a-768b-8a9b-33ad38d5d458> .  # Banking
+<urn:uuid:01942b6e-7c1a-740d-8508-b33bd0a9425b> a use-case:UseCase ;  # Loan approval
+    use-case:partOf <urn:uuid:01942b6e-7c1a-733e-8c8d-9d589c9ec5ec> .  # Lending
 
-ex:reviewer a persona:Persona ;
-    persona:partOfUseCase ex:lending .
+<urn:uuid:01942b6e-7c1a-72d7-8099-9ae1805e4bce> a persona:Persona ;  # Reviewer
+    persona:partOfUseCase <urn:uuid:01942b6e-7c1a-733e-8c8d-9d589c9ec5ec> .  # Lending
 
-ex:reviewApplication a story:Story ;
-    story:partOfUseCase ex:loanApproval ;
-    story:playedBy ex:reviewer .
+<urn:uuid:01942b6e-7c1a-75f6-8ccd-be30d19b16d8> a story:Story ;  # Review application
+    story:partOfUseCase <urn:uuid:01942b6e-7c1a-740d-8508-b33bd0a9425b> ;  # Loan approval
+    story:playedBy <urn:uuid:01942b6e-7c1a-72d7-8099-9ae1805e4bce> .  # Reviewer
 
 ex:reviewerInLoanApproval a persona:UseCaseInvolvement ;
-    persona:involvedPersona ex:reviewer ;
-    persona:useCase ex:loanApproval .
+    persona:involvedPersona <urn:uuid:01942b6e-7c1a-72d7-8099-9ae1805e4bce> ;  # Reviewer
+    persona:useCase <urn:uuid:01942b6e-7c1a-740d-8508-b33bd0a9425b> .  # Loan approval
 ```
 
 The involvement must have an IRI, not a blank node, because other datasets refer
@@ -57,12 +57,12 @@ because no story explains it:
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix ex: <https://example.test/> .
 
-ex:creditDirector a persona:Persona ;
-    persona:partOfUseCase ex:lending .
+<urn:uuid:01942b6e-7c1a-7710-8aac-6a56ea011afb> a persona:Persona ;  # Credit director
+    persona:partOfUseCase <urn:uuid:01942b6e-7c1a-733e-8c8d-9d589c9ec5ec> .  # Lending
 
 ex:creditDirectorInLoanApproval a persona:UseCaseInvolvement ;
-    persona:involvedPersona ex:creditDirector ;
-    persona:useCase ex:loanApproval ;
+    persona:involvedPersona <urn:uuid:01942b6e-7c1a-7710-8aac-6a56ea011afb> ;  # Credit director
+    persona:useCase <urn:uuid:01942b6e-7c1a-740d-8508-b33bd0a9425b> ;  # Loan approval
     rdfs:comment "Approves loans above the limit when the workflow asks for it."@en .
 ```
 

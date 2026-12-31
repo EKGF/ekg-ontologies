@@ -13,77 +13,77 @@
 # docs/lifecycles.md.
 #
 
-outcome:ThemeAccountability lifecycle:inState <urn:uuid:0d37e0cd-1785-4f1f-a882-7095ff3276b1> .
+<urn:uuid:01a2cd7b-97f8-7230-9ec0-0ab2e173ade1> lifecycle:inState <urn:uuid:0d37e0cd-1785-4f1f-a882-7095ff3276b1> .  # ThemeAccountability
 <urn:uuid:0d37e0cd-1785-4f1f-a882-7095ff3276b1>
     a lifecycle:StateTransition ;
     lifecycle:currentState achievement:Active .
 
-outcome:ThemeComposableBusiness lifecycle:inState <urn:uuid:194125d5-454e-4546-83f9-ce7b30f099e7> .
+<urn:uuid:01a2cd7b-97f8-7574-824f-0e3689eac3ed> lifecycle:inState <urn:uuid:194125d5-454e-4546-83f9-ce7b30f099e7> .  # ThemeComposableBusiness
 <urn:uuid:194125d5-454e-4546-83f9-ce7b30f099e7>
     a lifecycle:StateTransition ;
     lifecycle:currentState achievement:Active .
 
-outcome:ThemeContextualTruth lifecycle:inState <urn:uuid:5ef2157d-8580-4bae-8789-10815ab68190> .
+<urn:uuid:01a2cd7b-97f8-7e89-9098-18eea79ee0d2> lifecycle:inState <urn:uuid:5ef2157d-8580-4bae-8789-10815ab68190> .  # ThemeContextualTruth
 <urn:uuid:5ef2157d-8580-4bae-8789-10815ab68190>
     a lifecycle:StateTransition ;
     lifecycle:currentState achievement:Active .
 
-outcome:ThemeDigitalAssets lifecycle:inState <urn:uuid:cec8c5a6-7a60-4a05-b8bb-33c8d941683c> .
+<urn:uuid:01a2cd7b-97f8-71d4-9339-668ed4552d04> lifecycle:inState <urn:uuid:cec8c5a6-7a60-4a05-b8bb-33c8d941683c> .  # ThemeDigitalAssets
 <urn:uuid:cec8c5a6-7a60-4a05-b8bb-33c8d941683c>
     a lifecycle:StateTransition ;
     lifecycle:currentState achievement:Active .
 
-outcome:ThemeEnvironmentalSustainability lifecycle:inState <urn:uuid:d1888f34-8f0a-465e-9335-f87a336a6d06> .
+<urn:uuid:01a2cd7b-97f8-78db-950a-80692cf907ef> lifecycle:inState <urn:uuid:d1888f34-8f0a-465e-9335-f87a336a6d06> .  # ThemeEnvironmentalSustainability
 <urn:uuid:d1888f34-8f0a-465e-9335-f87a336a6d06>
     a lifecycle:StateTransition ;
     lifecycle:currentState achievement:Active .
 
-outcome:ThemeFairness lifecycle:inState <urn:uuid:245d7dee-bfbe-469e-9a37-72133e755fb2> .
+<urn:uuid:01a2cd7b-97f8-72c6-9b66-ed8e48f25d23> lifecycle:inState <urn:uuid:245d7dee-bfbe-469e-9a37-72133e755fb2> .  # ThemeFairness
 <urn:uuid:245d7dee-bfbe-469e-9a37-72133e755fb2>
     a lifecycle:StateTransition ;
     lifecycle:currentState achievement:Active .
 
-outcome:ThemeManageProfitability lifecycle:inState <urn:uuid:938288e3-0d68-414a-9108-4283b65639be> .
+<urn:uuid:01a2cd7b-97f8-726a-8b7c-5170ee9b6267> lifecycle:inState <urn:uuid:938288e3-0d68-414a-9108-4283b65639be> .  # ThemeManageProfitability
 <urn:uuid:938288e3-0d68-414a-9108-4283b65639be>
     a lifecycle:StateTransition ;
     lifecycle:currentState achievement:Active .
 
-outcome:ThemeManageRiskAndCompliance lifecycle:inState <urn:uuid:f409ebcb-9ca2-4ed6-a284-d4588b002256> .
+<urn:uuid:01a2cd7b-97f8-77a0-b6c3-19b5c93df37d> lifecycle:inState <urn:uuid:f409ebcb-9ca2-4ed6-a284-d4588b002256> .  # ThemeManageRiskAndCompliance
 <urn:uuid:f409ebcb-9ca2-4ed6-a284-d4588b002256>
     a lifecycle:StateTransition ;
     lifecycle:currentState achievement:Active .
 
-outcome:ThemeOpenness lifecycle:inState <urn:uuid:4bc49ceb-7863-4dca-b5cf-7d41528e201f> .
+<urn:uuid:01a2cd7b-97f8-7e50-b59e-2bea8761789c> lifecycle:inState <urn:uuid:4bc49ceb-7863-4dca-b5cf-7d41528e201f> .  # ThemeOpenness
 <urn:uuid:4bc49ceb-7863-4dca-b5cf-7d41528e201f>
     a lifecycle:StateTransition ;
     lifecycle:currentState achievement:Active .
 
-outcome:ThemePowerOfAbstraction lifecycle:inState <urn:uuid:b82c3d75-33f0-41fe-96d0-3cc1ee59d18d> .
+<urn:uuid:01a2cd7b-97f8-7b88-8268-74816e72e625> lifecycle:inState <urn:uuid:b82c3d75-33f0-41fe-96d0-3cc1ee59d18d> .  # ThemePowerOfAbstraction
 <urn:uuid:b82c3d75-33f0-41fe-96d0-3cc1ee59d18d>
     a lifecycle:StateTransition ;
     lifecycle:currentState achievement:Active .
 
-outcome:ThemeResilience lifecycle:inState <urn:uuid:3f379cdb-b720-4ed8-ab56-cc477d302fbe> .
+<urn:uuid:01a2cd7b-97f8-7355-a20a-5aa169ba83a7> lifecycle:inState <urn:uuid:3f379cdb-b720-4ed8-ab56-cc477d302fbe> .  # ThemeResilience
 <urn:uuid:3f379cdb-b720-4ed8-ab56-cc477d302fbe>
     a lifecycle:StateTransition ;
     lifecycle:currentState achievement:Active .
 
-outcome:ThemeReusability lifecycle:inState <urn:uuid:cd96e7dd-7e55-4c93-ba84-660899ba80a1> .
+<urn:uuid:01a2cd7b-97f8-7713-aac1-35a7f53f78fb> lifecycle:inState <urn:uuid:cd96e7dd-7e55-4c93-ba84-660899ba80a1> .  # ThemeReusability
 <urn:uuid:cd96e7dd-7e55-4c93-ba84-660899ba80a1>
     a lifecycle:StateTransition ;
     lifecycle:currentState achievement:Active .
 
-outcome:ThemeSustainability lifecycle:inState <urn:uuid:fd768939-d3ef-4afa-b6c9-9cf6a1b1edcf> .
+<urn:uuid:01a2cd7b-97f8-74d8-8d82-66d2ac10c193> lifecycle:inState <urn:uuid:fd768939-d3ef-4afa-b6c9-9cf6a1b1edcf> .  # ThemeSustainability
 <urn:uuid:fd768939-d3ef-4afa-b6c9-9cf6a1b1edcf>
     a lifecycle:StateTransition ;
     lifecycle:currentState achievement:Active .
 
-outcome:ThemeTransparency lifecycle:inState <urn:uuid:44c13141-3f65-4f2b-9682-9dbc36fd569f> .
+<urn:uuid:01a2cd7b-97f8-7c6e-ac6e-5243b1ddcf3a> lifecycle:inState <urn:uuid:44c13141-3f65-4f2b-9682-9dbc36fd569f> .  # ThemeTransparency
 <urn:uuid:44c13141-3f65-4f2b-9682-9dbc36fd569f>
     a lifecycle:StateTransition ;
     lifecycle:currentState achievement:Active .
 
-outcome:UnknownOutcome lifecycle:inState <urn:uuid:4d9dc87a-fbd6-4fc1-9b32-b5f2f87aa942> .
+<urn:uuid:01a2cd7b-97f8-777b-9b02-449f48ca8805> lifecycle:inState <urn:uuid:4d9dc87a-fbd6-4fc1-9b32-b5f2f87aa942> .  # UnknownOutcome
 <urn:uuid:4d9dc87a-fbd6-4fc1-9b32-b5f2f87aa942>
     a lifecycle:StateTransition ;
     lifecycle:currentState achievement:Draft .

@@ -122,7 +122,7 @@ system keeps its own provenance.
 @prefix ekg-data-element: <https://ekgf.org/ontology/data-element#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
-ex:customerIdentifier
+<urn:uuid:01942b6e-7c1a-7536-8633-cf094bdebe7c>  # Customer identifier
     a ekg-data-element:DataElement ;
     ekg-data-element:preferredBusinessTerm ex:customerIdentifierTerm ;
     ekg-data-element:preferredQueryParameterManifestation ex:customerIdAPI ;

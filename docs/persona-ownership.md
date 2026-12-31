@@ -28,31 +28,31 @@ use case is not needed, because the owner already groups them.
 @prefix ex: <https://example.test/> .
 
 # The tree.
-ex:banking a use-case:UseCase .
-ex:lending a use-case:UseCase ;
-    use-case:partOf ex:banking .
-ex:loanApproval a use-case:UseCase ;
-    use-case:partOf ex:lending .
-ex:trading a use-case:UseCase ;
-    use-case:partOf ex:banking .
+<urn:uuid:01942b6e-7c1a-768b-8a9b-33ad38d5d458> a use-case:UseCase .  # Banking
+<urn:uuid:01942b6e-7c1a-733e-8c8d-9d589c9ec5ec> a use-case:UseCase ;  # Lending
+    use-case:partOf <urn:uuid:01942b6e-7c1a-768b-8a9b-33ad38d5d458> .  # Banking
+<urn:uuid:01942b6e-7c1a-740d-8508-b33bd0a9425b> a use-case:UseCase ;  # Loan approval
+    use-case:partOf <urn:uuid:01942b6e-7c1a-733e-8c8d-9d589c9ec5ec> .  # Lending
+<urn:uuid:01942b6e-7c1a-7003-85e3-bed3a10ebe81> a use-case:UseCase ;  # Trading
+    use-case:partOf <urn:uuid:01942b6e-7c1a-768b-8a9b-33ad38d5d458> .  # Banking
 
 # Each persona is defined where it belongs.
-ex:employee a persona:Persona ;
-    persona:partOfUseCase ex:banking .
-ex:system a persona:Persona ;
-    persona:partOfUseCase ex:banking .
-ex:reviewer a persona:Persona ;
-    persona:partOfUseCase ex:lending ;
-    persona:isSubPersonaOf ex:employee .
-ex:seniorReviewer a persona:Persona ;
-    persona:partOfUseCase ex:loanApproval ;
-    persona:isSubPersonaOf ex:reviewer .
-ex:scoringModel a persona:Persona ;
-    persona:partOfUseCase ex:loanApproval ;
-    persona:isSubPersonaOf ex:system .
-ex:trader a persona:Persona ;
-    persona:partOfUseCase ex:trading ;
-    persona:isSubPersonaOf ex:employee .
+<urn:uuid:01942b6e-7c1a-72fd-8c01-77057d3a5c6c> a persona:Persona ;  # Employee
+    persona:partOfUseCase <urn:uuid:01942b6e-7c1a-768b-8a9b-33ad38d5d458> .  # Banking
+<urn:uuid:01942b6e-7c1a-7bbc-85e6-61e106c6dcd8> a persona:Persona ;  # System
+    persona:partOfUseCase <urn:uuid:01942b6e-7c1a-768b-8a9b-33ad38d5d458> .  # Banking
+<urn:uuid:01942b6e-7c1a-72d7-8099-9ae1805e4bce> a persona:Persona ;  # Reviewer
+    persona:partOfUseCase <urn:uuid:01942b6e-7c1a-733e-8c8d-9d589c9ec5ec> ;  # Lending
+    persona:isSubPersonaOf <urn:uuid:01942b6e-7c1a-72fd-8c01-77057d3a5c6c> .  # Employee
+<urn:uuid:01942b6e-7c1a-7be8-8900-6079ed18bc45> a persona:Persona ;  # Senior reviewer
+    persona:partOfUseCase <urn:uuid:01942b6e-7c1a-740d-8508-b33bd0a9425b> ;  # Loan approval
+    persona:isSubPersonaOf <urn:uuid:01942b6e-7c1a-72d7-8099-9ae1805e4bce> .  # Reviewer
+<urn:uuid:01942b6e-7c1a-743c-8cd9-d476c457cc8b> a persona:Persona ;  # Scoring model
+    persona:partOfUseCase <urn:uuid:01942b6e-7c1a-740d-8508-b33bd0a9425b> ;  # Loan approval
+    persona:isSubPersonaOf <urn:uuid:01942b6e-7c1a-7bbc-85e6-61e106c6dcd8> .  # System
+<urn:uuid:01942b6e-7c1a-7c40-8e36-253c9be87e01> a persona:Persona ;  # Trader
+    persona:partOfUseCase <urn:uuid:01942b6e-7c1a-7003-85e3-bed3a10ebe81> ;  # Trading
+    persona:isSubPersonaOf <urn:uuid:01942b6e-7c1a-72fd-8c01-77057d3a5c6c> .  # Employee
 ```
 
 Loan Approval sees this hierarchy, in which its own personas are plugged into

@@ -35,42 +35,42 @@ contribution of a use case is an
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix ex: <https://example.test/> .
 
-ex:operationalEfficiency a outcome:Outcome ;
+<urn:uuid:01942b6e-7c1a-72bb-8377-ee98c713a3e1> a outcome:Outcome ;  # Operational efficiency
     rdfs:label "Operational efficiency"@en .
-ex:customerTrust a outcome:Outcome ;
+<urn:uuid:01942b6e-7c1a-7b2f-8983-fe13a5487cb6> a outcome:Outcome ;  # Customer trust
     rdfs:label "Customer trust"@en .
 
-ex:customerReview a use-case:UseCase ;
+<urn:uuid:01942b6e-7c1a-7d35-88f5-3d027a9a41b0> a use-case:UseCase ;  # Customer review
     rdfs:label "Customer review"@en ;
-    outcome:hasOutcome ex:operationalEfficiency , ex:customerTrust .
+    outcome:hasOutcome <urn:uuid:01942b6e-7c1a-72bb-8377-ee98c713a3e1> , <urn:uuid:01942b6e-7c1a-7b2f-8983-fe13a5487cb6> .  # Operational efficiency, Customer trust
 
-ex:kycAnalyst a persona:Persona ;
+<urn:uuid:01942b6e-7c1a-71e9-8747-1bc4abc8be62> a persona:Persona ;  # KYC analyst
     rdfs:label "KYC analyst"@en .
 ex:kycAnalystInCustomerReview a persona:UseCaseInvolvement ;
-    persona:involvedPersona ex:kycAnalyst ;
-    persona:useCase ex:customerReview .
+    persona:involvedPersona <urn:uuid:01942b6e-7c1a-71e9-8747-1bc4abc8be62> ;  # KYC analyst
+    persona:useCase <urn:uuid:01942b6e-7c1a-7d35-88f5-3d027a9a41b0> .  # Customer review
 
 # With a phrase, and with a second contribution that has none.
-ex:seeCustomer a story:Story ;
+<urn:uuid:01942b6e-7c1a-7b10-8248-01962b06e408> a story:Story ;  # See customer
     rdfs:label "see a customer in one view"@en ;
-    story:partOfUseCase ex:customerReview ;
-    story:playedBy ex:kycAnalyst ;
+    story:partOfUseCase <urn:uuid:01942b6e-7c1a-7d35-88f5-3d027a9a41b0> ;  # Customer review
+    story:playedBy <urn:uuid:01942b6e-7c1a-71e9-8747-1bc4abc8be62> ;  # KYC analyst
     story:outcomeContribution [
         a outcome:OutcomeContribution ;
-        outcome:targetOutcome ex:operationalEfficiency ;
+        outcome:targetOutcome <urn:uuid:01942b6e-7c1a-72bb-8377-ee98c713a3e1> ;  # Operational efficiency
         outcome:soThat "we spend less time on manual reviews"@en ,
             "we minder tijd kwijt zijn aan handmatige controles"@nl
     ] , [
         a outcome:OutcomeContribution ;
-        outcome:targetOutcome ex:customerTrust
+        outcome:targetOutcome <urn:uuid:01942b6e-7c1a-7b2f-8983-fe13a5487cb6>  # Customer trust
     ] .
 
 # The short form.
-ex:recordDecision a story:Story ;
+<urn:uuid:01942b6e-7c1a-7bc7-82bb-f8747e37c617> a story:Story ;  # Record decision
     rdfs:label "record my decision"@en ;
-    story:partOfUseCase ex:customerReview ;
-    story:playedBy ex:kycAnalyst ;
-    story:contributesTo ex:operationalEfficiency .
+    story:partOfUseCase <urn:uuid:01942b6e-7c1a-7d35-88f5-3d027a9a41b0> ;  # Customer review
+    story:playedBy <urn:uuid:01942b6e-7c1a-71e9-8747-1bc4abc8be62> ;  # KYC analyst
+    story:contributesTo <urn:uuid:01942b6e-7c1a-72bb-8377-ee98c713a3e1> .  # Operational efficiency
 ```
 
 ## Both forms are valid

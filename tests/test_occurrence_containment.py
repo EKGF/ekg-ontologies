@@ -8,6 +8,8 @@ from owlrl import DeductiveClosure, OWLRL_Semantics
 from pyshacl import validate
 from rdflib import BNode, Graph, Literal, Namespace, OWL, RDF, RDFS, URIRef
 
+from ekgid import ID
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_ELEMENT = Namespace("https://ekgf.org/ontology/data-element#")
@@ -23,13 +25,13 @@ class OccurrenceContainmentTests(unittest.TestCase):
     def setUpClass(cls):
         cls.ontology = Graph().parse(ROOT / "ekgf-data-element.ttl", format="turtle")
 
-    def fixture(self):
+    def fixture(self, child=EX.child, parent=EX.parent):
         data = Graph()
-        for occurrence, manifestation in ((EX.child, EX.field), (EX.parent, EX.record)):
+        for occurrence, manifestation in ((child, EX.field), (parent, EX.record)):
             data.add((occurrence, RDF.type, DATA_ELEMENT.ManifestationOccurrence))
             data.add((occurrence, DATA_ELEMENT.occurrenceOf, manifestation))
             data.add((manifestation, RDF.type, DATA_ELEMENT.TechnicalManifestation))
-        data.add((EX.child, DATA_ELEMENT.occursWithin, EX.parent))
+        data.add((child, DATA_ELEMENT.occursWithin, parent))
         return data
 
     def reason(self, data):
@@ -122,11 +124,11 @@ class OccurrenceContainmentTests(unittest.TestCase):
         self.assert_valid(data)
 
     def test_data_elements_and_manifestations_cannot_be_used_as_occurrences(self):
-        for node in (EX.child, EX.parent):
+        for node in (ID.child, ID.parent):
             for kind in (DATA_ELEMENT.DataElement, DATA_ELEMENT.DataElementManifestation,
                          DATA_ELEMENT.OWLPropertyManifestation):
                 with self.subTest(node=node, kind=kind):
-                    data = self.fixture()
+                    data = self.fixture(ID.child, ID.parent)
                     data.add((node, RDF.type, kind))
                     self.assert_valid(data, False)
                     self.assertTrue(list(self.reason(data).objects(None, ERROR)))
@@ -147,15 +149,15 @@ class OccurrenceContainmentTests(unittest.TestCase):
         data = self.fixture()
         data.add((EX.otherChild, DATA_ELEMENT.occurrenceOf, EX.field))
         data.add((EX.otherChild, DATA_ELEMENT.occursWithin, EX.otherParent))
-        data.add((EX.fieldDataElement, DATA_ELEMENT.manifestation, EX.field))
-        data.add((EX.recordDataElement, DATA_ELEMENT.manifestation, EX.record))
+        data.add((ID.fieldDataElement, DATA_ELEMENT.manifestation, EX.field))
+        data.add((ID.recordDataElement, DATA_ELEMENT.manifestation, EX.record))
         self.assert_valid(data)
         graph = self.reason(data)
         for triple in (
             (EX.otherChild, DATA_ELEMENT.occursWithin, EX.parent),
             (EX.child, DATA_ELEMENT.occursWithin, EX.otherParent),
             (EX.field, DATA_ELEMENT.occursWithin, EX.record),
-            (EX.fieldDataElement, DATA_ELEMENT.occursWithin, EX.recordDataElement),
+            (ID.fieldDataElement, DATA_ELEMENT.occursWithin, ID.recordDataElement),
         ):
             self.assertNotIn(triple, graph)
         self.assertNotIn((EX.child, OWL.sameAs, EX.otherChild), graph)
@@ -173,7 +175,7 @@ class OccurrenceContainmentTests(unittest.TestCase):
 
     def test_observations_do_not_create_story_data_element_declarations(self):
         data = self.fixture()
-        data.add((EX.fieldDataElement, DATA_ELEMENT.manifestation, EX.field))
+        data.add((ID.fieldDataElement, DATA_ELEMENT.manifestation, EX.field))
         graph = self.reason(data)
         for predicate in (STORY.input, STORY.output,
                           STORY.dependent, STORY.dataElementUsage):
@@ -202,7 +204,7 @@ class OccurrenceContainmentTests(unittest.TestCase):
         query, = re.findall(r"```sparql\n(.*?)```", text, re.DOTALL)
         rows = list(data.query(query))
         self.assertEqual([(row.attributeDataElement, row.compoundDataElement) for row in rows],
-                         [(EX.recordIdentifierDataElement, EX.recordDataElement)])
+                         [(ID.recordIdentifierDataElement, ID.recordDataElement)])
 
 
 if __name__ == "__main__":

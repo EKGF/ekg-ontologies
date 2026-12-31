@@ -7,6 +7,7 @@ from pyshacl import validate
 from rdflib import BNode, Graph, Literal, Namespace, OWL, RDF, RDFS, URIRef
 from rdflib.namespace import DCAT, DCTERMS, SKOS, XSD
 
+from ekgid import ID
 from test_governance_registry import EX, ROOT, turtle
 
 
@@ -249,11 +250,11 @@ class ArtifactPolicyTests(unittest.TestCase):
     def tree(self):
         """root > branch > leaf; the root and the branch have an authority."""
         data = Graph()
-        for child, parent in ((EX.branch, EX.root), (EX.leaf, EX.branch)):
+        for child, parent in ((ID.branch, ID.root), (ID.leaf, ID.branch)):
             data.add((child, USE_CASE.partOf, parent))
-        for node in (EX.root, EX.branch, EX.leaf):
+        for node in (ID.root, ID.branch, ID.leaf):
             data.add((node, RDF.type, USE_CASE.UseCase))
-        for node, policy in ((EX.root, EX.rootPolicy), (EX.branch, EX.branchPolicy), (EX.family, EX.familyPolicy)):
+        for node, policy in ((ID.root, EX.rootPolicy), (ID.branch, EX.branchPolicy), (EX.family, EX.familyPolicy)):
             data.add((node, ARTGOV.governedBy, URIRef(str(policy) + "Authority")))
             data.add((URIRef(str(policy) + "Authority"), ARTGOV.statesPolicy, policy))
             data.add((policy, RDF.type, ARTGOV.OntologyPolicy))
@@ -261,8 +262,8 @@ class ArtifactPolicyTests(unittest.TestCase):
         return data
 
     def test_the_nearest_authority_in_the_tree_decides(self):
-        for use_case, policy in ((EX.leaf, EX.branchPolicy), (EX.branch, EX.branchPolicy),
-                                 (EX.root, EX.rootPolicy)):
+        for use_case, policy in ((ID.leaf, EX.branchPolicy), (ID.branch, EX.branchPolicy),
+                                 (ID.root, EX.rootPolicy)):
             with self.subTest(use_case=use_case):
                 data = self.tree()
                 data.add((LOAN, ARTGOV.partOfUseCase, use_case))
@@ -270,7 +271,7 @@ class ArtifactPolicyTests(unittest.TestCase):
 
     def test_an_authority_without_a_policy_for_the_kind_is_passed_over(self):
         data = self.tree()
-        data.add((LOAN, ARTGOV.partOfUseCase, EX.leaf))
+        data.add((LOAN, ARTGOV.partOfUseCase, ID.leaf))
         data.set((EX.branchPolicy, RDF.type, ARTGOV.DatasetPolicy))
         self.assertEqual(self.applicable(data), {(LOAN, EX.rootPolicy)})
 
@@ -279,7 +280,7 @@ class ArtifactPolicyTests(unittest.TestCase):
         self.assertEqual(self.applicable(data), set())
         data.add((LOAN, ARTGOV.inFamily, EX.family))
         self.assertEqual(self.applicable(data), {(LOAN, EX.familyPolicy)})
-        data.add((LOAN, ARTGOV.partOfUseCase, EX.leaf))
+        data.add((LOAN, ARTGOV.partOfUseCase, ID.leaf))
         self.assertEqual(self.applicable(data), {(LOAN, EX.branchPolicy)})
         data.add((EX.reference, ARTGOV.refersTo, LOAN))
         data.add((EX.reference, ARTGOV.governedBy, EX.rootPolicyAuthority))
@@ -289,9 +290,9 @@ class ArtifactPolicyTests(unittest.TestCase):
 
     def test_an_artifact_is_part_of_one_use_case(self):
         data = self.tree()
-        data.add((LOAN, ARTGOV.partOfUseCase, EX.leaf))
+        data.add((LOAN, ARTGOV.partOfUseCase, ID.leaf))
         self.assertEqual(self.findings(data), [])
-        data.add((LOAN, ARTGOV.partOfUseCase, EX.root))
+        data.add((LOAN, ARTGOV.partOfUseCase, ID.root))
         self.assert_one(data, "at most one use case", SH.Violation)
 
     # The guide and the EKGF policy

@@ -105,7 +105,7 @@ declares its product output, but not the category input. Save this as
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
 # The logical data elements and how they manifest.
-ex:productCategory a data-element:DataElement ;
+<urn:uuid:01942b6e-7c1a-7717-89a6-f4038e7072db> a data-element:DataElement ;  # Product category
     data-element:preferredBusinessTerm ex:productCategoryTerm ;
     data-element:manifestation ex:categoryColumn , ex:categoryPlaceholder .
 
@@ -119,7 +119,7 @@ ex:categoryPlaceholder a data-element:TemplateParameterManifestation ;
     data-element:templateLanguage ex:dollarTemplateLanguage ;
     data-element:manifestationValue "$category" .
 
-ex:product a data-element:DataElement ;
+<urn:uuid:01942b6e-7c1a-7a87-8921-57cb4f27fb94> a data-element:DataElement ;  # Product
     data-element:manifestation ex:productVariable .
 
 ex:productVariable a data-element:SPARQLVariableManifestation ;
@@ -136,12 +136,12 @@ ex:catalogExtract a dcat:Dataset ;
 ex:storyDefinitions a dcat:Dataset ;
     rdfs:label "Story definitions"@en .
 
-ex:productCatalog a use-case:UseCase ;
+<urn:uuid:01942b6e-7c1a-7155-8e2c-26e9a6e4956d> a use-case:UseCase ;  # Product catalog
     rdfs:label "Product catalog"@en .
 
-ex:listProducts a story:Story ;
-    story:partOfUseCase ex:productCatalog ;
-    story:output [ data-element:dataElement ex:product ] ;
+<urn:uuid:01942b6e-7c1a-768a-840c-17af841134e9> a story:Story ;  # List products
+    story:partOfUseCase <urn:uuid:01942b6e-7c1a-7155-8e2c-26e9a6e4956d> ;  # Product catalog
+    story:output [ data-element:dataElement <urn:uuid:01942b6e-7c1a-7a87-8921-57cb4f27fb94> ] ;  # Product
     story:implementedBy ex:listProductsImplementation .
 
 ex:listProductsImplementation
@@ -189,7 +189,7 @@ SELECT DISTINCT ?dataset ?how ?position WHERE {
     ?sighting data-element:occurrenceOf ?manifestation ;
         data-element:foundIn ?dataset .
     ?dataset a dcat:Dataset .
-    ?manifestation ^data-element:manifestation ex:productCategory ;
+    ?manifestation ^data-element:manifestation <urn:uuid:01942b6e-7c1a-7717-89a6-f4038e7072db> ;  # Product category
         a ?how .
     OPTIONAL { ?sighting data-element:statementPosition ?position }
 }
@@ -216,9 +216,9 @@ Then compare them with the Story declarations:
 pyshacl -s ekgf-story.ttl -e ekgf-story.ttl -i rdfs sightings.ttl
 ```
 
-The second command reports one warning: `ex:productCategory` was sighted in
-`ex:listProductsImplementation` in a position expecting a `StoryInput` usage,
-and `ex:listProducts` declares none. The product output is declared, and
+The second command reports one warning: the data element Product category was
+sighted in `ex:listProductsImplementation` in a position expecting a `StoryInput`
+usage, and the story List products declares none. The product output is declared, and
 the category's graph-pattern position adds no dependent expectation, because
 the same data element has input evidence. Add `--allow-warnings` to treat the
 warning as conforming while violations still fail.

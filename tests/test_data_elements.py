@@ -6,6 +6,7 @@ from owlrl import DeductiveClosure, OWLRL_Semantics
 from rdflib import Graph, Literal, Namespace, RDF, RDFS, URIRef
 from rdflib.namespace import OWL, SKOS
 
+from ekgid import ID
 from test_governance_registry import ERROR, EX, ROOT, turtle
 
 
@@ -54,21 +55,21 @@ class DataElementTests(unittest.TestCase):
     def test_story_use_case_and_manifestation_links_infer_the_new_class(self):
         data = Graph()
         usages = []
-        for data_element, predicate in ((EX.input, STORY.input),
-                                   (EX.output, STORY.output),
-                                   (EX.dependency, STORY.dependent)):
+        for data_element, predicate in ((ID.input, STORY.input),
+                                   (ID.output, STORY.output),
+                                   (ID.dependency, STORY.dependent)):
             usage = URIRef(str(data_element) + "Usage")
             usages.append(usage)
-            data.add((EX.story, predicate, usage))
+            data.add((ID.story, predicate, usage))
             data.add((usage, DATA_ELEMENT.dataElement, data_element))
         links = (
-            (EX.input, (usages[0], DATA_ELEMENT.dataElement, EX.input)),
-            (EX.output, (usages[1], DATA_ELEMENT.dataElement, EX.output)),
-            (EX.dependency, (usages[2], DATA_ELEMENT.dataElement, EX.dependency)),
-            (EX.parameterDataElement, (EX.parameter, DATA_ELEMENT.dataElement, EX.parameterDataElement)),
-            (EX.used, (EX.used, DATA_ELEMENT.usedInUseCase, EX.useCase)),
-            (EX.member, (EX.member, DATA_ELEMENT.inDataElementSet, EX.dataElementSet)),
-            (EX.manifested, (EX.manifested, DATA_ELEMENT.manifestation, EX.manifestation)),
+            (ID.input, (usages[0], DATA_ELEMENT.dataElement, ID.input)),
+            (ID.output, (usages[1], DATA_ELEMENT.dataElement, ID.output)),
+            (ID.dependency, (usages[2], DATA_ELEMENT.dataElement, ID.dependency)),
+            (ID.parameterDataElement, (EX.parameter, DATA_ELEMENT.dataElement, ID.parameterDataElement)),
+            (ID.used, (ID.used, DATA_ELEMENT.usedInUseCase, ID.useCase)),
+            (ID.member, (ID.member, DATA_ELEMENT.inDataElementSet, EX.dataElementSet)),
+            (ID.manifested, (ID.manifested, DATA_ELEMENT.manifestation, EX.manifestation)),
         )
         for _, triple in links:
             data.add(triple)
@@ -84,9 +85,9 @@ class DataElementTests(unittest.TestCase):
 
     def test_reused_data_element_is_not_a_skos_concept_or_its_manifestations(self):
         data = Graph()
-        data.add((EX.customer, DATA_ELEMENT.usedInUseCase, EX.firstUseCase))
-        data.add((EX.customer, DATA_ELEMENT.usedInUseCase, EX.secondUseCase))
-        data.add((EX.customer, DATA_ELEMENT.preferredBusinessTerm, EX.customerTerm))
+        data.add((ID.customer, DATA_ELEMENT.usedInUseCase, ID.firstUseCase))
+        data.add((ID.customer, DATA_ELEMENT.usedInUseCase, ID.secondUseCase))
+        data.add((ID.customer, DATA_ELEMENT.preferredBusinessTerm, EX.customerTerm))
         data.add((EX.customerTerm, RDF.type, DATA_ELEMENT.BusinessTerm))
         data.add((EX.customerTerm, RDFS.label, Literal("Customer", lang="en")))
         manifestations = (
@@ -95,22 +96,22 @@ class DataElementTests(unittest.TestCase):
             (EX.skosManifestation, DATA_ELEMENT.SKOSConceptManifestation, EX.customerSKOS, SKOS.Concept),
         )
         for manifestation, kind, resource, resource_type in manifestations:
-            data.add((EX.customer, DATA_ELEMENT.manifestation, manifestation))
+            data.add((ID.customer, DATA_ELEMENT.manifestation, manifestation))
             data.add((manifestation, RDF.type, kind))
             data.add((manifestation, DATA_ELEMENT.manifestationResource, resource))
             data.add((resource, RDF.type, resource_type))
         graph = self.reason(data)
-        self.assertNotIn((EX.customer, RDF.type, SKOS.Concept), graph)
-        self.assertIn((EX.customer, RDF.type, DATA_ELEMENT.DataElement), graph)
-        self.assertNotIn((EX.customer, RDF.type, DATA_ELEMENT.DataElementManifestation), graph)
-        self.assertIn((EX.customer, DATA_ELEMENT.manifestation, EX.customerTerm), graph)
+        self.assertNotIn((ID.customer, RDF.type, SKOS.Concept), graph)
+        self.assertIn((ID.customer, RDF.type, DATA_ELEMENT.DataElement), graph)
+        self.assertNotIn((ID.customer, RDF.type, DATA_ELEMENT.DataElementManifestation), graph)
+        self.assertIn((ID.customer, DATA_ELEMENT.manifestation, EX.customerTerm), graph)
         for manifestation, _, resource, resource_type in manifestations:
             with self.subTest(manifestation=manifestation):
                 self.assertIn((manifestation, RDF.type, DATA_ELEMENT.DataElementManifestation), graph)
                 self.assertIn((resource, RDF.type, resource_type), graph)
-                self.assertNotIn((EX.customer, RDF.type, resource_type), graph)
+                self.assertNotIn((ID.customer, RDF.type, resource_type), graph)
                 self.assertNotIn((resource, RDF.type, DATA_ELEMENT.DataElement), graph)
-                self.assertNotIn((EX.customer, OWL.sameAs, resource), graph)
+                self.assertNotIn((ID.customer, OWL.sameAs, resource), graph)
         self.assertFalse(list(graph.objects(None, ERROR)))
 
     def test_new_class_keeps_the_continuous_improvement_lifecycle(self):
@@ -125,8 +126,8 @@ class DataElementTests(unittest.TestCase):
         for other_class in (STORY.Story, USE_CASE.UseCase):
             with self.subTest(other_class=other_class):
                 data = Graph()
-                data.add((EX.conflict, RDF.type, DATA_ELEMENT.DataElement))
-                data.add((EX.conflict, RDF.type, other_class))
+                data.add((ID.conflict, RDF.type, DATA_ELEMENT.DataElement))
+                data.add((ID.conflict, RDF.type, other_class))
                 self.assertTrue(list(self.reason(data).objects(None, ERROR)),
                                 "Expected the existing class disjointness to apply")
 

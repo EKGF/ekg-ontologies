@@ -7,6 +7,8 @@ import xml.etree.ElementTree as ET
 from rdflib import Graph, Namespace, RDF, URIRef
 from rdflib.namespace import DCTERMS
 
+from ekgid import ID
+
 ROOT = Path(__file__).resolve().parents[1]
 PUBLICATION = ROOT / "publication"
 GA = Namespace("https://ekgf.org/ontology/grapharch#")
@@ -44,7 +46,7 @@ class DataElementFigureTests(unittest.TestCase):
         example, = re.findall(r"```turtle\n(.*?)```", document, re.DOTALL)
         data = Graph().parse(data=example, format="turtle")
         ex = Namespace("https://example.org/")
-        self.assertIn((ex.customerIdentifier, DATA_ELEMENT.manifestation, ex.customerIdPython), data)
+        self.assertIn((ID.customerIdentifier, DATA_ELEMENT.manifestation, ex.customerIdPython), data)
         self.assertIn((ex.scannerOccurrence, DATA_ELEMENT.occurrenceOf, ex.customerIdPython), data)
         self.assertIn((ex.scannerOccurrence, DATA_ELEMENT.foundIn, ex.customersFile), data)
         figure = ET.parse(PUBLICATION / "site/figures/code-scanner.svg")
