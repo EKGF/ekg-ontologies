@@ -83,7 +83,9 @@ itself, which stands for the package.
 
 # An included part: its files are in this package.
 <urn:uuid:01a2cd6f-b9b2-7323-94b5-ffe053097c0d> a ekg-use-case:UseCase ;
-    rdfs:label "Affordability Rules"@en .
+    rdfs:label "Affordability Rules"@en ;
+    ekg-use-case:partOf <urn:uuid:01a2cd6f-ae3f-7c79-b1e7-3473501e2bef> ;
+    ekg-use-case:packaging ekg-use-case:PackagingWithParentAndAlone .
 
 # A separate part: it has its own package and is not inside this one.
 _:fraudScreening a ekg-package:PackageDependency ;
@@ -238,9 +240,11 @@ package, also a part of a part. Only a package of a use case has included
 parts. A part with its own package that is not inside this one is a dependency
 with the reason `SeparatePartDependency`.
 
-How a part is packaged, with its parent only, with its parent and alone, or
-alone, is stated on the part itself with the packaging terms of the use case
-ontology.
+How a part is packaged is stated on the part itself with
+`ekg-use-case:packaging`, or follows from the default of its stereotype.
+Affordability Rules is packaged with its parent and alone, so it is inside this
+package and also has a package of its own. See the
+[packaging guide](use-case-packaging.md).
 
 ### Dependencies
 
