@@ -119,6 +119,22 @@
                           artgov:AuthorityPublisherRole ;
     artgov:autoLoad false .
 
+# ── SEMIC ────────────────────────────────────────────────────
+#
+# SEMIC maintains ADMS, at an address of the W3C. Its base IRI is longer
+# than that of the W3C, so ADMS is recognized as SEMIC's.
+
+<urn:uuid:ae677b2c-377c-4bb3-9698-b5db04495a7f>
+    rdf:type artgov:Authority ;
+    cmns-rlcmp:isPlayedBy <urn:uuid:e4f6699c-6191-466c-a743-0ec87bb0d29a> ;
+    annotation:slug "semic" ;
+    rdfs:label "Semantic Interoperability Community"@en ;
+    artgov:authorityAcronym "SEMIC" ;
+    artgov:authorityHost "www.w3.org" ;
+    artgov:baseIri "http://www.w3.org/ns/adms"^^xsd:anyURI ;
+    rdfs:seeAlso <https://semic.eu> ;
+    artgov:autoLoad false .
+
 # ── TopQuadrant ──────────────────────────────────────────────
 
 <urn:uuid:66210c44-f1ed-47c3-b139-af6cce242eb5>

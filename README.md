@@ -25,8 +25,8 @@ artifacts can be governed and published directly. Versions and
 approvals belong to individual releases.
 
 The Data Product Ontology is maintained in the separate
-[EKGF/dprod](https://github.com/EKGF/dprod) repository. The version that
-the OMG has published is in
+[EKGF/dprod](https://github.com/EKGF/dprod) repository. The ontologies here
+use that version. The version that the OMG has published is in
 [EKGF/omg-dprod](https://github.com/EKGF/omg-dprod).
 
 ## Documentation

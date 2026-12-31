@@ -140,7 +140,7 @@ class PackageTests(unittest.TestCase):
             "ontology": OWL.Ontology,
             "taxonomy": URIRef("http://www.w3.org/2004/02/skos/core#ConceptScheme"),
             "dataset": URIRef("http://www.w3.org/ns/dcat#Dataset"),
-            "data-product": URIRef("https://www.omg.org/spec/DPROD/DataProduct"),
+            "data-product": URIRef("https://ekgf.org/dprod/spec/develop/DataProduct"),
         })
 
     def test_every_reason_names_its_relationship_in_the_bill_of_materials(self):
@@ -259,7 +259,7 @@ class PackageTests(unittest.TestCase):
     def test_the_kind_agrees_with_what_is_inside(self):
         kind = (MANIFEST, PACKAGE.artifactKind, None)
         # Both a use case and a data product: the kind is use case.
-        product = URIRef("https://www.omg.org/spec/DPROD/DataProduct")
+        product = URIRef("https://ekgf.org/dprod/spec/develop/DataProduct")
         self.assert_valid(self.changed(add=[(LOAN_APPROVAL, RDF.type, product)]))
         data = self.changed(remove=[kind], add=[(LOAN_APPROVAL, RDF.type, product),
                                                 (MANIFEST, PACKAGE.artifactKind, PACKAGE.DataProductKind)])

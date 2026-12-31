@@ -13,7 +13,7 @@ from test_governance_registry import EX, ROOT, turtle
 
 ARTGOV = Namespace("https://ekgf.org/ontology/artifact-governance#")
 USE_CASE = Namespace("https://ekgf.org/ontology/use-case#")
-DPROD = Namespace("https://www.omg.org/spec/DPROD/")
+DPROD = Namespace("https://ekgf.org/dprod/spec/develop/")
 SH = Namespace("http://www.w3.org/ns/shacl#")
 KINDS = {
     ARTGOV.OntologyPolicy: OWL.Ontology, ARTGOV.ShapesPolicy: SH.ShapesGraph,
