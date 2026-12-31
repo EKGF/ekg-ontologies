@@ -13,7 +13,7 @@
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dcat: <http://www.w3.org/ns/dcat#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix dprod: <https://www.omg.org/spec/DPROD/dprod/> .
+@prefix dprod: <https://www.omg.org/spec/DPROD/> .
 @prefix prof: <http://www.w3.org/ns/dx/prof/> .
 @prefix use-case: <https://ekgf.org/ontology/use-case#> .
 @prefix ekg-artgov: <https://ekgf.org/ontology/artifact-governance#> .
@@ -166,7 +166,7 @@ artgov:baseIri rdf:type owl:DatatypeProperty ;
     rdfs:domain artgov:Authority ;
     rdfs:range xsd:anyURI ;
     rdfs:label "Base IRI"@en ;
-    rdfs:comment "A base IRI of artifacts published by an authority. An authority may carry multiple base IRIs, including different hosts, schemes and historical locations. These values do not determine the authority's identity."@en .
+    rdfs:comment "A base IRI of artifacts published by an authority. An authority may carry multiple base IRIs, including different hosts, schemes and historical locations. These values do not determine the authority's identity. When nothing states who governs an artifact, neither the artifact, its reference nor its family, the authority whose base IRI is the longest prefix of the artifact's IRI is the likely one. Equally long base IRIs of different authorities leave the question open."@en .
 
 artgov:autoLoad rdf:type owl:DatatypeProperty ;
     rdfs:domain artgov:Authority ;

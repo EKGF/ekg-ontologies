@@ -59,6 +59,12 @@
     rdfs:label "United Nations Educational, Scientific and Cultural Organization (UNESCO)"@en ;
     cmns-org:hasWebsite "https://www.unesco.org/"^^xsd:anyURI .
 
+<urn:uuid:983217be-d1df-4444-a4dd-0aa1c87131b7>
+    rdf:type cmns-org:Organization , cmns-org:LegalEntity ;
+    rdfs:label "Global Legal Entity Identifier Foundation (GLEIF)"@en ;
+    cmns-org:hasWebsite "https://www.gleif.org/"^^xsd:anyURI ;
+    rdfs:seeAlso <https://www.gleif.org/en/about/this-is-gleif> .
+
 <urn:uuid:3cffc601-37b3-449f-8bad-0cb6c0913db2>
     rdf:type cmns-org:Organization , cmns-org:LegalEntity ;
     rdfs:label "TopQuadrant, Inc."@en ;

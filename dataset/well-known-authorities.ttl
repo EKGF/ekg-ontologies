@@ -105,6 +105,20 @@
     artgov:baseIri "http://vocabularies.unesco.org"^^xsd:anyURI ;
     artgov:autoLoad false .
 
+# ── GLEIF ────────────────────────────────────────────────────
+
+<urn:uuid:b6be116b-484e-4b21-b5cf-14bfe86f79fc>
+    rdf:type artgov:Authority ;
+    cmns-rlcmp:isPlayedBy <urn:uuid:983217be-d1df-4444-a4dd-0aa1c87131b7> ;
+    annotation:slug "gleif" ;
+    rdfs:label "GLEIF"@en ;
+    artgov:authorityAcronym "GLEIF" ;
+    artgov:authorityHost "www.gleif.org" ;
+    artgov:baseIri "https://www.gleif.org"^^xsd:anyURI ;
+    artgov:publishingRole artgov:AuthorityOwnerRole ,
+                          artgov:AuthorityPublisherRole ;
+    artgov:autoLoad false .
+
 # ── TopQuadrant ──────────────────────────────────────────────
 
 <urn:uuid:66210c44-f1ed-47c3-b139-af6cce242eb5>
