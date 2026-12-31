@@ -333,6 +333,10 @@ mapping-property semantics, and source-key identities remain separate improvemen
 
 | Area | Evidence in the current sources | Opportunity |
 | --- | --- | --- |
+| Accepted same-as claims | A `claim:SameAsClaim` names no ordinary property, unlike a parent claim with `claim:acceptedAs`. | Decide what the data of a viewer states after accepting one, such as `owl:sameAs`, and whether the two identifiers both stay in use. |
+| Needs without a claim | A use case fills a need only through a `claim:NeedClaim`. There is no ordinary property for the same fact inside one repository. | Decide whether a use case can state its need directly, as it states `partOf`. |
+| Cycles of personas | `persona:isSubPersonaOf` is irreflexive, but no shape reports a longer cycle. The three other tree properties have one. | Add an acyclic shape for personas when the persona tree is reviewed. |
+| Fallback with several parents | A tool that does not know a stereotype treats it as its parent. With several parents the ontology does not say which one. | Decide whether a stereotype names a preferred parent for display, or the tool chooses. |
 | Capability structure | `SubCapability` is not declared a subclass of `Capability`; `CapabilityDomain` has no membership property. | Define the intended hierarchy and domain membership. The documentation deliberately does not invent those axioms. |
 | Two capability vocabularies | Capability and maturity-model ontologies both define `Capability` with separate IRIs. | Decide whether they represent the same concept, related concepts, or intentionally separate assessment and operational models. |
 | Maturity assessment criteria | The example model declares five numbered levels but no assessment criteria or named maturity stages. | Supply actual criteria and evidence requirements before presenting the example as a complete assessment standard. |
@@ -347,8 +351,9 @@ mapping-property semantics, and source-key identities remain separate improvemen
 
 Each ontology is usable with only the ontologies it imports. Every ontology
 reaches the Annotation Ontology, which declares the Dublin Core, SHACL and OMG
-Commons metadata properties that the ontology headers use. The Use Case Ontology
-imports nothing else; the ontologies of
+Commons metadata properties that the ontology headers use. The Claim Ontology
+imports nothing else. The Use Case Ontology imports only these two; the
+ontologies of
 [things attached to a use case](attaching-to-use-cases.md) import it, and no
 imports form a cycle. `tests/test_import_closure.py` and
 `tests/test_use_case_satellites.py` check this.

@@ -106,9 +106,19 @@ the ontology IRI without `#`; its declared term namespace retains `#`.
   `UseCaseHorizontalUseShape`. A stereotype can limit the
   [stereotypes above and below it, and who can be a root](use-case-stereotypes.md). A use case is
   [packaged](use-case-packaging.md) with its parent only, with its parent and alone, or alone
-  (`packaging`, `defaultPackaging`, `canIncludeParts`). Everything else
-  attaches to a use case from its own ontology; see
+  (`packaging`, `defaultPackaging`, `canIncludeParts`). A stereotype can be a
+  [kind of another one](stereotype-kinds.md) (`subStereoTypeOf`) and then has its
+  rules. `PartOfClaim` and `StereoTypeClaim` are the [claims](claims.md) that
+  place a use case or a stereotype under a parent of another organization.
+  Everything else attaches to a use case from its own ontology; see
   [attaching your own things](attaching-to-use-cases.md).
+- [Claim](../ekgf-claim.ttl), `ekg-claim`: what a party claims about things
+  that need not be its own. A claim is one file in the repository of the
+  claimant: that a child belongs under a parent (`ParentClaim`), that two
+  things are the same (`SameAsClaim`), that a use case fills a need
+  (`NeedClaim`, `Need`), or that a claim is recommended (`Endorsement`). The
+  class for each tree is in the ontology of that tree. It imports only the
+  Annotation Ontology. See [claims](claims.md).
 - [Story](../ekgf-story.ttl), `ekg-story`: stories, their inputs and outputs,
   and their implementations. A story is part of exactly one use case
   (`partOfUseCase`). It contributes to outcomes, optionally
@@ -145,14 +155,20 @@ the ontology IRI without `#`; its declared term namespace retains `#`.
   [involvement in use cases](persona-involvement.md), which is the main link
   between the two. A use case can
   [own personas and inherit them](persona-ownership.md), and personas
-  [play its stories](persona-stories.md).
+  [play its stories](persona-stories.md). A `SubPersonaClaim` is the
+  [claim](claims.md) that a persona is a kind of a persona of another
+  organization.
 - [Outcome](../ekgf-outcome.ttl), `ekg-outcome`: outcomes that use cases
   and stories contribute to. An `OutcomeContribution` puts
   [what a story contributes](outcome-contributions.md) into words, and its
   subclass `OutcomeRelationship` is the identified contribution of a use case.
   [Outcome relationships](outcome-relationships.md) have one source use case,
   one target outcome, optional contribution text and SHACL validation.
-  `hasOutcome` provides an OWL-derived unqualified summary.
+  `hasOutcome` provides an OWL-derived unqualified summary. An outcome can
+  contribute to other outcomes (`contributesTo`), and an outcome stereotype can
+  be a [kind of another one](stereotype-kinds.md) (`subStereoTypeOf`).
+  `ContributionClaim` and `StereoTypeClaim` are the [claims](claims.md) that
+  state this across organizations.
 - [Capability](../ekgf-capability.ttl), `ekg-capability`: business
   capabilities.
 - [DataOps](../ekgf-dataops.ttl), `ekg-dataops`: pipelines and load

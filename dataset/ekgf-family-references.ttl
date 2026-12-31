@@ -160,3 +160,10 @@
     artgov:refersTo <https://ekgf.org/ontology/package#> ;
     artgov:inFamily <urn:uuid:c0eda36a-f42a-4fa3-aea9-c7a5543207eb> ;
     artgov:governedBy <urn:uuid:6c1408aa-039c-42f9-8dee-9c3f0009d61a> .
+
+<urn:uuid:645f95fa-7fb3-44d9-8f5f-6aeb2652bb40>
+    rdf:type artgov:Reference ;
+    annotation:slug "ekgf-claim" ;
+    artgov:refersTo <https://ekgf.org/ontology/claim#> ;
+    artgov:inFamily <urn:uuid:c0eda36a-f42a-4fa3-aea9-c7a5543207eb> ;
+    artgov:governedBy <urn:uuid:6c1408aa-039c-42f9-8dee-9c3f0009d61a> .

@@ -14,6 +14,7 @@ from test_governance_registry import ERROR, EX, ROOT, turtle
 EKGF = "https://ekgf.org/ontology/"
 USE_CASE = Namespace(EKGF + "use-case#")
 ANNOTATION = Namespace(EKGF + "annotation#")
+CLAIM = Namespace(EKGF + "claim#")
 OUTCOME = Namespace(EKGF + "outcome#")
 PERSONA = Namespace(EKGF + "persona#")
 DATA_ELEMENT = Namespace(EKGF + "data-element#")
@@ -40,14 +41,18 @@ class UseCaseSatelliteTests(unittest.TestCase):
     def attached(self, graph):
         return {row.satellite for row in graph.query(self.query)}
 
-    def test_use_case_imports_only_the_annotation_ontology(self):
+    def test_use_case_imports_only_the_annotation_and_claim_ontologies(self):
         self.assertEqual(set(self.use_case.objects(URIRef(str(USE_CASE)), OWL.imports)),
+                         {URIRef(str(ANNOTATION)), URIRef(str(CLAIM))})
+        # The Claim Ontology is no satellite: it imports only the Annotation Ontology.
+        claim = turtle("ekgf-claim.ttl")
+        self.assertEqual(set(claim.objects(URIRef(str(CLAIM)), OWL.imports)),
                          {URIRef(str(ANNOTATION))})
 
     def test_use_case_axioms_mention_no_satellite(self):
         foreign = {term for triple in self.use_case for term in triple
                    if isinstance(term, URIRef) and str(term).startswith(EKGF)
-                   and not str(term).startswith((str(USE_CASE), str(ANNOTATION)))}
+                   and not str(term).startswith((str(USE_CASE), str(ANNOTATION), str(CLAIM)))}
         self.assertEqual(foreign, set())
 
     def test_satellites_import_the_use_case(self):

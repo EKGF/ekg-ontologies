@@ -16,6 +16,11 @@ Both can have several values. A stereotype without a value has no limit in that
 direction. Once a limit is given, a use case without a stereotype does not meet
 it.
 
+A stereotype can be a [kind of another one](stereotype-kinds.md), with
+`use-case:subStereoTypeOf`. It then has the limits of that one unless it states
+its own, and it is allowed wherever that one is allowed. The same holds for
+`canBeRoot` and `canHaveStories` below.
+
 ### Example
 
 A capability area contains only capability domains, and a capability domain is
