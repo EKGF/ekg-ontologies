@@ -118,6 +118,10 @@ class UseCaseTreeTests(unittest.TestCase):
                   for shape in self.ontology.subjects(RDF.type, kind)}
         self.assertEqual(shapes, {USE_CASE.UseCaseSingleParentShape,
                                   USE_CASE.UseCaseAcyclicShape,
+                                  USE_CASE.UseCaseIncludedPartShape,
+                                  USE_CASE.UseCaseValidPackagingShape,
+                                  USE_CASE.UseCaseStereoTypeValidDefaultPackagingShape,
+                                  USE_CASE.UseCaseStereoTypeValidPartInclusionShape,
                                   USE_CASE.UseCaseHorizontalUseShape,
                                   USE_CASE.UseCaseValidParentShape,
                                   USE_CASE.UseCaseAllowedChildShape,
