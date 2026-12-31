@@ -2,7 +2,8 @@
 
 from rdflib import Graph, Literal, Namespace, RDF, RDFS
 
-from test_governance_registry import EX, turtle
+from ekgid import ID
+from test_governance_registry import turtle
 
 
 STORY = Namespace("https://ekgf.org/ontology/story#")
@@ -29,6 +30,6 @@ def in_use_case(data):
     completed += data
     for story in stories:
         if not isinstance(story, Literal) and (story, STORY.partOfUseCase, None) not in data:
-            completed.add((story, STORY.partOfUseCase, EX.useCase))
-            completed.add((EX.useCase, RDF.type, USE_CASE.UseCase))
+            completed.add((story, STORY.partOfUseCase, ID.useCase))
+            completed.add((ID.useCase, RDF.type, USE_CASE.UseCase))
     return completed

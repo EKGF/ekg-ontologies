@@ -5,7 +5,7 @@ import unittest
 from uuid import UUID
 
 from pyshacl import validate
-from rdflib import Graph, Namespace, RDF
+from rdflib import Graph, Namespace, RDF, URIRef
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,7 +28,7 @@ class OutcomeStateTests(unittest.TestCase):
     def test_themes_are_active_and_the_placeholder_is_a_draft(self):
         expected = {outcome: ACHIEVEMENT.Active
                     for outcome in self.outcomes.subjects(RDF.type, OUTCOME.Outcome)}
-        expected[OUTCOME.UnknownOutcome] = ACHIEVEMENT.Draft
+        expected[URIRef("urn:uuid:01a2cd7b-97f8-777b-9b02-449f48ca8805")] = ACHIEVEMENT.Draft
         self.assertEqual(self.current(), expected)
 
     def test_each_occurrence_has_its_own_uuid_urn(self):

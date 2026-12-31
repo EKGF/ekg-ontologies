@@ -76,26 +76,26 @@ classifications. Story and StoryImplementation are declared disjoint.
 @prefix ex: <https://example.test/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
-ex:recordKeeping a use-case:UseCase ;
+<urn:uuid:01942b6e-7c1a-79dc-856c-0ec968a51f54> a use-case:UseCase ;  # Record keeping
     rdfs:label "Record keeping"@en .
-ex:recordConversion a use-case:UseCase ;
+<urn:uuid:01942b6e-7c1a-796b-8f4a-b75b230a6464> a use-case:UseCase ;  # Record conversion
     rdfs:label "Record conversion"@en ;
-    use-case:partOf ex:recordKeeping ;
+    use-case:partOf <urn:uuid:01942b6e-7c1a-79dc-856c-0ec968a51f54> ;  # Record keeping
     use-case:hasStereoType use-case:UseCaseStereoTypeDataTransformation .
 
-ex:findRecords story:partOfUseCase ex:recordKeeping ;
+<urn:uuid:01942b6e-7c1a-7fed-844a-d38fcc8caab9> story:partOfUseCase <urn:uuid:01942b6e-7c1a-79dc-856c-0ec968a51f54> ;  # Find records, Record keeping
     story:hasStereoType story:StoryStereoTypeQuery .
-ex:applyChange story:partOfUseCase ex:recordKeeping ;
+<urn:uuid:01942b6e-7c1a-70cd-8470-1eab9becdaf3> story:partOfUseCase <urn:uuid:01942b6e-7c1a-79dc-856c-0ec968a51f54> ;  # Apply change, Record keeping
     story:hasStereoType story:StoryStereoTypeUpdate .
-ex:convertRecords story:partOfUseCase ex:recordConversion ;
+<urn:uuid:01942b6e-7c1a-7a70-84f9-2389a86e1f5b> story:partOfUseCase <urn:uuid:01942b6e-7c1a-796b-8f4a-b75b230a6464> ;  # Convert records, Record conversion
     story:hasStereoType story:StoryStereoTypeTransformation .
-ex:assessRecord story:partOfUseCase ex:recordKeeping ;
+<urn:uuid:01942b6e-7c1a-7be4-898b-36fdd62f2dc3> story:partOfUseCase <urn:uuid:01942b6e-7c1a-79dc-856c-0ec968a51f54> ;  # Assess record, Record keeping
     story:hasStereoType story:StoryStereoTypeValidationRule .
 
 ex:Reconciliation a story:StoryStereoType ;
     rdfs:label "Reconciliation"@en ;
     rdfs:comment "Identifies and explains differences between source records."@en .
-ex:reconcileRecords story:partOfUseCase ex:recordKeeping ;
+<urn:uuid:01942b6e-7c1a-70ed-881d-937d7cd34f0b> story:partOfUseCase <urn:uuid:01942b6e-7c1a-79dc-856c-0ec968a51f54> ;  # Reconcile records, Record keeping
     story:hasStereoType ex:Reconciliation .
 ```
 

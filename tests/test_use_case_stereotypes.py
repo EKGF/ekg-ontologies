@@ -7,6 +7,7 @@ from pyshacl import validate
 from rdflib import BNode, Graph, Literal, Namespace, RDF, RDFS
 from rdflib.namespace import XSD
 
+from ekgid import ID
 from test_governance_registry import EX, ROOT, turtle
 
 
@@ -28,11 +29,11 @@ class UseCaseStereotypeTests(unittest.TestCase):
 
     def tree(self, parent=None, child=None, limits=()):
         data = Graph()
-        for node, kind in ((EX.parent, parent), (EX.child, child)):
+        for node, kind in ((ID.parent, parent), (ID.child, child)):
             data.add((node, RDF.type, USE_CASE.UseCase))
             if kind is not None:
                 data.add((node, USE_CASE.hasStereoType, kind))
-        data.add((EX.child, USE_CASE.partOf, EX.parent))
+        data.add((ID.child, USE_CASE.partOf, ID.parent))
         for kind in (AREA, DOMAIN, OTHER):
             data.add((kind, RDF.type, USE_CASE.UseCaseStereoType))
         for limit in limits:
@@ -58,7 +59,7 @@ class UseCaseStereotypeTests(unittest.TestCase):
         for child in (OTHER, AREA, None):
             with self.subTest(child=child):
                 self.assertEqual(self.failures(self.tree(AREA, child, [limit])),
-                                 {(EX.child, USE_CASE.UseCaseAllowedChildShape)})
+                                 {(ID.child, USE_CASE.UseCaseAllowedChildShape)})
 
     def test_parents_are_limited_to_the_allowed_stereotypes(self):
         limit = (DOMAIN, USE_CASE.allowedParentStereoType, AREA)
@@ -67,7 +68,7 @@ class UseCaseStereotypeTests(unittest.TestCase):
         for parent in (OTHER, DOMAIN, None):
             with self.subTest(parent=parent):
                 self.assertEqual(self.failures(self.tree(parent, DOMAIN, [limit])),
-                                 {(EX.child, USE_CASE.UseCaseAllowedParentShape)})
+                                 {(ID.child, USE_CASE.UseCaseAllowedParentShape)})
 
     def test_several_values_each_allow_more(self):
         limits = [(AREA, USE_CASE.allowedChildStereoType, kind) for kind in (DOMAIN, OTHER)]
@@ -77,14 +78,14 @@ class UseCaseStereotypeTests(unittest.TestCase):
 
     def test_only_direct_children_are_limited(self):
         data = self.tree(AREA, DOMAIN, [(AREA, USE_CASE.allowedChildStereoType, DOMAIN)])
-        data.add((EX.grandchild, RDF.type, USE_CASE.UseCase))
-        data.add((EX.grandchild, USE_CASE.hasStereoType, OTHER))
-        data.add((EX.grandchild, USE_CASE.partOf, EX.child))
+        data.add((ID.grandchild, RDF.type, USE_CASE.UseCase))
+        data.add((ID.grandchild, USE_CASE.hasStereoType, OTHER))
+        data.add((ID.grandchild, USE_CASE.partOf, ID.child))
         self.assertEqual(self.failures(data), set())
 
     def test_a_root_meets_a_parent_limit(self):
         data = self.tree(None, None, [(DOMAIN, USE_CASE.allowedParentStereoType, AREA)])
-        data.add((EX.parent, USE_CASE.hasStereoType, DOMAIN))
+        data.add((ID.parent, USE_CASE.hasStereoType, DOMAIN))
         self.assertEqual(self.failures(data), set())
 
     def test_a_limit_names_a_stereotype_iri(self):
@@ -103,7 +104,7 @@ class UseCaseStereotypeTests(unittest.TestCase):
 
     def roots(self, *permissions):
         data = Graph()
-        for node, kind in ((EX.area, AREA), (EX.other, OTHER), (EX.plain, None)):
+        for node, kind in ((ID.area, AREA), (ID.other, OTHER), (ID.plain, None)):
             data.add((node, RDF.type, USE_CASE.UseCase))
             if kind is not None:
                 data.add((kind, RDF.type, USE_CASE.UseCaseStereoType))
@@ -124,35 +125,35 @@ class UseCaseStereotypeTests(unittest.TestCase):
         for value in (Literal(True), Literal("1", datatype=XSD.boolean)):
             with self.subTest(value=value):
                 self.assertEqual(self.rejected_roots(self.roots((AREA, value))),
-                                 {EX.other, EX.plain})
+                                 {ID.other, ID.plain})
         both = self.roots((AREA, Literal(True)), (OTHER, Literal(True)))
-        self.assertEqual(self.rejected_roots(both), {EX.plain})
+        self.assertEqual(self.rejected_roots(both), {ID.plain})
 
     def test_a_refusal_rejects_only_that_stereotype(self):
-        self.assertEqual(self.rejected_roots(self.roots((AREA, Literal(False)))), {EX.area})
+        self.assertEqual(self.rejected_roots(self.roots((AREA, Literal(False)))), {ID.area})
         mixed = self.roots((AREA, Literal(True)), (OTHER, Literal(False)))
-        self.assertEqual(self.rejected_roots(mixed), {EX.other, EX.plain})
+        self.assertEqual(self.rejected_roots(mixed), {ID.other, ID.plain})
 
     def test_a_parent_satisfies_the_root_rule(self):
         data = self.roots((AREA, Literal(True)))
-        for node in (EX.other, EX.plain):
-            data.add((node, USE_CASE.partOf, EX.area))
+        for node in (ID.other, ID.plain):
+            data.add((node, USE_CASE.partOf, ID.area))
         self.assertEqual(self.rejected_roots(data), set())
 
     def story_in(self, kind, *values):
         data = Graph()
-        data.add((EX.story, RDF.type, STORY.Story))
-        data.add((EX.story, STORY.partOfUseCase, EX.useCase))
-        data.add((EX.useCase, RDF.type, USE_CASE.UseCase))
+        data.add((ID.story, RDF.type, STORY.Story))
+        data.add((ID.story, STORY.partOfUseCase, ID.useCase))
+        data.add((ID.useCase, RDF.type, USE_CASE.UseCase))
         if kind is not None:
-            data.add((EX.useCase, USE_CASE.hasStereoType, kind))
+            data.add((ID.useCase, USE_CASE.hasStereoType, kind))
         data.add((AREA, RDF.type, USE_CASE.UseCaseStereoType))
         for value in values:
             data.add((AREA, STORY.canHaveStories, value))
         return data
 
     def test_stories_are_allowed_unless_the_stereotype_opts_out(self):
-        rejected = {(EX.story, STORY.StoryAllowedUseCaseShape)}
+        rejected = {(ID.story, STORY.StoryAllowedUseCaseShape)}
         for kind, values, expected in (
             (AREA, (), set()), (None, (), set()), (OTHER, (Literal(False),), set()),
             (AREA, (Literal(True),), set()), (AREA, (Literal(False),), rejected),
@@ -178,13 +179,13 @@ class UseCaseStereotypeTests(unittest.TestCase):
 
     def test_documented_root_and_story_options(self):
         data = self.roots() + self.root_data
-        data.add((EX.rootUseCase, RDF.type, USE_CASE.UseCase))
-        data.add((EX.rootUseCase, USE_CASE.hasStereoType, USE_CASE.UseCaseStereoTypeEnterprise))
+        data.add((ID.rootUseCase, RDF.type, USE_CASE.UseCase))
+        data.add((ID.rootUseCase, USE_CASE.hasStereoType, USE_CASE.UseCaseStereoTypeEnterprise))
         self.assertEqual({node for node, _ in self.failures(data, ont_graph=self.ontology)},
-                         {EX.area, EX.other, EX.plain})
+                         {ID.area, ID.other, ID.plain})
         story = self.story_in(AREA) + self.stories
         self.assertEqual(self.failures(story, self.story),
-                         {(EX.story, STORY.StoryAllowedUseCaseShape)})
+                         {(ID.story, STORY.StoryAllowedUseCaseShape)})
 
     def test_the_use_case_ontology_does_not_know_stories(self):
         self.assertEqual(self.story.value(STORY.canHaveStories, RDFS.domain),
@@ -195,14 +196,14 @@ class UseCaseStereotypeTests(unittest.TestCase):
         self.assertEqual(self.failures(self.example), set())
         misplaced = Graph()
         misplaced += self.example
-        misplaced.set((EX.customerIdentity, USE_CASE.hasStereoType, EX.CapabilityArea))
+        misplaced.set((ID.customerIdentity, USE_CASE.hasStereoType, EX.CapabilityArea))
         self.assertEqual(self.failures(misplaced),
-                         {(EX.customerIdentity, USE_CASE.UseCaseAllowedChildShape)})
+                         {(ID.customerIdentity, USE_CASE.UseCaseAllowedChildShape)})
         self.assertEqual(self.failures(self.builtin, ont_graph=self.ontology), set())
         data = self.tree(USE_CASE.UseCaseStereoTypeBusinessCapabilityArea,
                          USE_CASE.UseCaseStereoTypeUseCase) + self.builtin
         self.assertEqual(self.failures(data, ont_graph=self.ontology),
-                         {(EX.child, USE_CASE.UseCaseAllowedChildShape)})
+                         {(ID.child, USE_CASE.UseCaseAllowedChildShape)})
 
 
 if __name__ == "__main__":

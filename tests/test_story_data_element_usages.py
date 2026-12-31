@@ -10,6 +10,7 @@ from pyshacl import validate
 from rdflib import BNode, Graph, Literal, Namespace, RDF, RDFS, URIRef
 from rdflib.namespace import OWL
 
+from ekgid import ID
 from story_data import in_use_case
 
 
@@ -49,11 +50,11 @@ class StoryDataElementUsageTests(unittest.TestCase):
     def fixture(self, predicate=STORY.input, kind=STORY.StoryInput,
                 usage=EX.usage):
         data = Graph()
-        data.add((EX.story, RDF.type, STORY.Story))
-        data.add((EX.story, predicate, usage))
+        data.add((ID.story, RDF.type, STORY.Story))
+        data.add((ID.story, predicate, usage))
         data.add((usage, RDF.type, kind))
-        data.add((usage, DATA_ELEMENT.dataElement, EX.data_element))
-        data.add((EX.data_element, RDF.type, DATA_ELEMENT.DataElement))
+        data.add((usage, DATA_ELEMENT.dataElement, ID.data_element))
+        data.add((ID.data_element, RDF.type, DATA_ELEMENT.DataElement))
         return data
 
     def test_specific_links_infer_usage_types_and_general_link(self):
@@ -62,17 +63,17 @@ class StoryDataElementUsageTests(unittest.TestCase):
         for predicate, kind in ROLES:
             usage = BNode()
             usages.append((usage, kind))
-            data.add((EX.story, predicate, usage))
-            data.add((usage, DATA_ELEMENT.dataElement, EX.data_element))
+            data.add((ID.story, predicate, usage))
+            data.add((usage, DATA_ELEMENT.dataElement, ID.data_element))
         graph = self.reason(data)
-        self.assertIn((EX.story, RDF.type, STORY.Story), graph)
-        self.assertIn((EX.data_element, RDF.type, DATA_ELEMENT.DataElement), graph)
-        self.assertNotIn((EX.data_element, RDF.type, STORY.StoryDataElementUsage), graph)
+        self.assertIn((ID.story, RDF.type, STORY.Story), graph)
+        self.assertIn((ID.data_element, RDF.type, DATA_ELEMENT.DataElement), graph)
+        self.assertNotIn((ID.data_element, RDF.type, STORY.StoryDataElementUsage), graph)
         for usage, kind in usages:
             with self.subTest(kind=kind):
                 self.assertIn((usage, RDF.type, kind), graph)
                 self.assertIn((usage, RDF.type, STORY.StoryDataElementUsage), graph)
-                self.assertIn((EX.story, STORY.dataElementUsage, usage), graph)
+                self.assertIn((ID.story, STORY.dataElementUsage, usage), graph)
                 self.assertNotIn((usage, RDF.type, DATA_ELEMENT.DataElement), graph)
         self.assertFalse(list(graph.objects(None, ERROR)))
 
@@ -108,28 +109,28 @@ class StoryDataElementUsageTests(unittest.TestCase):
                     data.add((EX.SpecializedUsage, RDFS.subClassOf, kind))
                     data.add((EX.usage, RDF.type, EX.SpecializedUsage))
                     if missing == "owner":
-                        data.remove((EX.story, predicate, EX.usage))
+                        data.remove((ID.story, predicate, EX.usage))
                     else:
-                        data.remove((EX.usage, DATA_ELEMENT.dataElement, EX.data_element))
+                        data.remove((EX.usage, DATA_ELEMENT.dataElement, ID.data_element))
                     self.assert_valid(data, False)
 
     def test_multiple_owners_are_rejected_across_specialized_and_general_links(self):
         for second_predicate in (STORY.input, STORY.dataElementUsage):
             with self.subTest(second_predicate=second_predicate):
                 data = self.fixture()
-                data.add((EX.otherStory, RDF.type, STORY.Story))
-                data.add((EX.otherStory, second_predicate, EX.usage))
+                data.add((ID.otherStory, RDF.type, STORY.Story))
+                data.add((ID.otherStory, second_predicate, EX.usage))
                 self.assert_valid(data, False, inference="none")
 
     def test_repeated_links_from_one_owner_count_once(self):
         data = self.fixture()
-        data.add((EX.story, STORY.dataElementUsage, EX.usage))
+        data.add((ID.story, STORY.dataElementUsage, EX.usage))
         self.assert_valid(data)
 
     def test_multiple_data_elements_are_rejected(self):
         data = self.fixture()
-        data.add((EX.usage, DATA_ELEMENT.dataElement, EX.otherDataElement))
-        data.add((EX.otherDataElement, RDF.type, DATA_ELEMENT.DataElement))
+        data.add((EX.usage, DATA_ELEMENT.dataElement, ID.otherDataElement))
+        data.add((ID.otherDataElement, RDF.type, DATA_ELEMENT.DataElement))
         self.assert_valid(data, False)
 
     def test_owl_rejects_explicitly_distinct_owners_or_data_elements(self):
@@ -137,29 +138,29 @@ class StoryDataElementUsageTests(unittest.TestCase):
             with self.subTest(conflict=conflict):
                 data = self.fixture()
                 if conflict == "owners":
-                    data.add((EX.otherStory, STORY.dataElementUsage, EX.usage))
-                    data.add((EX.story, OWL.differentFrom, EX.otherStory))
+                    data.add((ID.otherStory, STORY.dataElementUsage, EX.usage))
+                    data.add((ID.story, OWL.differentFrom, ID.otherStory))
                 else:
-                    data.add((EX.usage, DATA_ELEMENT.dataElement, EX.otherDataElement))
-                    data.add((EX.data_element, OWL.differentFrom, EX.otherDataElement))
+                    data.add((EX.usage, DATA_ELEMENT.dataElement, ID.otherDataElement))
+                    data.add((ID.data_element, OWL.differentFrom, ID.otherDataElement))
                 self.assertTrue(list(self.reason(data).objects(None, ERROR)))
 
     def test_shared_data_element_does_not_merge_stories_or_their_usages(self):
         data = self.fixture()
-        data.add((EX.otherStory, STORY.input, EX.otherUsage))
-        data.add((EX.otherUsage, DATA_ELEMENT.dataElement, EX.data_element))
-        data.add((EX.story, OWL.differentFrom, EX.otherStory))
+        data.add((ID.otherStory, STORY.input, EX.otherUsage))
+        data.add((EX.otherUsage, DATA_ELEMENT.dataElement, ID.data_element))
+        data.add((ID.story, OWL.differentFrom, ID.otherStory))
         data.add((EX.usage, OWL.differentFrom, EX.otherUsage))
         self.assert_valid(data)
         graph = self.reason(data)
-        self.assertNotIn((EX.story, OWL.sameAs, EX.otherStory), graph)
+        self.assertNotIn((ID.story, OWL.sameAs, ID.otherStory), graph)
         self.assertNotIn((EX.usage, OWL.sameAs, EX.otherUsage), graph)
         self.assertFalse(list(graph.objects(None, ERROR)))
 
     def test_usages_of_one_data_element_on_one_story_keep_distinct_flags(self):
         data = self.fixture()
-        data.add((EX.story, STORY.input, EX.otherUsage))
-        data.add((EX.otherUsage, DATA_ELEMENT.dataElement, EX.data_element))
+        data.add((ID.story, STORY.input, EX.otherUsage))
+        data.add((EX.otherUsage, DATA_ELEMENT.dataElement, ID.data_element))
         data.add((EX.usage, OWL.differentFrom, EX.otherUsage))
         for usage, mandatory, provided in ((EX.usage, True, False),
                                             (EX.otherUsage, False, True)):
@@ -178,7 +179,7 @@ class StoryDataElementUsageTests(unittest.TestCase):
                                  {Literal(provided)})
 
     def test_a_data_element_cannot_double_as_its_usage(self):
-        data = self.fixture(usage=EX.data_element)
+        data = self.fixture(usage=ID.data_element)
         self.assert_valid(data, False)
         self.assertTrue(list(self.reason(data).objects(None, ERROR)))
 
@@ -186,12 +187,12 @@ class StoryDataElementUsageTests(unittest.TestCase):
         for (first_predicate, first_kind), (second_predicate, second_kind) in combinations(ROLES, 2):
             with self.subTest(first_kind=first_kind, second_kind=second_kind):
                 data = self.fixture(first_predicate, first_kind)
-                data.add((EX.story, second_predicate, EX.usage))
+                data.add((ID.story, second_predicate, EX.usage))
                 self.assert_valid(data, False)
                 self.assertTrue(list(self.reason(data).objects(None, ERROR)))
-                data.remove((EX.story, second_predicate, EX.usage))
-                data.add((EX.story, second_predicate, EX.otherUsage))
-                data.add((EX.otherUsage, DATA_ELEMENT.dataElement, EX.data_element))
+                data.remove((ID.story, second_predicate, EX.usage))
+                data.add((ID.story, second_predicate, EX.otherUsage))
+                data.add((EX.otherUsage, DATA_ELEMENT.dataElement, ID.data_element))
                 self.assert_valid(data)
 
     def test_input_flags_accept_independent_boolean_values(self):
@@ -247,9 +248,9 @@ class StoryDataElementUsageTests(unittest.TestCase):
                 with self.subTest(kind=kind, endpoint=endpoint):
                     data = self.fixture(predicate, kind)
                     if endpoint == "usage":
-                        data.add((EX.story, predicate, Literal("usage")))
+                        data.add((ID.story, predicate, Literal("usage")))
                     else:
-                        data.remove((EX.usage, DATA_ELEMENT.dataElement, EX.data_element))
+                        data.remove((EX.usage, DATA_ELEMENT.dataElement, ID.data_element))
                         data.add((EX.usage, DATA_ELEMENT.dataElement, Literal("data element")))
                     self.assert_valid(data, False)
 
@@ -260,7 +261,7 @@ class StoryDataElementUsageTests(unittest.TestCase):
             with self.subTest(predicate=predicate):
                 self.assertFalse(list(self.story.objects(predicate, RDF.type)))
                 data = self.fixture()
-                data.add((EX.story, predicate, value))
+                data.add((ID.story, predicate, value))
                 self.assert_valid(data, False)
 
     def test_retired_parameter_classes_are_undeclared_and_rejected(self):
@@ -275,9 +276,9 @@ class StoryDataElementUsageTests(unittest.TestCase):
     def test_general_has_data_element_does_not_impose_story_usage_or_local_cardinality(self):
         self.assertFalse(list(self.ontology.objects(DATA_ELEMENT.dataElement, RDFS.domain)))
         data = Graph()
-        data.add((EX.resource, DATA_ELEMENT.dataElement, EX.firstDataElement))
-        data.add((EX.resource, DATA_ELEMENT.dataElement, EX.secondDataElement))
-        data.add((EX.firstDataElement, OWL.differentFrom, EX.secondDataElement))
+        data.add((EX.resource, DATA_ELEMENT.dataElement, ID.firstDataElement))
+        data.add((EX.resource, DATA_ELEMENT.dataElement, ID.secondDataElement))
+        data.add((ID.firstDataElement, OWL.differentFrom, ID.secondDataElement))
         self.assert_valid(data)
         graph = self.reason(data)
         self.assertNotIn((EX.resource, RDF.type, STORY.StoryDataElementUsage), graph)

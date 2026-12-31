@@ -938,18 +938,18 @@ only adds a link.
 @prefix use-case: <https://ekgf.org/ontology/use-case#> .
 @prefix ex: <https://example.test/> .
 
-ex:customerManagement a use-case:UseCase .
-ex:accountOpening a use-case:UseCase .
-ex:loanApplication a use-case:UseCase .
+<urn:uuid:01942b6e-7c1a-7427-8209-53c4bd42cacc> a use-case:UseCase .  # Customer management
+<urn:uuid:01942b6e-7c1a-76fd-8127-62ac5ace6825> a use-case:UseCase .  # Account opening
+<urn:uuid:01942b6e-7c1a-7e62-87ed-305a5a6f58f0> a use-case:UseCase .  # Loan application
 
 # The new use case has one home and is used in both.
-ex:identityCheck a use-case:UseCase ;
-    use-case:partOf ex:customerManagement ;
-    use-case:usedIn ex:accountOpening , ex:loanApplication .
+<urn:uuid:01942b6e-7c1a-7a2a-888b-ba6c67eebbf1> a use-case:UseCase ;  # Identity check
+    use-case:partOf <urn:uuid:01942b6e-7c1a-7427-8209-53c4bd42cacc> ;  # Customer management
+    use-case:usedIn <urn:uuid:01942b6e-7c1a-76fd-8127-62ac5ace6825> , <urn:uuid:01942b6e-7c1a-7e62-87ed-305a5a6f58f0> .  # Account opening, Loan application
 
 # The story moves into it.
-ex:verifyIdentity a story:Story ;
-    story:partOfUseCase ex:identityCheck .
+<urn:uuid:01942b6e-7c1a-70b7-8f11-c690ea926068> a story:Story ;  # Verify identity
+    story:partOfUseCase <urn:uuid:01942b6e-7c1a-7a2a-888b-ba6c67eebbf1> .  # Identity check
 ```
 
 Moving the story keeps its identity: only its `partOfUseCase` link changes.
@@ -1045,7 +1045,7 @@ For example:
 @prefix ekg-story: <https://ekgf.org/ontology/story#> .
 @prefix ex: <https://example.org/> .
 
-ex:findCustomer ekg-story:implementedBy ex:findCustomerSPARQL .
+<urn:uuid:01942b6e-7c1a-7c7a-891d-f946a8bc1f3c> ekg-story:implementedBy ex:findCustomerSPARQL .  # Find customer
 ```
 
 Validate the graph or deliberately selected graph set representing one
@@ -1092,12 +1092,12 @@ For example:
 @prefix ekg-data-element: <https://ekgf.org/ontology/data-element#> .
 @prefix ex: <https://example.org/> .
 
-ex:findCustomer ekg-story:input [
-    ekg-data-element:dataElement ex:customerIdentifier ;
+<urn:uuid:01942b6e-7c1a-7c7a-891d-f946a8bc1f3c> ekg-story:input [  # Find customer
+    ekg-data-element:dataElement <urn:uuid:01942b6e-7c1a-7536-8633-cf094bdebe7c> ;  # Customer identifier
     ekg-story:isMandatory true
 ] .
 
-ex:customerIdentifier a ekg-data-element:DataElement .
+<urn:uuid:01942b6e-7c1a-7536-8633-cf094bdebe7c> a ekg-data-element:DataElement .  # Customer identifier
 ```
 
 The blank node is the story-owned input usage. Its type is inferred
@@ -1187,8 +1187,8 @@ put the contribution into words:
 @prefix story: <https://ekgf.org/ontology/story#> .
 @prefix ex: <https://example.test/> .
 
-ex:seeCustomer story:outcomeContribution [
-    outcome:targetOutcome ex:operationalEfficiency ;
+<urn:uuid:01942b6e-7c1a-7b10-8248-01962b06e408> story:outcomeContribution [  # See customer
+    outcome:targetOutcome <urn:uuid:01942b6e-7c1a-72bb-8377-ee98c713a3e1> ;  # Operational efficiency
     outcome:soThat "we spend less time on manual reviews"@en
 ] .
 ```
@@ -1367,3 +1367,29 @@ this predicate.
 #################################################################
 
 <https://ekgf.org/ontology/story#> a sh:ShapesGraph .
+
+#################################################################
+#    EKGID
+#################################################################
+
+<https://ekgf.org/ontology/story#StoryEkgidShape> a sh:NodeShape ;
+    sh:targetClass <https://ekgf.org/ontology/story#Story> ;
+    sh:nodeKind sh:IRI ;
+    sh:pattern "^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" ;
+    sh:message "A story must be identified by an EKGID: a UUID URN of version 7 in lower case, such as urn:uuid:01942b6e-7c1a-7f3e-9b52-4d8e6a10c3f7."@en ;
+    rdfs:label "Story EKGID Shape"@en ;
+    rdfs:comment "A story must be identified by an EKGID: a UUID URN of version 7, written in lower case. Any other identifier is refused, also a UUID of another version, a web address and a blank node."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/story#> ;
+    annotation:markdownDescription """
+The EKGID is the subject of the story in RDF. It says which story is meant, and
+it never changes. Titles, slugs and publishers can all change.
+
+```turtle
+<urn:uuid:01942b6e-7c1a-7f3e-9b52-4d8e6a10c3f7> a <https://ekgf.org/ontology/story#Story> .
+```
+
+Only a UUID of version 7 is valid, in lower case. Create it once and keep it in the
+source file. The shape checks the form of the identifier. It cannot see that two
+files use the same EKGID for different things. See the
+[guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/ekgid.md).
+"""@en .

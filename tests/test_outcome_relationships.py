@@ -8,6 +8,8 @@ from owlrl import DeductiveClosure, OWLRL_Semantics
 from pyshacl import validate
 from rdflib import BNode, Dataset, Graph, Literal, Namespace, OWL, RDF, RDFS, URIRef
 
+from ekgid import ID
+
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTCOME = Namespace("https://ekgf.org/ontology/outcome#")
@@ -28,13 +30,13 @@ class OutcomeRelationshipTests(unittest.TestCase):
         cls.use_case = Graph().parse(ROOT / "ekgf-use-case.ttl", format="turtle")
         cls.ontology = cls.outcome + cls.use_case
 
-    def fixture(self):
+    def fixture(self, relationship=RELATIONSHIP):
         data = Graph()
-        data.add((RELATIONSHIP, RDF.type, OUTCOME.OutcomeRelationship))
-        data.add((EX.useCase, RDF.type, USE_CASE.UseCase))
-        data.add((EX.outcome, RDF.type, OUTCOME.Outcome))
-        data.add((RELATIONSHIP, OUTCOME.useCase, EX.useCase))
-        data.add((RELATIONSHIP, OUTCOME.targetOutcome, EX.outcome))
+        data.add((relationship, RDF.type, OUTCOME.OutcomeRelationship))
+        data.add((ID.useCase, RDF.type, USE_CASE.UseCase))
+        data.add((ID.outcome, RDF.type, OUTCOME.Outcome))
+        data.add((relationship, OUTCOME.useCase, ID.useCase))
+        data.add((relationship, OUTCOME.targetOutcome, ID.outcome))
         return data
 
     def assert_valid(self, data, expected=True, inference="rdfs", **options):
@@ -71,9 +73,9 @@ class OutcomeRelationshipTests(unittest.TestCase):
         graph = self.reason(data)
         for triple in (
             (RELATIONSHIP, RDF.type, OUTCOME.OutcomeRelationship),
-            (EX.useCase, RDF.type, USE_CASE.UseCase),
-            (EX.outcome, RDF.type, OUTCOME.Outcome),
-            (EX.useCase, OUTCOME.hasOutcome, EX.outcome),
+            (ID.useCase, RDF.type, USE_CASE.UseCase),
+            (ID.outcome, RDF.type, OUTCOME.Outcome),
+            (ID.useCase, OUTCOME.hasOutcome, ID.outcome),
         ):
             self.assertIn(triple, graph)
         self.assertFalse(list(graph.objects(None, ERROR)))
@@ -90,8 +92,8 @@ class OutcomeRelationshipTests(unittest.TestCase):
                     data.remove((RELATIONSHIP, missing, None))
                     self.assert_valid(data, False)
         for predicate, obj in (
-            (OUTCOME.useCase, EX.useCase),
-            (OUTCOME.targetOutcome, EX.outcome),
+            (OUTCOME.useCase, ID.useCase),
+            (OUTCOME.targetOutcome, ID.outcome),
             (OUTCOME.contributionDescription, Literal("A contribution")),
         ):
             with self.subTest(predicate=predicate):
@@ -101,14 +103,14 @@ class OutcomeRelationshipTests(unittest.TestCase):
 
     def test_multiple_source_terms_fail(self):
         data = self.fixture()
-        data.add((EX.otherUseCase, RDF.type, USE_CASE.UseCase))
-        data.add((RELATIONSHIP, OUTCOME.useCase, EX.otherUseCase))
+        data.add((ID.otherUseCase, RDF.type, USE_CASE.UseCase))
+        data.add((RELATIONSHIP, OUTCOME.useCase, ID.otherUseCase))
         self.assert_valid(data, False, inference="none")
 
     def test_multiple_target_terms_fail_before_identity_reasoning(self):
         data = self.fixture()
-        data.add((EX.otherOutcome, RDF.type, OUTCOME.Outcome))
-        data.add((RELATIONSHIP, OUTCOME.targetOutcome, EX.otherOutcome))
+        data.add((ID.otherOutcome, RDF.type, OUTCOME.Outcome))
+        data.add((RELATIONSHIP, OUTCOME.targetOutcome, ID.otherOutcome))
         self.assert_valid(data, False, inference="none")
 
     def test_relationship_has_a_uuid_urn_identity(self):
@@ -132,8 +134,9 @@ class OutcomeRelationshipTests(unittest.TestCase):
     def test_relationship_is_disjoint_from_source_and_target_roles(self):
         for kind in (OUTCOME.Outcome, USE_CASE.UseCase):
             with self.subTest(kind=kind):
-                data = self.fixture()
-                data.add((RELATIONSHIP, RDF.type, kind))
+                # An EKGID, so that only the two roles are wrong.
+                data = self.fixture(ID.relationship)
+                data.add((ID.relationship, RDF.type, kind))
                 self.assert_valid(data, False)
                 self.assertTrue(list(self.reason(data).objects(None, ERROR)))
 
@@ -141,8 +144,8 @@ class OutcomeRelationshipTests(unittest.TestCase):
         for same_source, same_target in ((True, False), (False, True), (True, True)):
             with self.subTest(same_source=same_source, same_target=same_target):
                 data = self.fixture()
-                source = EX.useCase if same_source else EX.otherUseCase
-                target = EX.outcome if same_target else EX.otherOutcome
+                source = ID.useCase if same_source else ID.otherUseCase
+                target = ID.outcome if same_target else ID.otherOutcome
                 data.add((OTHER_RELATIONSHIP, RDF.type, OUTCOME.OutcomeRelationship))
                 data.add((OTHER_RELATIONSHIP, OUTCOME.useCase, source))
                 data.add((OTHER_RELATIONSHIP, OUTCOME.targetOutcome, target))
@@ -156,14 +159,14 @@ class OutcomeRelationshipTests(unittest.TestCase):
                 self.assert_valid(data)
                 graph = self.reason(data)
                 for first, second in ((RELATIONSHIP, OTHER_RELATIONSHIP),
-                                      (EX.useCase, EX.otherUseCase),
-                                      (EX.outcome, EX.otherOutcome)):
+                                      (ID.useCase, ID.otherUseCase),
+                                      (ID.outcome, ID.otherOutcome)):
                     self.assertNotIn((first, OWL.sameAs, second), graph)
                 self.assertFalse(list(graph.objects(None, ERROR)))
 
     def test_owl_reports_explicitly_distinct_conflicting_endpoints(self):
-        for predicate, other in ((OUTCOME.useCase, EX.otherUseCase),
-                                 (OUTCOME.targetOutcome, EX.otherOutcome)):
+        for predicate, other in ((OUTCOME.useCase, ID.otherUseCase),
+                                 (OUTCOME.targetOutcome, ID.otherOutcome)):
             with self.subTest(predicate=predicate):
                 data = self.fixture()
                 original = data.value(RELATIONSHIP, predicate)
@@ -186,7 +189,7 @@ class OutcomeRelationshipTests(unittest.TestCase):
 
     def test_outcome_priority_stays_on_the_outcome(self):
         data = self.fixture()
-        data.add((EX.outcome, OUTCOME.priority, Literal(1)))
+        data.add((ID.outcome, OUTCOME.priority, Literal(1)))
         self.assert_valid(data)
         data.add((RELATIONSHIP, OUTCOME.priority, Literal(2)))
         self.assert_valid(data, False)
@@ -194,23 +197,23 @@ class OutcomeRelationshipTests(unittest.TestCase):
 
     def test_parentage_and_reuse_do_not_inherit_outcomes_or_assert_ownership(self):
         data = self.fixture()
-        data.add((EX.child, USE_CASE.partOf, EX.useCase))
-        data.add((EX.reused, USE_CASE.usedIn, EX.useCase))
+        data.add((ID.child, USE_CASE.partOf, ID.useCase))
+        data.add((ID.reused, USE_CASE.usedIn, ID.useCase))
         graph = self.reason(data)
-        for node in (EX.child, EX.reused):
+        for node in (ID.child, ID.reused):
             self.assertEqual(list(graph.subjects(OUTCOME.useCase, node)), [])
             self.assertEqual(list(graph.objects(node, OUTCOME.hasOutcome)), [])
         self.assertEqual(set(graph.subject_objects(USE_CASE.attachedTo)),
-                         {(RELATIONSHIP, EX.useCase), (EX.child, EX.useCase),
-                          (EX.reused, EX.useCase)})
+                         {(RELATIONSHIP, ID.useCase), (ID.child, ID.useCase),
+                          (ID.reused, ID.useCase)})
         for predicate in (USE_CASE.ownsOutcome, OUTCOME.isOutcomeOwnedBy):
             self.assertEqual(list(graph.triples((None, predicate, None))), [])
 
     def test_direct_summaries_and_story_contributions_do_not_invent_relationships(self):
         data = Graph()
-        data.add((EX.useCase, OUTCOME.hasOutcome, EX.outcome))
-        data.add((EX.resource, OUTCOME.hasOutcome, EX.outcome))
-        data.add((EX.story, STORY.contributesTo, EX.outcome))
+        data.add((ID.useCase, OUTCOME.hasOutcome, ID.outcome))
+        data.add((EX.resource, OUTCOME.hasOutcome, ID.outcome))
+        data.add((ID.story, STORY.contributesTo, ID.outcome))
         graph = self.reason(data)
         self.assertEqual(list(graph.subjects(RDF.type, OUTCOME.OutcomeRelationship)), [])
         self.assert_valid(data)
@@ -218,8 +221,8 @@ class OutcomeRelationshipTests(unittest.TestCase):
     def test_snapshot_context_counts_distinct_endpoint_terms(self):
         dataset = Dataset()
         merged = Graph()
-        for name, source in ((EX.firstSnapshot, EX.firstVersion),
-                             (EX.secondSnapshot, EX.secondVersion)):
+        for name, source in ((EX.firstSnapshot, ID.firstVersion),
+                             (EX.secondSnapshot, ID.secondVersion)):
             snapshot = dataset.graph(name)
             snapshot += self.fixture()
             snapshot.set((RELATIONSHIP, OUTCOME.useCase, source))
@@ -253,8 +256,8 @@ class OutcomeRelationshipTests(unittest.TestCase):
         query, = re.findall(r"```sparql\n(.*?)```", text, re.DOTALL)
         rows = list(data.query(query))
         self.assertEqual(len(rows), 2)
-        self.assertEqual({row.useCase for row in rows}, {EX.caseReview, EX.caseIntake})
-        self.assertEqual({row.outcome for row in rows}, {EX.shorterHandlingTime})
+        self.assertEqual({row.useCase for row in rows}, {ID.caseReview, ID.caseIntake})
+        self.assertEqual({row.outcome for row in rows}, {ID.shorterHandlingTime})
         self.assertTrue(all(str(row.contribution).strip() for row in rows))
         graph = self.reason(data)
         for row in rows:

@@ -30,16 +30,16 @@ ex:catalogProfile a prof:Profile ;
 ex:creditProfile a prof:Profile ;
     rdfs:label "Credit data profile"@en .
 
-ex:banking a use-case:UseCase ;
+<urn:uuid:01942b6e-7c1a-768b-8a9b-33ad38d5d458> a use-case:UseCase ;  # Banking
     rdfs:label "Banking"@en ;
     artgov:applicationProfile ex:catalogProfile .
-ex:lending a use-case:UseCase ;
+<urn:uuid:01942b6e-7c1a-733e-8c8d-9d589c9ec5ec> a use-case:UseCase ;  # Lending
     rdfs:label "Lending"@en ;
-    use-case:partOf ex:banking ;
+    use-case:partOf <urn:uuid:01942b6e-7c1a-768b-8a9b-33ad38d5d458> ;  # Banking
     artgov:applicationProfile ex:creditProfile .
-ex:loanApproval a use-case:UseCase ;
+<urn:uuid:01942b6e-7c1a-740d-8508-b33bd0a9425b> a use-case:UseCase ;  # Loan approval
     rdfs:label "Loan approval"@en ;
-    use-case:partOf ex:lending .
+    use-case:partOf <urn:uuid:01942b6e-7c1a-733e-8c8d-9d589c9ec5ec> .  # Lending
 ```
 
 These profiles apply:

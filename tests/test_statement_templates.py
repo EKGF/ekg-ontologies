@@ -9,6 +9,7 @@ from owlrl import DeductiveClosure, OWLRL_Semantics
 from pyshacl import validate
 from rdflib import Graph, Literal, Namespace, RDF, RDFS, URIRef
 
+from ekgid import ID
 from story_data import in_use_case
 
 
@@ -41,7 +42,7 @@ class StatementTemplateTests(unittest.TestCase):
 
     def fixture(self):
         data = Graph()
-        data.add((EX.story, STORY.implementedBy, EX.implementation))
+        data.add((ID.story, STORY.implementedBy, EX.implementation))
         data.add((EX.implementation, SPARQL.hasTemplate, EX.template))
         data.add((EX.implementation, SPARQL.usesRenderer, EX.renderer))
         data.add((EX.template, SPARQL.templateText,
@@ -117,7 +118,7 @@ class StatementTemplateTests(unittest.TestCase):
                 data.add((EX.implementation, predicate, Literal("unexpanded source")))
                 self.assert_valid(data, False)
         data = Graph()
-        data.add((EX.story, STORY.implementedBy, EX.implementation))
+        data.add((ID.story, STORY.implementedBy, EX.implementation))
         data.add((EX.implementation, SPARQL.sparql, Literal("ASK {}")))
         self.assert_valid(data)
 
@@ -149,7 +150,7 @@ class StatementTemplateTests(unittest.TestCase):
 
     def test_migrated_placeholder_keeps_its_identity_and_requires_a_language(self):
         data = Graph()
-        data.add((EX.data_element, DATA_ELEMENT.manifestation, EX.placeholder))
+        data.add((ID.data_element, DATA_ELEMENT.manifestation, EX.placeholder))
         data.add((EX.occurrence, DATA_ELEMENT.occurrenceOf, EX.placeholder))
         data.add((EX.placeholder, RDF.type, DATA_ELEMENT.LegraDollarManifestation))
         data.add((EX.placeholder, DATA_ELEMENT.manifestationValue, Literal("$m")))
@@ -162,7 +163,7 @@ class StatementTemplateTests(unittest.TestCase):
         self.language(data)
         data.add((EX.placeholder, DATA_ELEMENT.templateLanguage, EX.language))
         self.assert_valid(data)
-        self.assertIn((EX.data_element, DATA_ELEMENT.manifestation, EX.placeholder), data)
+        self.assertIn((ID.data_element, DATA_ELEMENT.manifestation, EX.placeholder), data)
         self.assertIn((EX.occurrence, DATA_ELEMENT.occurrenceOf, EX.placeholder), data)
 
     def test_template_language_does_not_type_a_document_as_a_placeholder(self):

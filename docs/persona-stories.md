@@ -22,40 +22,40 @@ If the persona is an agent, the agent sees these stories as the
 @prefix use-case: <https://ekgf.org/ontology/use-case#> .
 @prefix ex: <https://example.test/> .
 
-ex:banking a use-case:UseCase .
-ex:lending a use-case:UseCase ;
-    use-case:partOf ex:banking .
-ex:loanApproval a use-case:UseCase ;
-    use-case:partOf ex:lending .
+<urn:uuid:01942b6e-7c1a-768b-8a9b-33ad38d5d458> a use-case:UseCase .  # Banking
+<urn:uuid:01942b6e-7c1a-733e-8c8d-9d589c9ec5ec> a use-case:UseCase ;  # Lending
+    use-case:partOf <urn:uuid:01942b6e-7c1a-768b-8a9b-33ad38d5d458> .  # Banking
+<urn:uuid:01942b6e-7c1a-740d-8508-b33bd0a9425b> a use-case:UseCase ;  # Loan approval
+    use-case:partOf <urn:uuid:01942b6e-7c1a-733e-8c8d-9d589c9ec5ec> .  # Lending
 
-ex:employee a persona:Persona ;
-    persona:partOfUseCase ex:banking .
-ex:reviewer a persona:Persona ;
-    persona:partOfUseCase ex:lending ;
-    persona:isSubPersonaOf ex:employee .
-ex:seniorReviewer a persona:Persona ;
-    persona:partOfUseCase ex:loanApproval ;
-    persona:isSubPersonaOf ex:reviewer .
+<urn:uuid:01942b6e-7c1a-72fd-8c01-77057d3a5c6c> a persona:Persona ;  # Employee
+    persona:partOfUseCase <urn:uuid:01942b6e-7c1a-768b-8a9b-33ad38d5d458> .  # Banking
+<urn:uuid:01942b6e-7c1a-72d7-8099-9ae1805e4bce> a persona:Persona ;  # Reviewer
+    persona:partOfUseCase <urn:uuid:01942b6e-7c1a-733e-8c8d-9d589c9ec5ec> ;  # Lending
+    persona:isSubPersonaOf <urn:uuid:01942b6e-7c1a-72fd-8c01-77057d3a5c6c> .  # Employee
+<urn:uuid:01942b6e-7c1a-7be8-8900-6079ed18bc45> a persona:Persona ;  # Senior reviewer
+    persona:partOfUseCase <urn:uuid:01942b6e-7c1a-740d-8508-b33bd0a9425b> ;  # Loan approval
+    persona:isSubPersonaOf <urn:uuid:01942b6e-7c1a-72d7-8099-9ae1805e4bce> .  # Reviewer
 
-ex:reportConflict a story:Story ;
-    story:partOfUseCase ex:banking ;
-    story:playedBy ex:employee .
-ex:reviewApplication a story:Story ;
-    story:partOfUseCase ex:lending ;
-    story:playedBy ex:reviewer .
-ex:approveLoan a story:Story ;
-    story:partOfUseCase ex:loanApproval ;
-    story:playedBy ex:seniorReviewer .
+<urn:uuid:01942b6e-7c1a-765f-8e67-08b0cd18fbbe> a story:Story ;  # Report conflict
+    story:partOfUseCase <urn:uuid:01942b6e-7c1a-768b-8a9b-33ad38d5d458> ;  # Banking
+    story:playedBy <urn:uuid:01942b6e-7c1a-72fd-8c01-77057d3a5c6c> .  # Employee
+<urn:uuid:01942b6e-7c1a-75f6-8ccd-be30d19b16d8> a story:Story ;  # Review application
+    story:partOfUseCase <urn:uuid:01942b6e-7c1a-733e-8c8d-9d589c9ec5ec> ;  # Lending
+    story:playedBy <urn:uuid:01942b6e-7c1a-72d7-8099-9ae1805e4bce> .  # Reviewer
+<urn:uuid:01942b6e-7c1a-7017-8d46-ee9517614e8d> a story:Story ;  # Approve loan
+    story:partOfUseCase <urn:uuid:01942b6e-7c1a-740d-8508-b33bd0a9425b> ;  # Loan approval
+    story:playedBy <urn:uuid:01942b6e-7c1a-7be8-8900-6079ed18bc45> .  # Senior reviewer
 
 ex:employeeInBanking a persona:UseCaseInvolvement ;
-    persona:involvedPersona ex:employee ;
-    persona:useCase ex:banking .
+    persona:involvedPersona <urn:uuid:01942b6e-7c1a-72fd-8c01-77057d3a5c6c> ;  # Employee
+    persona:useCase <urn:uuid:01942b6e-7c1a-768b-8a9b-33ad38d5d458> .  # Banking
 ex:reviewerInLending a persona:UseCaseInvolvement ;
-    persona:involvedPersona ex:reviewer ;
-    persona:useCase ex:lending .
+    persona:involvedPersona <urn:uuid:01942b6e-7c1a-72d7-8099-9ae1805e4bce> ;  # Reviewer
+    persona:useCase <urn:uuid:01942b6e-7c1a-733e-8c8d-9d589c9ec5ec> .  # Lending
 ex:seniorReviewerInLoanApproval a persona:UseCaseInvolvement ;
-    persona:involvedPersona ex:seniorReviewer ;
-    persona:useCase ex:loanApproval .
+    persona:involvedPersona <urn:uuid:01942b6e-7c1a-7be8-8900-6079ed18bc45> ;  # Senior reviewer
+    persona:useCase <urn:uuid:01942b6e-7c1a-740d-8508-b33bd0a9425b> .  # Loan approval
 ```
 
 ## Who can play a story
@@ -89,7 +89,8 @@ that its persona can play.
 
 A persona that plays a story is involved in the use case of that story. A reasoner
 that supports OWL property chains derives
-`ex:reviewer persona:involvedInUseCase ex:lending` from it.
+from it that the persona Reviewer is involved (`persona:involvedInUseCase`) in the
+use case Lending.
 
 Record the involvement itself as a
 [`persona:UseCaseInvolvement`](persona-involvement.md). It is the main link between a

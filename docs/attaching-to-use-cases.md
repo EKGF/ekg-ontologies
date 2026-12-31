@@ -64,18 +64,18 @@ Use the link in your data:
 @prefix use-case: <https://ekgf.org/ontology/use-case#> .
 @prefix ex: <https://example.test/> .
 
-ex:caseReview a use-case:UseCase .
+<urn:uuid:01942b6e-7c1a-725d-8917-0a2f1ddf1215> a use-case:UseCase .  # Case review
 
 ex:portalRenewal a project:Project ;
-    project:supportsUseCase ex:caseReview .
+    project:supportsUseCase <urn:uuid:01942b6e-7c1a-725d-8917-0a2f1ddf1215> .  # Case review
 ```
 
 ## Find everything attached to a use case
 
 `attachedTo` finds a satellite because the satellite's link is declared a
 subproperty of it. From the data above, a reasoner that supports RDFS derives
-`ex:portalRenewal use-case:attachedTo ex:caseReview`, and a query for
-`attachedTo` alone is enough.
+that `ex:portalRenewal` is attached (`use-case:attachedTo`) to the use case Case
+review, and a query for `attachedTo` alone is enough.
 
 Without a reasoner, let the query follow the declarations. The data and the
 ontologies of the satellites must both be in the queried graph:
@@ -87,7 +87,7 @@ PREFIX use-case: <https://ekgf.org/ontology/use-case#>
 
 SELECT DISTINCT ?satellite ?link WHERE {
     ?link rdfs:subPropertyOf* use-case:attachedTo .
-    ?satellite ?link ex:caseReview .
+    ?satellite ?link <urn:uuid:01942b6e-7c1a-725d-8917-0a2f1ddf1215> .  # Case review
     FILTER NOT EXISTS { ?satellite a use-case:UseCase }
 }
 ```

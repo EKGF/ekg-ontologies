@@ -8,6 +8,7 @@ from pyshacl import validate
 from rdflib import BNode, Graph, Literal, Namespace, RDF
 from rdflib.namespace import OWL
 
+from ekgid import ID
 from test_governance_registry import ERROR, EX, ROOT, turtle
 
 
@@ -28,10 +29,10 @@ class PersonaOwnershipTests(unittest.TestCase):
 
     def owned(self, *owners):
         data = Graph()
-        data.add((EX.persona, RDF.type, PERSONA.Persona))
+        data.add((ID.persona, RDF.type, PERSONA.Persona))
         for owner in owners:
             data.add((owner, RDF.type, USE_CASE.UseCase))
-            data.add((EX.persona, PERSONA.partOfUseCase, owner))
+            data.add((ID.persona, PERSONA.partOfUseCase, owner))
         return data
 
     def results(self, data):
@@ -44,28 +45,28 @@ class PersonaOwnershipTests(unittest.TestCase):
 
     def test_an_owner_is_optional(self):
         self.assertEqual(self.results(self.owned()), [])
-        self.assertEqual(self.results(self.owned(EX.useCase)), [])
+        self.assertEqual(self.results(self.owned(ID.useCase)), [])
 
     def test_a_persona_has_a_single_owner(self):
-        (shape, message), = self.results(self.owned(EX.first, EX.second))
+        (shape, message), = self.results(self.owned(ID.first, ID.second))
         self.assertEqual(shape, PERSONA.PersonaSingleUseCaseShape)
-        self.assertIn(str(EX.first), message)
-        self.assertIn(str(EX.second), message)
+        self.assertIn(str(ID.first), message)
+        self.assertIn(str(ID.second), message)
 
     def test_the_owner_is_a_use_case_with_an_iri(self):
         for owner in (Literal("use case"), EX.unknown, BNode()):
             with self.subTest(owner=owner):
                 data = self.owned()
-                data.add((EX.persona, PERSONA.partOfUseCase, owner))
+                data.add((ID.persona, PERSONA.partOfUseCase, owner))
                 self.assertEqual(self.shapes(data), {PERSONA.PersonaValidUseCaseShape})
 
     def test_ownership_is_not_involvement_and_merges_no_owners(self):
-        graph = self.ontology + self.owned(EX.first, EX.second)
+        graph = self.ontology + self.owned(ID.first, ID.second)
         DeductiveClosure(OWLRL_Semantics).expand(graph)
-        self.assertIn((EX.persona, USE_CASE.attachedTo, EX.first), graph)
-        self.assertNotIn((EX.persona, PERSONA.involvedInUseCase, EX.first), graph)
-        self.assertNotIn((EX.persona, RDF.type, USE_CASE.UseCase), graph)
-        self.assertNotIn((EX.first, OWL.sameAs, EX.second), graph)
+        self.assertIn((ID.persona, USE_CASE.attachedTo, ID.first), graph)
+        self.assertNotIn((ID.persona, PERSONA.involvedInUseCase, ID.first), graph)
+        self.assertNotIn((ID.persona, RDF.type, USE_CASE.UseCase), graph)
+        self.assertNotIn((ID.first, OWL.sameAs, ID.second), graph)
         self.assertFalse(list(graph.objects(None, ERROR)))
 
     def personas(self, use_case):
@@ -74,25 +75,25 @@ class PersonaOwnershipTests(unittest.TestCase):
 
     def test_documented_personas_are_inherited_down_the_tree_only(self):
         self.assertEqual(self.results(self.example), [])
-        employee = (EX.employee, EX.banking)
-        reviewer = (EX.reviewer, EX.lending)
-        system = (EX.system, EX.banking)
-        own = {(EX.seniorReviewer, EX.loanApproval), (EX.scoringModel, EX.loanApproval)}
-        trader = (EX.trader, EX.trading)
+        employee = (ID.employee, ID.banking)
+        reviewer = (ID.reviewer, ID.lending)
+        system = (ID.system, ID.banking)
+        own = {(ID.seniorReviewer, ID.loanApproval), (ID.scoringModel, ID.loanApproval)}
+        trader = (ID.trader, ID.trading)
         for use_case, expected in (
-            (EX.banking, {employee, system}), (EX.lending, {employee, system, reviewer}),
-            (EX.loanApproval, {employee, system, reviewer} | own),
-            (EX.trading, {employee, system, trader}),
+            (ID.banking, {employee, system}), (ID.lending, {employee, system, reviewer}),
+            (ID.loanApproval, {employee, system, reviewer} | own),
+            (ID.trading, {employee, system, trader}),
         ):
             with self.subTest(use_case=use_case):
                 self.assertEqual(self.personas(use_case), expected)
 
     def test_documented_hierarchy_merges_owned_and_inherited_personas(self):
         rows = {(row.persona, row.broader) for row in
-                self.example.query(self.hierarchy, initBindings={"useCase": EX.loanApproval})}
-        self.assertEqual(rows, {(EX.employee, None), (EX.system, None),
-                                (EX.reviewer, EX.employee),
-                                (EX.seniorReviewer, EX.reviewer), (EX.scoringModel, EX.system)})
+                self.example.query(self.hierarchy, initBindings={"useCase": ID.loanApproval})}
+        self.assertEqual(rows, {(ID.employee, None), (ID.system, None),
+                                (ID.reviewer, ID.employee),
+                                (ID.seniorReviewer, ID.reviewer), (ID.scoringModel, ID.system)})
 
     def plugged(self, persona, broader):
         data = Graph()
@@ -103,17 +104,17 @@ class PersonaOwnershipTests(unittest.TestCase):
     def test_a_persona_plugs_in_only_where_it_is_owned_or_inherited(self):
         rejected = {PERSONA.PersonaAvailableBroaderShape}
         for persona, broader, expected in (
-            (EX.seniorReviewer, EX.scoringModel, set()), (EX.seniorReviewer, EX.system, set()),
-            (EX.seniorReviewer, EX.trader, rejected), (EX.employee, EX.reviewer, rejected),
+            (ID.seniorReviewer, ID.scoringModel, set()), (ID.seniorReviewer, ID.system, set()),
+            (ID.seniorReviewer, ID.trader, rejected), (ID.employee, ID.reviewer, rejected),
         ):
             with self.subTest(persona=persona, broader=broader):
                 self.assertEqual(self.plugged(persona, broader), expected)
 
     def test_personas_without_an_owner_can_be_related_freely(self):
-        data = self.owned(EX.useCase)
-        data.add((EX.other, RDF.type, PERSONA.Persona))
-        data.add((EX.persona, PERSONA.isSubPersonaOf, EX.other))
-        data.add((EX.other, PERSONA.isSubPersonaOf, EX.another))
+        data = self.owned(ID.useCase)
+        data.add((ID.other, RDF.type, PERSONA.Persona))
+        data.add((ID.persona, PERSONA.isSubPersonaOf, ID.other))
+        data.add((ID.other, PERSONA.isSubPersonaOf, ID.another))
         self.assertEqual(self.results(data), [])
 
 

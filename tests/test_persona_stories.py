@@ -7,6 +7,7 @@ from owlrl import DeductiveClosure, OWLRL_Semantics
 from pyshacl import validate
 from rdflib import Graph, Namespace, RDF
 
+from ekgid import ID
 from test_governance_registry import ERROR, EX, ROOT, turtle
 
 
@@ -42,38 +43,38 @@ class PersonaStoryTests(unittest.TestCase):
 
     def test_playing_a_story_is_involvement_in_its_use_case(self):
         data = Graph()
-        data.add((EX.story, STORY.playedBy, EX.persona))
-        data.add((EX.story, STORY.partOfUseCase, EX.useCase))
+        data.add((ID.story, STORY.playedBy, ID.persona))
+        data.add((ID.story, STORY.partOfUseCase, ID.useCase))
         graph = self.reason(data)
-        self.assertIn((EX.persona, PERSONA.involvedInUseCase, EX.useCase), graph)
-        self.assertNotIn((EX.persona, PERSONA.partOfUseCase, EX.useCase), graph)
+        self.assertIn((ID.persona, PERSONA.involvedInUseCase, ID.useCase), graph)
+        self.assertNotIn((ID.persona, PERSONA.partOfUseCase, ID.useCase), graph)
         self.assertEqual(list(graph.subjects(RDF.type, PERSONA.UseCaseInvolvement)), [])
         self.assertFalse(list(graph.objects(None, ERROR)))
 
     def test_involvement_invents_no_story(self):
         data = Graph()
-        data.add((EX.persona, PERSONA.involvedInUseCase, EX.useCase))
-        self.assertEqual(list(self.reason(data).subjects(STORY.playedBy, EX.persona)), [])
+        data.add((ID.persona, PERSONA.involvedInUseCase, ID.useCase))
+        self.assertEqual(list(self.reason(data).subjects(STORY.playedBy, ID.persona)), [])
 
     def test_a_story_uses_an_owned_or_inherited_persona(self):
         self.assertTrue(validate(self.example, shacl_graph=self.story, do_owl_imports=False)[0])
         for persona, expected in (
-            (EX.seniorReviewer, set()), (EX.reviewer, set()), (EX.employee, set()),
-            (EX.trader, {(EX.approveLoan, STORY.StoryAvailablePersonaShape)}),
+            (ID.seniorReviewer, set()), (ID.reviewer, set()), (ID.employee, set()),
+            (ID.trader, {(ID.approveLoan, STORY.StoryAvailablePersonaShape)}),
         ):
             with self.subTest(persona=persona):
                 data = Graph()
                 data += self.example
-                data.add((EX.trader, PERSONA.partOfUseCase, EX.trading))
-                data.set((EX.approveLoan, STORY.playedBy, persona))
+                data.add((ID.trader, PERSONA.partOfUseCase, ID.trading))
+                data.set((ID.approveLoan, STORY.playedBy, persona))
                 self.assertEqual(self.failures(data), expected)
 
     def test_a_persona_from_a_use_case_below_is_not_available(self):
         data = Graph()
         data += self.example
-        data.set((EX.reviewApplication, STORY.playedBy, EX.seniorReviewer))
+        data.set((ID.reviewApplication, STORY.playedBy, ID.seniorReviewer))
         self.assertEqual(self.failures(data),
-                         {(EX.reviewApplication, STORY.StoryAvailablePersonaShape)})
+                         {(ID.reviewApplication, STORY.StoryAvailablePersonaShape)})
 
     def test_an_unavailable_persona_is_accepted_and_reported(self):
         self.assertEqual(self.story.value(STORY.StoryAvailablePersonaShape, SH.severity),
@@ -82,14 +83,14 @@ class PersonaStoryTests(unittest.TestCase):
     def test_a_persona_without_an_owner_is_not_checked(self):
         data = Graph()
         data += self.example
-        data.set((EX.approveLoan, STORY.playedBy, EX.auditor))
+        data.set((ID.approveLoan, STORY.playedBy, ID.auditor))
         self.assertEqual(self.failures(data), set())
 
     def test_documented_query_finds_stories_of_more_general_personas_too(self):
         for persona, expected in (
-            (EX.employee, {EX.reportConflict}),
-            (EX.reviewer, {EX.reportConflict, EX.reviewApplication}),
-            (EX.seniorReviewer, {EX.reportConflict, EX.reviewApplication, EX.approveLoan}),
+            (ID.employee, {ID.reportConflict}),
+            (ID.reviewer, {ID.reportConflict, ID.reviewApplication}),
+            (ID.seniorReviewer, {ID.reportConflict, ID.reviewApplication, ID.approveLoan}),
         ):
             with self.subTest(persona=persona):
                 rows = self.example.query(self.query, initBindings={"persona": persona})

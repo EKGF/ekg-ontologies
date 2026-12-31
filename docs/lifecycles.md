@@ -61,7 +61,7 @@ follow a lifecycle of its own replaces the binding in its own data.
 @prefix ekg-lifecycle: <https://ekgf.org/ontology/lifecycle#> .
 @prefix continuous-improvement: <https://ekgf.org/lifecycle/continuous-improvement#> .
 
-ex:my-story
+<urn:uuid:01942b6e-7c1a-77a2-8daf-cfcbcf31d14d>  # My story
     ekg-lifecycle:followsLifecycle
         <https://ekgf.org/lifecycle/continuous-improvement> ;
     ekg-lifecycle:inState
@@ -95,7 +95,7 @@ ex:Deployed
     ekg-lifecycle:inLifecycle
         <urn:uuid:7a91d5f6-8cb2-4d03-ae61-9b5c2e480f17> .
 
-ex:my-story
+<urn:uuid:01942b6e-7c1a-77a2-8daf-cfcbcf31d14d>  # My story
     ekg-lifecycle:followsLifecycle
         <urn:uuid:7a91d5f6-8cb2-4d03-ae61-9b5c2e480f17> ;
     ekg-lifecycle:inState

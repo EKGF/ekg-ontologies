@@ -41,11 +41,11 @@ data elements. Their occurrences record where the column was found. Save this as
 @prefix ex: <https://example.test/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
-ex:recordIdentifierDataElement a data-element:DataElement ;
+<urn:uuid:01942b6e-7c1a-7f74-855d-d4b2526c37c7> a data-element:DataElement ;  # Record identifier
     rdfs:label "Record identifier"@en ;
     data-element:manifestation ex:identifierColumn .
 
-ex:recordDataElement a data-element:DataElement ;
+<urn:uuid:01942b6e-7c1a-78b0-8f9b-2ba2108c54d2> a data-element:DataElement ;  # Record
     rdfs:label "Record"@en ;
     data-element:manifestation ex:recordsWorksheet .
 

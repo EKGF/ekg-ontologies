@@ -37,12 +37,12 @@ ex:CapabilityDomain a owl:NamedIndividual , use-case:UseCaseStereoType ;
     rdfs:comment "A domain within a capability area."@en ;
     use-case:allowedParentStereoType ex:CapabilityArea .
 
-ex:customer a use-case:UseCase ;
+<urn:uuid:01942b6e-7c1a-7b6c-8458-63875e34487c> a use-case:UseCase ;  # Customer
     use-case:hasStereoType ex:CapabilityArea .
 
-ex:customerIdentity a use-case:UseCase ;
+<urn:uuid:01942b6e-7c1a-7454-899f-985286b1968d> a use-case:UseCase ;  # Customer identity
     use-case:hasStereoType ex:CapabilityDomain ;
-    use-case:partOf ex:customer .
+    use-case:partOf <urn:uuid:01942b6e-7c1a-7b6c-8458-63875e34487c> .  # Customer
 ```
 
 The two limits are independent. Without `allowedParentStereoType`, a capability

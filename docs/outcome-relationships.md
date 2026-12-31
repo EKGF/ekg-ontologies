@@ -49,28 +49,28 @@ Save this complete example as `outcome-data.ttl`:
 @prefix ex: <https://example.test/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
-ex:shorterHandlingTime a outcome:Outcome ;
+<urn:uuid:01942b6e-7c1a-780d-8171-c3d08e3f326f> a outcome:Outcome ;  # Shorter handling time
     rdfs:label "Shorter case handling time"@en ;
     rdfs:comment "Reduce elapsed time from case intake to a completed review."@en .
 
-ex:caseReview a use-case:UseCase ;
+<urn:uuid:01942b6e-7c1a-725d-8917-0a2f1ddf1215> a use-case:UseCase ;  # Case review
     rdfs:label "Case review"@en .
 
 <urn:uuid:fa48a552-6f45-4f01-872e-0146622295d6>
     a outcome:OutcomeRelationship ;
-    outcome:useCase ex:caseReview ;
-    outcome:targetOutcome ex:shorterHandlingTime ;
+    outcome:useCase <urn:uuid:01942b6e-7c1a-725d-8917-0a2f1ddf1215> ;  # Case review
+    outcome:targetOutcome <urn:uuid:01942b6e-7c1a-780d-8171-c3d08e3f326f> ;  # Shorter handling time
     outcome:contributionDescription
         "Reduce the time reviewers spend assembling the information for a decision."@en .
 
-ex:caseIntake a use-case:UseCase ;
+<urn:uuid:01942b6e-7c1a-79a0-85aa-41e380de9965> a use-case:UseCase ;  # Case intake
     rdfs:label "Case intake"@en ;
-    use-case:partOf ex:caseReview .
+    use-case:partOf <urn:uuid:01942b6e-7c1a-725d-8917-0a2f1ddf1215> .  # Case review
 
 <urn:uuid:4fabf150-e1e0-4414-91a7-11b31f92d3ad>
     a outcome:OutcomeRelationship ;
-    outcome:useCase ex:caseIntake ;
-    outcome:targetOutcome ex:shorterHandlingTime ;
+    outcome:useCase <urn:uuid:01942b6e-7c1a-79a0-85aa-41e380de9965> ;  # Case intake
+    outcome:targetOutcome <urn:uuid:01942b6e-7c1a-780d-8171-c3d08e3f326f> ;  # Shorter handling time
     outcome:contributionDescription
         "Collect the required information at intake to reduce later clarification."@en .
 ```

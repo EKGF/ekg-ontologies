@@ -7,6 +7,7 @@ from owlrl import DeductiveClosure, OWLRL_Semantics, RDFS_Semantics
 from rdflib import Graph, Namespace, RDF, RDFS, URIRef
 from rdflib.namespace import OWL
 
+from ekgid import ID
 from test_governance_registry import ERROR, EX, ROOT, turtle
 
 
@@ -85,8 +86,8 @@ class UseCaseSatelliteTests(unittest.TestCase):
         graph = self.use_case + self.project + self.data
         self.assertEqual(self.attached(graph), {EX.portalRenewal})
         DeductiveClosure(RDFS_Semantics).expand(graph)
-        self.assertIn((EX.portalRenewal, USE_CASE.attachedTo, EX.caseReview), graph)
-        self.assertNotIn((EX.portalRenewal, USE_CASE.usedIn, EX.caseReview), graph)
+        self.assertIn((EX.portalRenewal, USE_CASE.attachedTo, ID.caseReview), graph)
+        self.assertNotIn((EX.portalRenewal, USE_CASE.usedIn, ID.caseReview), graph)
 
     def test_an_undeclared_link_is_not_found(self):
         graph = self.use_case + self.data
@@ -97,26 +98,26 @@ class UseCaseSatelliteTests(unittest.TestCase):
         for satellite in self.satellites.values():
             ontologies += satellite
         data = Graph()
-        data.add((EX.story, STORY.partOfUseCase, EX.caseReview))
-        for node, link in ((EX.child, USE_CASE.partOf), (EX.shared, USE_CASE.usedIn)):
+        data.add((ID.story, STORY.partOfUseCase, ID.caseReview))
+        for node, link in ((ID.child, USE_CASE.partOf), (ID.shared, USE_CASE.usedIn)):
             data.add((node, RDF.type, USE_CASE.UseCase))
-            data.add((node, link, EX.caseReview))
-        data.add((RELATIONSHIP, OUTCOME.targetOutcome, EX.outcome))
-        data.add((EX.reviewer, PERSONA.involvedInUseCase, EX.caseReview))
-        data.add((EX.customer, DATA_ELEMENT.usedInUseCase, EX.caseReview))
-        data.add((RELATIONSHIP, OUTCOME.useCase, EX.caseReview))
-        expected = {EX.portalRenewal, EX.story, EX.reviewer, EX.customer,
+            data.add((node, link, ID.caseReview))
+        data.add((RELATIONSHIP, OUTCOME.targetOutcome, ID.outcome))
+        data.add((ID.reviewer, PERSONA.involvedInUseCase, ID.caseReview))
+        data.add((ID.customer, DATA_ELEMENT.usedInUseCase, ID.caseReview))
+        data.add((RELATIONSHIP, OUTCOME.useCase, ID.caseReview))
+        expected = {EX.portalRenewal, ID.story, ID.reviewer, ID.customer,
                     RELATIONSHIP}
         graph = ontologies + data
         self.assertEqual(self.attached(graph), expected)
         DeductiveClosure(OWLRL_Semantics).expand(graph)
-        self.assertEqual(set(graph.subjects(USE_CASE.attachedTo, EX.caseReview)),
-                         expected | {EX.child, EX.shared})
-        self.assertEqual(set(graph.subjects(USE_CASE.usedIn, EX.caseReview)),
-                         {EX.customer, EX.shared})
-        self.assertEqual(set(graph.subjects(USE_CASE.partOf, EX.caseReview)),
-                         {EX.child})
-        self.assertIn((EX.caseReview, OUTCOME.hasOutcome, EX.outcome), graph)
+        self.assertEqual(set(graph.subjects(USE_CASE.attachedTo, ID.caseReview)),
+                         expected | {ID.child, ID.shared})
+        self.assertEqual(set(graph.subjects(USE_CASE.usedIn, ID.caseReview)),
+                         {ID.customer, ID.shared})
+        self.assertEqual(set(graph.subjects(USE_CASE.partOf, ID.caseReview)),
+                         {ID.child})
+        self.assertIn((ID.caseReview, OUTCOME.hasOutcome, ID.outcome), graph)
         self.assertFalse(list(graph.objects(None, ERROR)))
 
 

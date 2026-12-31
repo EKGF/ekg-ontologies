@@ -60,14 +60,14 @@ ex:authority a artgov:Authority ;
     artgov:statesPolicy ex:ontologyPolicy , ex:shapesPolicy .
 
 # The authority governs a branch of the use case tree.
-ex:lending a use-case:UseCase ;
+<urn:uuid:01942b6e-7c1a-733e-8c8d-9d589c9ec5ec> a use-case:UseCase ;  # Lending
     artgov:governedBy ex:authority .
-ex:loanApproval a use-case:UseCase ;
-    use-case:partOf ex:lending .
+<urn:uuid:01942b6e-7c1a-740d-8508-b33bd0a9425b> a use-case:UseCase ;  # Loan approval
+    use-case:partOf <urn:uuid:01942b6e-7c1a-733e-8c8d-9d589c9ec5ec> .  # Lending
 
 # This ontology follows ex:ontologyPolicy, through its use case.
 <https://example.test/ontology/loan-approval> a owl:Ontology ;
-    artgov:partOfUseCase ex:loanApproval ;
+    artgov:partOfUseCase <urn:uuid:01942b6e-7c1a-740d-8508-b33bd0a9425b> ;  # Loan approval
     rdfs:label "Loan Approval Ontology"@en ;
     dcterms:license <https://opensource.org/licenses/MIT> ;
     sh:declare [
