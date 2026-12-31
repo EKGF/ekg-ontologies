@@ -104,6 +104,9 @@ the OMG has published is in
 The Turtle files are the registry. Reuse existing entries when adding
 references to an authority, organization, family or artifact.
 
+- [Packages](docs/packages.md): the manifest of a package, its included
+  parts, its dependencies and their reasons, and the version and content
+  checksum of a release.
 - [Authorities](dataset/well-known-authorities.ttl): roles that govern
   artifacts, such as those exercised by W3C, OMG and EKGF.
 - [Organizations](dataset/well-known-organizations.ttl): organizations
