@@ -218,4 +218,5 @@ two ontologies, whose terms have different IRIs:
 | 1.0 beta 2, [published by the OMG](https://www.omg.org/spec/DPROD/) | `https://www.omg.org/spec/DPROD/` | [EKGF/omg-dprod](https://github.com/EKGF/omg-dprod) |
 | The next version, in development at the EKGF | `https://ekgf.org/dprod/spec/develop/` | [EKGF/dprod](https://github.com/EKGF/dprod) |
 
-The ontologies here use the version of the OMG, with prefix `dprod`.
+The ontologies here use the version in development, with prefix `dprod`. Its
+address changes when the OMG publishes it, and the ontologies here then follow.

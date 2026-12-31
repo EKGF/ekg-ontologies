@@ -65,6 +65,11 @@
     cmns-org:hasWebsite "https://www.gleif.org/"^^xsd:anyURI ;
     rdfs:seeAlso <https://www.gleif.org/en/about/this-is-gleif> .
 
+<urn:uuid:e4f6699c-6191-466c-a743-0ec87bb0d29a>
+    rdf:type cmns-org:Organization ;
+    rdfs:label "Semantic Interoperability Community (SEMIC)"@en ;
+    cmns-org:hasWebsite "https://semic.eu"^^xsd:anyURI .
+
 <urn:uuid:3cffc601-37b3-449f-8bad-0cb6c0913db2>
     rdf:type cmns-org:Organization , cmns-org:LegalEntity ;
     rdfs:label "TopQuadrant, Inc."@en ;
