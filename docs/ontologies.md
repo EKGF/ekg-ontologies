@@ -175,6 +175,11 @@ the ontology IRI without `#`; its declared term namespace retains `#`.
 - [Artifact dependency](../ekgf-artifact-dependency.ttl), `ekg-artdep`:
   what an artifact depends on, the evidence for it and whether the
   dependency resolves.
+- [Package](../ekgf-package.ttl), `ekg-package`: downloadable packages of
+  use cases, ontologies, taxonomies, datasets and data products. A manifest
+  says what is inside, which parts are included and what the package depends
+  on and why; a release adds the version and the content checksum. It reuses
+  the dependency and publication terms. See [packages](packages.md).
 - [Lifecycle](../ekgf-lifecycle.ttl), `ekg-lifecycle`: lifecycles and
   the states their members occupy. See [lifecycles](lifecycles.md).
 

@@ -1,0 +1,525 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix dprod: <https://www.omg.org/spec/DPROD/> .
+@prefix annotation: <https://ekgf.org/ontology/annotation#> .
+@prefix artdep: <https://ekgf.org/ontology/artifact-dependency#> .
+@prefix artgov: <https://ekgf.org/ontology/artifact-governance#> .
+@prefix artpub: <https://ekgf.org/ontology/artifact-publication#> .
+@prefix use-case: <https://ekgf.org/ontology/use-case#> .
+@prefix package: <https://ekgf.org/ontology/package#> .
+@prefix ekg-package: <https://ekgf.org/ontology/package#> .
+@base <https://ekgf.org/ontology/package#> .
+
+<https://ekgf.org/ontology/package#>
+    rdf:type owl:Ontology ;
+    sh:declare [
+        sh:prefix "ekg-package" ;
+        sh:namespace "https://ekgf.org/ontology/package#"^^xsd:anyURI
+    ] ;
+    rdfs:label "Package Ontology"@en ;
+    rdfs:comment "Downloadable packages of use cases, ontologies, taxonomies, datasets and data products: what a package contains, which parts are inside it, what it depends on and why, and the version and content checksum of each release. Dependencies reuse the Artifact Dependency Ontology; releases and approvals reuse the Artifact Publication Ontology. SHACL shapes validate package manifests and release records."@en ;
+    annotation:markdownDescription """
+## Two descriptions of one package
+
+A package has two descriptions, because they change at different moments:
+
+- The **manifest**, `package.ttl`, says what the content means. It describes a
+  `Package`: its name, the kind and identifier of what is inside, its included
+  parts and its dependencies. It changes only when the content changes.
+- The **release record** describes a `PackageRelease`: the version, the content
+  checksum and, where a version was translated, the original version. It is
+  stated in the bill of materials and in the index of a site, never in
+  `package.ttl`.
+
+The content checksum covers `package.ttl`. A manifest that stated its own
+checksum, or a version that changes with every release, could therefore never
+keep the same checksum. The shapes reject both.
+
+## Terms that are reused
+
+| Need | Term |
+| --- | --- |
+| A dependency and its link from the package | `artdep:Dependency`, `artdep:hasDependency` |
+| The identifier of what a dependency needs | `artdep:dependencyTarget` |
+| The reason for a dependency | `artdep:dependencyKind`, with the kinds of both ontologies |
+| The file or thing that caused a dependency | `artdep:dependencyEvidence` and the evidence properties |
+| No package supplies it, or not yet resolved | `artdep:resolution`, `artdep:resolutionStatus` |
+| The version of a release | `artpub:releaseVersion` on a `PackageRelease`, which is an `artpub:StandardsRelease` |
+| What a release contains | `artpub:releaseReference` or `artpub:releaseFamily` |
+| Approval by the business owner | `artpub:ReleaseApproval` |
+| An artifact in a use case that is also published on its own | `artpub:publishesReference` |
+| The stereotype of a use case | `use-case:hasStereoType` |
+| Title, description and license | `rdfs:label` or `dcterms:title`, `rdfs:comment` or `dcterms:description`, `dcterms:license` |
+
+File checksums, exact versions of dependencies and provenance are in the SPDX
+bill of materials, with the terms of SPDX.
+"""@en ;
+    owl:imports artdep: ,
+                artpub: .
+
+#################################################################
+#    Classes
+#################################################################
+
+package:Package rdf:type owl:Class ;
+    rdfs:subClassOf artdep:SemanticArtifact ;
+    owl:disjointWith artpub:StandardsRelease ;
+    rdfs:label "Package"@en ;
+    rdfs:comment "A downloadable unit that holds one use case with its included parts, or one or more ontologies, taxonomies, datasets or data products, together with their original files. A package is known by its name across all its releases. Its manifest, package.ttl, describes it and states no version and no checksum, so that the manifest stays the same when a new release changes nothing in the content."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+package:PackageRelease rdf:type owl:Class ;
+    rdfs:subClassOf artpub:StandardsRelease ;
+    owl:disjointWith package:Package ;
+    rdfs:label "Package release"@en ;
+    rdfs:comment "One version of a package: a standards release with the name of the package, a semantic version and the checksum of its content. One version never has two contents. It is described in the bill of materials of the package and in the index of the site that offers it, not in package.ttl. A release approval can approve it."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+package:PackageDependency rdf:type owl:Class ;
+    rdfs:subClassOf artdep:Dependency ;
+    rdfs:label "Package dependency"@en ;
+    rdfs:comment "A dependency of a package on something that is not inside it. It names the package that supplies it, a range of versions, the identifier of what is needed, the reason, and the file or thing that caused it."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+package:PrivateDependency rdf:type owl:Class ;
+    rdfs:subClassOf package:PackageDependency ;
+    rdfs:label "Private dependency"@en ;
+    rdfs:comment "A package dependency on something in a private repository. The manifest names it by its identifier only: it gives no package name, no version range, and no title or description of what is needed, because these would reveal what the private repository contains."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+package:ArtifactKind rdf:type owl:Class ;
+    rdfs:label "Artifact kind"@en ;
+    rdfs:comment "Controlled values for the kind of artifact that a package holds. The slug of a kind is the middle part of a package name, unless a stereotype takes its place."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+#################################################################
+#    Object Properties
+#################################################################
+
+package:artifact rdf:type owl:ObjectProperty ;
+    rdfs:domain package:Package ;
+    rdfs:label "Artifact"@en ;
+    rdfs:comment "The identifier of what is inside the package. For a use case it is its EKGID, a UUID URN of version 7 in lower case. For an ontology it is the IRI of the owl:Ontology, for a taxonomy the IRI of the skos:ConceptScheme, and for a dataset or data product its own IRI. A package of a use case has one value. A package of several ontologies that are released together has one value for each."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+package:artifactKind rdf:type owl:ObjectProperty ;
+    rdfs:domain package:Package ;
+    rdfs:range package:ArtifactKind ;
+    rdfs:label "Artifact kind"@en ;
+    rdfs:comment "The one kind of artifact that the package holds. Something that is both a use case and a data product is of the kind use case."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+package:includedPart rdf:type owl:ObjectProperty ;
+    rdfs:domain package:Package ;
+    rdfs:range use-case:UseCase ;
+    rdfs:label "Included part"@en ;
+    rdfs:comment "A use case whose files are inside this package, because it is a part of the packaged use case that is packaged with its parent. Every part that is inside is listed, also a part of a part. A separate part is not included; it is a dependency. In the bill of materials an included part is the SPDX relationship `contains`."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+package:recognizedBy rdf:type owl:AnnotationProperty ;
+    rdfs:domain package:ArtifactKind ;
+    rdfs:label "Recognized by"@en ;
+    rdfs:comment "The class whose members are of this kind. The artifact of a package must be a member of the class of its kind. It is an annotation property, because its values are classes."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+#################################################################
+#    Data Properties
+#################################################################
+
+package:packageName rdf:type owl:DatatypeProperty ;
+    rdfs:range xsd:string ;
+    rdfs:label "Package name"@en ;
+    rdfs:comment "The long slug of a package: the publisher, a slash, then the kind or stereotype and the slug, such as acme/use-case-loan-approval. A package states its own name, a release states the name of its package, and a dependency states the name of the package that supplies what is needed. It has no domain for that reason. Names are for people and tools; links in RDF use the identifier."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+package:versionRange rdf:type owl:DatatypeProperty ;
+    rdfs:domain package:PackageDependency ;
+    rdfs:range xsd:string ;
+    rdfs:label "Version range"@en ;
+    rdfs:comment "The versions of the named package that satisfy this dependency, written as in the dependency file ekgf.toml: 2.1 means 2.1 or any later 2.x, and =2026.4.0 means exactly that version. The exact version that a release was built against is in its bill of materials."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+package:targetVersion rdf:type owl:DatatypeProperty ;
+    rdfs:domain package:PackageDependency ;
+    rdfs:range xsd:string ;
+    rdfs:label "Target version"@en ;
+    rdfs:comment "The version of what is needed, as its own publisher writes it. Use it when no package supplies the target, so that there is no package version to give a range of."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+package:originalVersion rdf:type owl:DatatypeProperty ;
+    rdfs:domain package:PackageRelease ;
+    rdfs:range xsd:string ;
+    rdfs:label "Original version"@en ;
+    rdfs:comment "The version as the publisher of the content wrote it, when that is not a semantic version and the packager translated it. For example, the fourth quarter of 2026 becomes the release version 2026.4.0 with the original version 2026-Q4."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+package:contentChecksum rdf:type owl:DatatypeProperty ;
+    rdfs:domain package:PackageRelease ;
+    rdfs:range xsd:string ;
+    rdfs:label "Content checksum"@en ;
+    rdfs:comment "The SHA-256 checksum of the content of a release, as 64 hexadecimal digits in lower case. Two releases with the same content checksum have the same content."@en ;
+    annotation:markdownDescription """
+The content checksum is the SHA-256 of a list. The list has one line for
+`package.ttl` and one for every file under `files/`, each with the SHA-256 of
+the file and its path, in the format that `sha256sum` writes. The lines are
+sorted by path. The bill of materials and the merged dataset are not in the
+list.
+
+It is an EKGF term because the package checksum of SPDX does not notice a
+renamed file.
+
+`package.ttl` is in the list, so a manifest cannot state its own content
+checksum. State it on the `PackageRelease`, in the bill of materials and in the
+index of the site.
+"""@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+package:evidenceFile rdf:type owl:DatatypeProperty ;
+    rdfs:domain artdep:DependencyEvidence ;
+    rdfs:range xsd:string ;
+    rdfs:label "Evidence file"@en ;
+    rdfs:comment "The file in the package that caused the dependency, as its path relative to the files/ directory of the package."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+#################################################################
+#    Artifact kinds
+#################################################################
+
+package:UseCaseKind rdf:type owl:NamedIndividual , package:ArtifactKind ;
+    rdfs:label "Use case"@en ;
+    rdfs:comment "The package holds a use case with its included parts and everything in their directories. In a package name the slug of the stereotype of the use case stands in this place."@en ;
+    annotation:slug "use-case" ;
+    package:recognizedBy use-case:UseCase ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+package:OntologyKind rdf:type owl:NamedIndividual , package:ArtifactKind ;
+    rdfs:label "Ontology"@en ;
+    rdfs:comment "The package holds an ontology with its shapes and documentation, or several ontologies that are released together."@en ;
+    annotation:slug "ontology" ;
+    package:recognizedBy owl:Ontology ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+package:TaxonomyKind rdf:type owl:NamedIndividual , package:ArtifactKind ;
+    rdfs:label "Taxonomy"@en ;
+    rdfs:comment "The package holds a SKOS concept scheme and its concepts."@en ;
+    annotation:slug "taxonomy" ;
+    package:recognizedBy skos:ConceptScheme ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+package:DatasetKind rdf:type owl:NamedIndividual , package:ArtifactKind ;
+    rdfs:label "Dataset"@en ;
+    rdfs:comment "The package holds the description of a dataset and the data files that are in the repository."@en ;
+    annotation:slug "dataset" ;
+    package:recognizedBy dcat:Dataset ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+package:DataProductKind rdf:type owl:NamedIndividual , package:ArtifactKind ;
+    rdfs:label "Data product"@en ;
+    rdfs:comment "The package holds the description of a data product and its ports."@en ;
+    annotation:slug "data-product" ;
+    package:recognizedBy dprod:DataProduct ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+#################################################################
+#    Reasons for a dependency
+#################################################################
+
+package:SeparatePartDependency rdf:type owl:NamedIndividual , artdep:DependencyKind ;
+    rdfs:label "Separate part dependency"@en ;
+    rdfs:comment "What is needed is a part of the packaged use case that has a package of its own and is not inside this one. It is offered but not installed, unless the user asks for it. In the bill of materials: the SPDX relationship `hasOptionalComponent`."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+package:SharedUseCaseDependency rdf:type owl:NamedIndividual , artdep:DependencyKind ;
+    rdfs:label "Shared use case dependency"@en ;
+    rdfs:comment "What is needed is a use case from another branch of the tree that is used in the packaged use case. In the bill of materials: the SPDX relationship `dependsOn`."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+package:InheritedPersonaDependency rdf:type owl:NamedIndividual , artdep:DependencyKind ;
+    rdfs:label "Inherited persona dependency"@en ;
+    rdfs:comment "What is needed is a persona that a use case above the packaged one owns and that plays one of its stories. It comes from the package of that parent, unless the adopter already has the persona. In the bill of materials: the SPDX relationship `hasProvidedDependency`."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+package:InheritedDataElementDependency rdf:type owl:NamedIndividual , artdep:DependencyKind ;
+    rdfs:label "Inherited data element dependency"@en ;
+    rdfs:comment "What is needed is a set of data elements that a use case above the packaged one owns and that one of its stories uses. It comes from the package of that parent, unless the adopter already has the data elements. In the bill of materials: the SPDX relationship `hasProvidedDependency`."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+package:InheritedApplicationProfileDependency rdf:type owl:NamedIndividual , artdep:DependencyKind ;
+    rdfs:label "Inherited application profile dependency"@en ;
+    rdfs:comment "What is needed is an application profile that a use case above the packaged one states. A package lists every such profile, because it applies to all use cases below the one that states it. The more general artdep:ProfileDependency does not say that the profile comes from a parent. In the bill of materials: the SPDX relationship `hasProvidedDependency`."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+package:OutcomeDependency rdf:type owl:NamedIndividual , artdep:DependencyKind ;
+    rdfs:label "Outcome dependency"@en ;
+    rdfs:comment "What is needed is an outcome that the packaged use case or one of its stories contributes to, and that is defined elsewhere. In the bill of materials: the SPDX relationship `dependsOn`."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+package:DataUseDependency rdf:type owl:NamedIndividual , artdep:DependencyKind ;
+    rdfs:label "Data use dependency"@en ;
+    rdfs:comment "What is needed is a dataset or data product that a story reads or produces, or that a data product uses. In the bill of materials: the SPDX relationship `dependsOn`."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+#################################################################
+#    Resolution statuses
+#################################################################
+
+package:WithoutPackage rdf:type owl:NamedIndividual , artdep:ResolutionStatus ;
+    rdfs:label "Without package"@en ;
+    rdfs:comment "No package supplies what is needed, such as an ontology that another organization publishes without one. The dependency is external: it gives the identifier and, where known, the target version, and no package name. It differs from artdep:External, which says that the target need not be loaded; this one still has to be obtained in another way."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+package:NotYetResolved rdf:type owl:NamedIndividual , artdep:ResolutionStatus ;
+    rdfs:label "Not yet resolved"@en ;
+    rdfs:comment "The dependency names a package in another repository that has not been looked up yet, so its exact version and the identifier of what it supplies are not known. Updating the lock file of the repository resolves it."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> .
+
+#################################################################
+#    Validation shapes
+#################################################################
+
+package:PackageShape rdf:type sh:NodeShape ;
+    rdfs:label "Package Shape"@en ;
+    rdfs:comment "Validates a package manifest: one name, one kind, the identifier and title of what is inside, its included parts and its dependencies, and that it states no version and no checksum."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> ;
+    sh:targetClass package:Package ;
+    sh:targetSubjectsOf package:artifact , package:artifactKind , package:includedPart ;
+    sh:property [ sh:path rdf:type ; sh:hasValue package:Package ;
+                  sh:message "Only a package has an artifact, an artifact kind or included parts; state that it is a package."@en ] ;
+    sh:property [ sh:path package:packageName ;
+                  sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "A package has exactly one name."@en ] ;
+    sh:property [ sh:path package:packageName ;
+                  sh:datatype xsd:string ;
+                  sh:pattern "^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$" ;
+                  sh:message "A package name is a long slug in lower case: the publisher, a slash, then the kind or stereotype and the slug, such as acme/use-case-loan-approval."@en ] ;
+    sh:property [ sh:path package:artifactKind ;
+                  sh:minCount 1 ; sh:maxCount 1 ; sh:class package:ArtifactKind ;
+                  sh:message "A package has exactly one kind of artifact: use case, ontology, taxonomy, dataset or data product."@en ] ;
+    sh:property [ sh:path package:artifact ;
+                  sh:minCount 1 ; sh:nodeKind sh:IRI ;
+                  sh:message "A package gives the identifier of what is inside, as an IRI."@en ] ;
+    sh:property [ sh:path ( package:artifact [ sh:alternativePath ( rdfs:label dcterms:title ) ] ) ;
+                  sh:minCount 1 ;
+                  sh:message "A package gives the title of what is inside, with rdfs:label or dcterms:title."@en ] ;
+    sh:property [ sh:path ( package:artifact dcterms:license ) ;
+                  sh:nodeKind sh:IRI ;
+                  sh:message "The license of what is inside a package is an IRI."@en ] ;
+    sh:property [ sh:path package:includedPart ;
+                  sh:nodeKind sh:IRI ;
+                  sh:pattern "^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" ;
+                  sh:message "An included part is a use case, named by its EKGID: a UUID URN of version 7 in lower case."@en ] ;
+    sh:property [ sh:path artdep:hasDependency ;
+                  sh:class package:PackageDependency ;
+                  sh:message "Every dependency of a package is a package dependency."@en ] ;
+    sh:property [ sh:path artpub:releaseVersion ;
+                  sh:maxCount 0 ;
+                  sh:message "A package manifest states no version. The version belongs to a package release, in the bill of materials and the index, so that the manifest stays the same when the content does."@en ] ;
+    sh:property [ sh:path package:contentChecksum ;
+                  sh:maxCount 0 ;
+                  sh:message "A package manifest states no content checksum, because the checksum covers the manifest itself. It belongs to a package release, in the bill of materials and the index."@en ] .
+
+package:UseCasePackageShape rdf:type sh:NodeShape ;
+    rdfs:label "Use Case Package Shape"@en ;
+    rdfs:comment "Validates that a package of a use case holds exactly one use case, identified by an EKGID, and that only such a package has included parts."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> ;
+    sh:targetClass package:Package ;
+    sh:property [
+        sh:path package:artifact ;
+        sh:or ( [ sh:pattern "^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" ]
+                [ sh:not [ sh:class use-case:UseCase ] ] ) ;
+        sh:message "A use case in a package is identified by its EKGID: a UUID URN of version 7 in lower case."@en
+    ] ;
+    sh:sparql [
+        sh:message "A package of the kind use case holds exactly one use case; {?other} is a second one."@en ;
+        sh:select """
+            PREFIX package: <https://ekgf.org/ontology/package#>
+            SELECT DISTINCT $this ?other WHERE {
+                $this package:artifactKind package:UseCaseKind ;
+                      package:artifact ?first , ?other .
+                FILTER (STR(?first) < STR(?other))
+            }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "Only a package of a use case has included parts; {?part} is included in a package of another kind."@en ;
+        sh:select """
+            PREFIX package: <https://ekgf.org/ontology/package#>
+            SELECT $this ?part WHERE {
+                $this package:includedPart ?part .
+                FILTER NOT EXISTS { $this package:artifactKind package:UseCaseKind }
+            }
+        """
+    ] .
+
+package:PackageKindShape rdf:type sh:NodeShape ;
+    rdfs:label "Package Kind Shape"@en ;
+    rdfs:comment "Validates that the kind of a package agrees with what is inside it. The data graph must contain this ontology, so that the class of each kind is known."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> ;
+    sh:targetClass package:Package ;
+    sh:sparql [
+        sh:message "The artifact {?artifact} of a package of the kind {?kind} must be a {?type}."@en ;
+        sh:select """
+            PREFIX package: <https://ekgf.org/ontology/package#>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            SELECT $this ?artifact ?kind ?type WHERE {
+                $this package:artifactKind ?kind ;
+                      package:artifact ?artifact .
+                ?kind package:recognizedBy ?type .
+                FILTER NOT EXISTS { ?artifact a/rdfs:subClassOf* ?type }
+            }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "{?artifact} is a use case, so its package is of the kind use case, also when it is a data product too."@en ;
+        sh:select """
+            PREFIX package: <https://ekgf.org/ontology/package#>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            PREFIX use-case: <https://ekgf.org/ontology/use-case#>
+            SELECT $this ?artifact WHERE {
+                $this package:artifact ?artifact .
+                ?artifact a/rdfs:subClassOf* use-case:UseCase .
+                FILTER NOT EXISTS { $this package:artifactKind package:UseCaseKind }
+            }
+        """
+    ] .
+
+package:PackageDependencyShape rdf:type sh:NodeShape ;
+    rdfs:label "Package Dependency Shape"@en ;
+    rdfs:comment "Validates what every package dependency states: a reason, the file or thing that caused it, and at most one package name, version range, identifier and target version."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> ;
+    sh:targetClass package:PackageDependency ;
+    sh:targetSubjectsOf package:versionRange , package:targetVersion ;
+    sh:property [ sh:path artdep:dependencyKind ;
+                  sh:minCount 1 ; sh:class artdep:DependencyKind ;
+                  sh:message "A package dependency has at least one reason: a dependency kind."@en ] ;
+    sh:property [ sh:path artdep:dependencyEvidence ;
+                  sh:minCount 1 ;
+                  sh:or ( [ sh:property [ sh:path package:evidenceFile ; sh:minCount 1 ] ]
+                          [ sh:property [ sh:path artdep:evidenceSubject ; sh:minCount 1 ] ] ) ;
+                  sh:message "A package dependency says which file or which thing, such as a story, caused it: evidence with an evidence file or an evidence subject."@en ] ;
+    sh:property [ sh:path ( artdep:dependencyEvidence package:evidenceFile ) ;
+                  sh:datatype xsd:string ;
+                  sh:pattern "^([^/.][^/]*|[.][^/.][^/]*|[.][.][^/]+)(/([^/.][^/]*|[.][^/.][^/]*|[.][.][^/]+))*$" ;
+                  sh:message "An evidence file is a path relative to files/ in the package, without a leading slash and without steps to a parent directory."@en ] ;
+    sh:property [ sh:path package:packageName ;
+                  sh:maxCount 1 ; sh:datatype xsd:string ;
+                  sh:pattern "^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$" ;
+                  sh:message "A package dependency names one package by its long slug in lower case, such as acme/ontology-loans."@en ] ;
+    sh:property [ sh:path package:versionRange ;
+                  sh:maxCount 1 ; sh:datatype xsd:string ;
+                  sh:pattern "^([*]|([~^=]|>=|<=|>|<)?(0|[1-9][0-9]*)([.](0|[1-9][0-9]*|[*])){0,2}(-[0-9A-Za-z.-]+)?)(, ?([~^=]|>=|<=|>|<)?(0|[1-9][0-9]*)([.](0|[1-9][0-9]*|[*])){0,2}(-[0-9A-Za-z.-]+)?)*$" ;
+                  sh:message "A package dependency has one version range, written as in ekgf.toml, such as 2.1, =2026.4.0 or >=1.2, <1.5. It has no +build suffix."@en ] ;
+    sh:property [ sh:path artdep:dependencyTarget ;
+                  sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+                  sh:message "A package dependency identifies what it needs with one IRI: an EKGID, or the IRI of an ontology, taxonomy, dataset, data product or profile."@en ] ;
+    sh:property [ sh:path package:targetVersion ;
+                  sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ;
+                  sh:message "A package dependency has at most one target version, as text."@en ] ;
+    sh:property [ sh:path artdep:resolution ;
+                  sh:maxCount 1 ;
+                  sh:message "A package dependency has at most one resolution."@en ] .
+
+package:PackageDependencyNameShape rdf:type sh:NodeShape ;
+    rdfs:label "Package Dependency Name Shape"@en ;
+    rdfs:comment "Validates that a package dependency names its package and a version range, unless it is private or no package supplies its target."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> ;
+    sh:targetClass package:PackageDependency ;
+    sh:or ( [ sh:property [ sh:path package:packageName ; sh:minCount 1 ] ;
+              sh:property [ sh:path package:versionRange ; sh:minCount 1 ] ]
+            [ sh:class package:PrivateDependency ]
+            [ sh:property [ sh:path ( artdep:resolution artdep:resolutionStatus ) ;
+                            sh:hasValue package:WithoutPackage ] ] ) ;
+    sh:message "A package dependency names its package and a version range, unless it is private or its resolution status says that it is without package."@en .
+
+package:PackageDependencyTargetShape rdf:type sh:NodeShape ;
+    rdfs:label "Package Dependency Target Shape"@en ;
+    rdfs:comment "Validates that a package dependency gives the identifier of what it needs, unless it is not yet resolved."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> ;
+    sh:targetClass package:PackageDependency ;
+    sh:or ( [ sh:property [ sh:path artdep:dependencyTarget ; sh:minCount 1 ] ]
+            [ sh:property [ sh:path ( artdep:resolution artdep:resolutionStatus ) ;
+                            sh:hasValue package:NotYetResolved ] ] ) ;
+    sh:message "A package dependency gives the identifier of its target, unless its resolution status says that it is not yet resolved."@en .
+
+package:DependencyWithoutPackageShape rdf:type sh:NodeShape ;
+    rdfs:label "Dependency Without Package Shape"@en ;
+    rdfs:comment "Validates that a dependency whose target no package supplies names no package and no version range."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> ;
+    sh:targetClass package:PackageDependency ;
+    sh:or ( [ sh:not [ sh:property [ sh:path ( artdep:resolution artdep:resolutionStatus ) ;
+                                     sh:hasValue package:WithoutPackage ] ] ]
+            [ sh:property [ sh:path package:packageName ; sh:maxCount 0 ] ;
+              sh:property [ sh:path package:versionRange ; sh:maxCount 0 ] ] ) ;
+    sh:message "A dependency whose status says that no package supplies its target has no package name and no version range; give the target version instead."@en .
+
+package:PrivateDependencyShape rdf:type sh:NodeShape ;
+    rdfs:label "Private Dependency Shape"@en ;
+    rdfs:comment "Validates that a private dependency reveals nothing but the identifier of what is needed."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> ;
+    sh:targetClass package:PrivateDependency ;
+    sh:property [ sh:path package:packageName ; sh:maxCount 0 ;
+                  sh:message "A private dependency is named by its identifier only: it has no package name."@en ] ;
+    sh:property [ sh:path package:versionRange ; sh:maxCount 0 ;
+                  sh:message "A private dependency is named by its identifier only: it has no version range."@en ] ;
+    sh:property [ sh:path ( artdep:dependencyTarget
+                            [ sh:alternativePath ( rdfs:label dcterms:title rdfs:comment dcterms:description ) ] ) ;
+                  sh:maxCount 0 ;
+                  sh:message "A private dependency is named by its identifier only: the manifest gives no title or description of its target."@en ] .
+
+package:PackageReleaseShape rdf:type sh:NodeShape ;
+    rdfs:label "Package Release Shape"@en ;
+    rdfs:comment "Validates a package release: the name of its package, one semantic version without a build suffix, one content checksum and at most one original version. The Standards Release Shape of the Artifact Publication Ontology validates what the release contains."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/package#> ;
+    sh:targetClass package:PackageRelease ;
+    sh:targetSubjectsOf package:contentChecksum , package:originalVersion ;
+    sh:property [ sh:path package:packageName ;
+                  sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "A package release names its package: it has exactly one name."@en ] ;
+    sh:property [ sh:path package:packageName ;
+                  sh:datatype xsd:string ;
+                  sh:pattern "^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$" ;
+                  sh:message "A package name is a long slug in lower case: the publisher, a slash, then the kind or stereotype and the slug, such as acme/use-case-loan-approval."@en ] ;
+    sh:property [ sh:path artpub:releaseVersion ;
+                  sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "A package release has exactly one version."@en ] ;
+    sh:property [ sh:path artpub:releaseVersion ;
+                  sh:pattern "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)([.](0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?([+].*)?$" ;
+                  sh:message "The version of a package release is a semantic version, such as 1.4.0 or the preview 0.0.0-preview.07cffb3. Translate a date or quarter, such as 2026.4.0, and keep the original version beside it."@en ] ;
+    sh:property [ sh:path artpub:releaseVersion ;
+                  sh:pattern "^[^+]*$" ;
+                  sh:message "The version of a package release has no +build suffix, because registries do not allow a plus sign in a tag."@en ] ;
+    sh:property [ sh:path package:contentChecksum ;
+                  sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "A package release has exactly one content checksum."@en ] ;
+    sh:property [ sh:path package:contentChecksum ;
+                  sh:datatype xsd:string ;
+                  sh:pattern "^[0-9a-f]{64}$" ;
+                  sh:message "A content checksum is a SHA-256: 64 hexadecimal digits in lower case, without a prefix or a file name."@en ] ;
+    sh:property [ sh:path package:originalVersion ;
+                  sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ;
+                  sh:message "A package release has at most one original version, as text."@en ] ;
+    sh:not [ sh:class package:Package ] ;
+    sh:message "A package release is not the package itself: describe the package in package.ttl and the release in the bill of materials and the index."@en .
+
+#################################################################
+#    Documentation annotations
+#################################################################
+
+<https://ekgf.org/ontology/package#>
+    <http://purl.org/dc/terms/license> <https://opensource.org/licenses/MIT> ;
+    <https://www.omg.org/spec/Commons/AnnotationVocabulary/copyright> "Copyright (c) 2020-2024 agnos.ai U.K. Ltd" , "Copyright (c) 2025-2026 EDM Association" ,
+        "Copyright (c) 2024-2026 DataRoad Inc, Delaware USA, operating under the name Legra" ;
+    <http://purl.org/dc/terms/creator> <http://orcid.org/0000-0003-2309-5068> ;
+    <http://purl.org/dc/terms/rightsHolder> <urn:uuid:4cdd2ad4-9f4b-4923-b5b5-b48fc94cccfb> , <urn:uuid:c2c98445-9dac-4515-bd06-ce6c5bdace11> , <urn:uuid:6387b30f-8473-4fe0-b8d5-6f4257c1e25f> .
+
+#################################################################
+#    Shapes graph
+#################################################################
+
+<https://ekgf.org/ontology/package#> a sh:ShapesGraph .
