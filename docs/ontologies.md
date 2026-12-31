@@ -104,7 +104,9 @@ the ontology IRI without `#`; its declared term namespace retains `#`.
   (`usedIn`). Four shapes validate the tree: `UseCaseSingleParentShape`,
   `UseCaseAcyclicShape`, `UseCaseValidParentShape` and
   `UseCaseHorizontalUseShape`. A stereotype can limit the
-  [stereotypes above and below it, and who can be a root](use-case-stereotypes.md). Everything else
+  [stereotypes above and below it, and who can be a root](use-case-stereotypes.md). A use case is
+  [packaged](use-case-packaging.md) with its parent only, with its parent and alone, or alone
+  (`packaging`, `defaultPackaging`, `canIncludeParts`). Everything else
   attaches to a use case from its own ontology; see
   [attaching your own things](attaching-to-use-cases.md).
 - [Story](../ekgf-story.ttl), `ekg-story`: stories, their inputs and outputs,

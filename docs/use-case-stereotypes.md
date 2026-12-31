@@ -102,6 +102,10 @@ use-case:UseCaseStereoTypeBusinessCapabilityArea
 
 Allowed children and parents from several datasets add up: each one allows more.
 
+The built-in stereotypes do say how their use cases are packaged, with
+`use-case:canIncludeParts` and `use-case:defaultPackaging`. That does not limit
+the tree. See [Packaging of use cases](use-case-packaging.md).
+
 ## Validation
 
 | Shape | Rule |

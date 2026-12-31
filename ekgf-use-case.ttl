@@ -171,6 +171,228 @@ use-case:UseCaseStereoTypeApplication rdf:type owl:NamedIndividual ,
     use-case:hexColor "#2563eb" .
 
 #################################################################
+#    Packaging
+#################################################################
+
+use-case:Packaging rdf:type owl:Class ;
+    owl:oneOf ( use-case:PackagingWithParentOnly use-case:PackagingWithParentAndAlone use-case:PackagingAlone ) ;
+    rdfs:label "Packaging"@en ;
+    rdfs:comment "A way in which a use case is packaged: with its parent only, with its parent and alone, or alone. The first two make it an included part of its parent, the third a separate part."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:PackagingWithParentOnly rdf:type owl:NamedIndividual , use-case:Packaging ;
+    rdfs:label "With its parent only"@en ;
+    rdfs:comment "The use case is in the package of its parent and has no package of its own. It is meant for a part that is tightly coupled to its parent and siblings."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:PackagingWithParentAndAlone rdf:type owl:NamedIndividual , use-case:Packaging ;
+    rdfs:label "With its parent and alone"@en ;
+    rdfs:comment "The use case is in the package of its parent and also has a package of its own. It is meant for a part that its parent cannot do without, but that others can reuse."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:PackagingAlone rdf:type owl:NamedIndividual , use-case:Packaging ;
+    rdfs:label "Alone"@en ;
+    rdfs:comment "The use case has a package of its own and is not in the package of its parent. It is meant for a part that stands on its own, and that its parent can do without. A root is always packaged alone."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:packaging rdf:type owl:ObjectProperty ;
+    rdfs:domain use-case:UseCase ;
+    rdfs:range use-case:Packaging ;
+    rdfs:label "packaging"@en ;
+    rdfs:comment "How the use case is packaged. Without a value, the default packaging of its stereotype applies. A use case can be packaged with its parent only when the stereotype of that parent can include parts."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:defaultPackaging rdf:type owl:ObjectProperty ;
+    rdfs:domain use-case:UseCaseStereoType ;
+    rdfs:range use-case:Packaging ;
+    rdfs:label "default packaging"@en ;
+    rdfs:comment "How a use case with this stereotype is packaged when it does not state its own packaging. Without a value, the stereotype has no default of its own."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:canIncludeParts rdf:type owl:DatatypeProperty ;
+    rdfs:domain use-case:UseCaseStereoType ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "can include parts"@en ;
+    rdfs:comment "Whether the package of a use case with this stereotype can include its parts. With the value false, every use case directly under it is packaged alone. Without a value there is no limit of its own."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:UseCaseStereoTypeEnterprise
+    use-case:canIncludeParts false ;
+    use-case:defaultPackaging use-case:PackagingAlone .
+
+use-case:UseCaseStereoTypeBusinessCapabilityArea
+    use-case:canIncludeParts false ;
+    use-case:defaultPackaging use-case:PackagingAlone .
+
+use-case:UseCaseStereoTypeBusinessCapability
+    use-case:canIncludeParts false ;
+    use-case:defaultPackaging use-case:PackagingAlone .
+
+use-case:UseCaseStereoTypeDataLandscape
+    use-case:canIncludeParts false ;
+    use-case:defaultPackaging use-case:PackagingAlone .
+
+use-case:UseCaseStereoTypeDataDomain
+    use-case:canIncludeParts false ;
+    use-case:defaultPackaging use-case:PackagingAlone .
+
+use-case:UseCaseStereoTypeDataSubdomain
+    use-case:canIncludeParts false ;
+    use-case:defaultPackaging use-case:PackagingAlone .
+
+use-case:UseCaseStereoTypeUseCase
+    use-case:canIncludeParts true ;
+    use-case:defaultPackaging use-case:PackagingWithParentOnly .
+
+use-case:UseCaseStereoTypeDataTransformation
+    use-case:canIncludeParts false ;
+    use-case:defaultPackaging use-case:PackagingAlone .
+
+use-case:UseCaseStereoTypeApplication
+    use-case:canIncludeParts true ;
+    use-case:defaultPackaging use-case:PackagingAlone .
+
+use-case:UseCaseIncludedPartShape a sh:NodeShape ;
+    sh:targetSubjectsOf use-case:packaging ;
+    sh:sparql [
+        sh:message "This use case says it is packaged with its parent {?parent}, but the stereotype {?parentStereoType} of that parent cannot include parts. Package it alone, or move it."@en ;
+        sh:select """
+            PREFIX use-case: <https://ekgf.org/ontology/use-case#>
+            SELECT DISTINCT $this ?parent ?parentStereoType WHERE {
+                $this use-case:packaging ?packaging ;
+                    use-case:partOf ?parent .
+                FILTER (?packaging IN (use-case:PackagingWithParentOnly,
+                                       use-case:PackagingWithParentAndAlone))
+                ?parent use-case:hasStereoType ?parentStereoType .
+                ?parentStereoType use-case:canIncludeParts ?included .
+                FILTER (?included = false)
+            }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "This use case says it is packaged with its parent, but it has no parent. Package it alone, or give it a parent with partOf."@en ;
+        sh:select """
+            PREFIX use-case: <https://ekgf.org/ontology/use-case#>
+            SELECT DISTINCT $this WHERE {
+                $this use-case:packaging ?packaging .
+                FILTER (?packaging IN (use-case:PackagingWithParentOnly,
+                                       use-case:PackagingWithParentAndAlone))
+                FILTER NOT EXISTS { $this use-case:partOf ?parent }
+            }
+        """
+    ] ;
+    rdfs:label "Use Case Included Part Shape"@en ;
+    rdfs:comment "A use case that is packaged with its parent must have a parent whose stereotype can include parts. A root has no parent, so it cannot be packaged with one."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:UseCaseValidPackagingShape a sh:PropertyShape ;
+    sh:targetSubjectsOf use-case:packaging ;
+    sh:path use-case:packaging ;
+    sh:maxCount 1 ;
+    sh:in ( use-case:PackagingWithParentOnly use-case:PackagingWithParentAndAlone use-case:PackagingAlone ) ;
+    sh:message "packaging must be a single one of PackagingWithParentOnly, PackagingWithParentAndAlone and PackagingAlone."@en ;
+    rdfs:label "Use Case Valid Packaging Shape"@en ;
+    rdfs:comment "The packaging of a use case must be a single one of the three ways of packaging."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:UseCaseStereoTypeValidDefaultPackagingShape a sh:PropertyShape ;
+    sh:targetSubjectsOf use-case:defaultPackaging ;
+    sh:path use-case:defaultPackaging ;
+    sh:maxCount 1 ;
+    sh:in ( use-case:PackagingWithParentOnly use-case:PackagingWithParentAndAlone use-case:PackagingAlone ) ;
+    sh:message "defaultPackaging must be a single one of PackagingWithParentOnly, PackagingWithParentAndAlone and PackagingAlone."@en ;
+    rdfs:label "Use Case Stereotype Valid Default Packaging Shape"@en ;
+    rdfs:comment "The default packaging of a stereotype must be a single one of the three ways of packaging. A stereotype does not have to state one."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:UseCaseStereoTypeValidPartInclusionShape a sh:PropertyShape ;
+    sh:targetSubjectsOf use-case:canIncludeParts ;
+    sh:path use-case:canIncludeParts ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:boolean ;
+    sh:message "canIncludeParts must be a single boolean."@en ;
+    rdfs:label "Use Case Stereotype Valid Part Inclusion Shape"@en ;
+    rdfs:comment "The canIncludeParts value of a stereotype must be a single boolean. A stereotype does not have to state one."@en ;
+    rdfs:isDefinedBy <https://ekgf.org/ontology/use-case#> .
+
+use-case:Packaging annotation:markdownDescription """
+Being a part is not enough to be inside the package of the parent: otherwise the
+package of a root would hold the whole tree. Each use case is therefore packaged
+in one of three ways:
+
+| Value | The use case is |
+| --- | --- |
+| `PackagingWithParentOnly` | in the package of its parent, without a package of its own |
+| `PackagingWithParentAndAlone` | in the package of its parent, and in a package of its own |
+| `PackagingAlone` | in a package of its own only |
+
+The first two are included parts, the third is a separate part. A package holds
+one use case and everything that can be reached from it through included parts
+only. It stops at the first separate part.
+
+See the
+[guide](https://github.com/EKGF/ekg-ontologies/blob/main/docs/use-case-packaging.md).
+"""@en .
+
+use-case:packaging annotation:markdownDescription """
+State it on the use case, next to its `partOf`:
+
+```turtle
+ex:affordabilityRules use-case:partOf ex:loanApproval ;
+    use-case:packaging use-case:PackagingWithParentAndAlone .
+```
+
+Leave it out when the `defaultPackaging` of the stereotype is right.
+
+A root, and a use case whose parent has a stereotype with `canIncludeParts false`,
+is always packaged alone. `UseCaseIncludedPartShape` reports a use case that
+says otherwise.
+"""@en .
+
+use-case:defaultPackaging annotation:markdownDescription """
+Applies to a use case that does not state its own `packaging`. The stereotype Use
+Case has `PackagingWithParentOnly`, because most use cases under another use case
+are tightly coupled to it. The other stereotypes in this ontology have
+`PackagingAlone`.
+
+A default yields where it is not possible: a use case with the default
+`PackagingWithParentOnly` is still packaged alone when it is a root, or when the
+stereotype of its parent cannot include parts. That is not reported.
+
+Set it on your own stereotypes. It is optional: a stereotype without a value has
+no default of its own.
+"""@en .
+
+use-case:canIncludeParts annotation:markdownDescription """
+Says whether the package of a use case with this stereotype can include its
+parts. It is `true` for Use Case and Application, and `false` for the other
+stereotypes in this ontology. Those are structural levels, such as an enterprise,
+a capability or a data domain. A use case directly under one is always packaged
+alone, which keeps the package of a root small.
+
+Only the direct parent counts. A use case under a use case under a capability can
+be included in its parent.
+
+Set it on your own stereotypes. It is optional: a stereotype without a value
+states no rule of its own, and its use cases can include parts.
+"""@en .
+
+use-case:UseCaseIncludedPartShape annotation:markdownDescription """
+Reports a use case with the `packaging` `PackagingWithParentOnly` or
+`PackagingWithParentAndAlone` when:
+
+- its parent has a stereotype with `canIncludeParts false`;
+- it has no parent.
+
+`PackagingAlone` always passes. So does a use case without `packaging`: a default
+that is not possible is not a contradiction, and the use case is packaged alone.
+
+The stereotypes, with their `canIncludeParts` values, must be in the validated
+graph. Validate the whole tree together: in a dataset that leaves out the parent
+link, a use case looks like a root.
+"""@en .
+
+#################################################################
 #    Documentation annotations
 #################################################################
 

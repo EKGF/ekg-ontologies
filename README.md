@@ -64,6 +64,8 @@ the OMG has published is in
   how a project, business process or product links to a use case.
 - [Limits on use case stereotypes](docs/use-case-stereotypes.md): which kinds of
   use case go below and above each other, can be a root, and can have stories.
+- [Packaging of use cases](docs/use-case-packaging.md): whether a use case is in
+  the package of its parent, has its own package, or both.
 - [Personas in use cases](docs/persona-involvement.md): involvement as the main
   link, stakeholders in the background, security roles, and the exceptions that a
   data quality check reports.
