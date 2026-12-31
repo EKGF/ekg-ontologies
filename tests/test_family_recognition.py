@@ -3,7 +3,7 @@
 import unittest
 
 from rdflib import Graph, Literal, RDF, URIRef
-from rdflib.namespace import XSD
+from rdflib.namespace import DCTERMS, XSD
 
 from scripts.recognize_family import RecognitionError, recognize_family
 from test_governance_registry import ANNOTATION, ARTGOV, EX, reason, turtle
@@ -206,10 +206,41 @@ class FamilyRecognitionTests(unittest.TestCase):
                 (family,) = recognize_family(data, f"https://www.gleif.org/ontology/{name}/").families
                 self.assertEqual(str(data.value(family, ARTGOV.familyAcronym)), "GLEIF")
 
-    def test_w3c_vocabularies_have_no_family(self):
+    def test_w3c_standards_are_in_families_that_the_ekgf_made(self):
         data = turtle("dataset/well-known-families.ttl")
-        for iri in ("http://www.w3.org/ns/dcat#", "http://www.w3.org/ns/adms"):
-            self.assertEqual(recognize_family(data, iri).basis, "unmatched")
+        w3c = URIRef("urn:uuid:3129ef76-7e6d-48d4-92c2-4fe98c9621ce")
+        ekgf = URIRef("urn:uuid:ee14e632-d8c2-43c1-95d8-72491ce7a846")
+        for path, slug in (
+                ("1999/02/22-rdf-syntax-ns#", "rdf-data-model"),
+                ("ns/formats/Turtle", "rdf-serialization-formats"),
+                ("2000/01/rdf-schema#", "rdfs-and-entailment"),
+                ("ns/entailment/RDFS", "rdfs-and-entailment"),
+                ("2002/07/owl", "owl2-language"),
+                ("ns/owl-profile/EL", "owl2-language"),
+                ("ns/entailment/OWL-Direct", "owl2-semantics"),
+                ("ns/sparql-service-description#SPARQL11Query", "sparql-query-and-update"),
+                ("2005/sparql-results#", "sparql-result-formats"),
+                ("ns/sparql-service-description#", "sparql-protocols-and-services"),
+                ("ns/shacl#", "shacl"),
+                ("ns/shacl-shacl#", "shacl"),
+                ("ns/entailment/RIF", "rule-languages"),
+                ("2004/02/skos/core", "skos"),
+                ("2008/05/skos-xl", "skos"),
+                ("ns/dcat#", "datasets-and-profiles"),
+                ("ns/dx/prof", "datasets-and-profiles"),
+                ("ns/prov#", "provenance"),
+                ("ns/prov-o#", "provenance"),
+                ("ns/odrl/2/", "policies"),
+                ("ns/earl#", "test-results")):
+            with self.subTest(path=path):
+                (family,) = recognize_family(data, "http://www.w3.org/" + path).families
+                self.assertEqual(str(data.value(family, ANNOTATION.slug)), "w3c-" + slug)
+                self.assertEqual(list(data.objects(family, ARTGOV.governedBy)), [w3c])
+                self.assertEqual(list(data.objects(family, DCTERMS.creator)), [ekgf])
+
+    def test_a_vocabulary_at_the_w3c_of_another_authority_has_no_w3c_family(self):
+        data = turtle("dataset/well-known-families.ttl")
+        self.assertEqual(recognize_family(data, "http://www.w3.org/ns/adms").basis, "unmatched")
 
     def test_every_family_with_a_repository_is_pinned_to_one_commit(self):
         data = turtle("dataset/well-known-families.ttl")

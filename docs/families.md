@@ -12,7 +12,18 @@ and their recognition prefixes live in the
 Families are optional. An authority can govern artifacts directly
 through `ekg-artgov:governedBy`, without any family. When used, a family
 spans artifact types: the ontologies, shapes graphs and taxonomies of
-FIBO are members of the one FIBO family.
+FIBO are members of the one FIBO family. Specifications without an ontology,
+such as those of file formats, can be members too.
+
+The authority does not have to make the families itself. The W3C publishes each
+standard separately, so the EKGF grouped them, for example in "RDF serialization
+formats". `ekg-artgov:governedBy` still names the W3C, because it governs what is
+in the family. `dcterms:creator` names the EKGF, which made the grouping.
+
+The W3C families cover every version of a standard. The website of
+[conformance profiles](https://ekgf.org/conformance-profiles/) shows the same
+families, and states which profile is in which one. Keep the registry and that
+website in sync: change both, or neither.
 
 `ekg-artgov:inFamily` explicitly assigns membership on an artifact or
 its `ekg-artgov:Reference`. Collect these assertions, including those on
