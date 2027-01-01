@@ -4,7 +4,8 @@ import unittest
 
 from pyshacl import validate
 from rdflib import BNode, Graph, Literal, Namespace, RDF
-from rdflib.namespace import XSD
+from rdflib.namespace import SH, XSD
+from rdflib.plugins.sparql import prepareQuery
 
 from test_governance_registry import ARTGOV, ERROR, EX, ORG, reason, turtle
 
@@ -55,6 +56,16 @@ def ungrouped_publication_data():
         for release in (EX.release1, EX.release2):
             graph.add((release, ARTPUB.releaseReference, reference))
     return graph
+
+
+def union_parts(pattern):
+    """The groups of a UNION, each as a pattern of its own."""
+    if pattern.name == "Union":
+        return union_parts(pattern.p1) + union_parts(pattern.p2)
+    if pattern.name == "Join":
+        return [part for side in (pattern.p1, pattern.p2) if side.name == "Union"
+                for part in union_parts(side)]
+    return [pattern]
 
 
 class FamilyPublicationTests(unittest.TestCase):
@@ -178,6 +189,27 @@ class FamilyPublicationTests(unittest.TestCase):
                 data = ungrouped_publication_data()
                 data.remove((subject, predicate, EX.shapesReference))
                 self.assert_conforms(data, False)
+
+    def test_another_profile_with_the_same_scope_does_not_hide_a_mismatch(self):
+        """SPARQL evaluates a nested group on its own (18.2), but RDFLib passes values in from
+        the group around it. So each group has to find its mismatch without the other ones."""
+        families, references = publication_data(), ungrouped_publication_data()
+        for data, scope in ((families, EX.family), (references, EX.shapesReference)):
+            publishes = ARTPUB.publishesFamily if data is families else ARTPUB.publishesReference
+            data.remove((EX.profile, publishes, scope))
+            data.add((EX.unlinkedProfile, RDF.type, ARTPUB.PublicationProfile))
+            data.add((EX.unlinkedProfile, publishes, scope))
+        select = next(str(text) for text in self.ontology.objects(None, SH.select)
+                      if "publishesReference" in text)
+        for data in (families, references):
+            with self.subTest(grouped=data is families):
+                self.assert_conforms(data, False)
+                found = set()
+                for index in range(len(union_parts(prepareQuery(select).algebra.p.p))):
+                    query = prepareQuery(select)
+                    query.algebra.p.p = union_parts(query.algebra.p.p)[index]
+                    found.update(data.query(query, initBindings={"this": EX.release1}))
+                self.assertEqual(found, {(EX.release1,)})
 
     def test_ungrouped_release_requires_at_least_one_reference(self):
         for subject, predicate in ((EX.release1, ARTPUB.releaseReference),

@@ -267,20 +267,21 @@ artpub:StandardsReleaseShape rdf:type sh:NodeShape ;
         sh:select """
             PREFIX artpub: <https://ekgf.org/ontology/artifact-publication#>
             SELECT $this WHERE {
-                $this (artpub:publicationProfile|artpub:publicationRun/artpub:publicationProfile) ?profile .
-                {
-                    { $this artpub:releaseFamily ?scope .
-                      FILTER NOT EXISTS { ?profile artpub:publishesFamily ?scope } }
-                    UNION
-                    { ?profile artpub:publishesFamily ?scope .
-                      FILTER NOT EXISTS { $this artpub:releaseFamily ?scope } }
-                    UNION
-                    { $this artpub:releaseReference ?scope .
-                      FILTER NOT EXISTS { ?profile artpub:publishesReference ?scope } }
-                    UNION
-                    { ?profile artpub:publishesReference ?scope .
-                      FILTER NOT EXISTS { $this artpub:releaseReference ?scope } }
-                }
+                { $this (artpub:publicationProfile|artpub:publicationRun/artpub:publicationProfile) ?profile .
+                  $this artpub:releaseFamily ?scope .
+                  FILTER NOT EXISTS { ?profile artpub:publishesFamily ?scope } }
+                UNION
+                { $this (artpub:publicationProfile|artpub:publicationRun/artpub:publicationProfile) ?profile .
+                  ?profile artpub:publishesFamily ?scope .
+                  FILTER NOT EXISTS { $this artpub:releaseFamily ?scope } }
+                UNION
+                { $this (artpub:publicationProfile|artpub:publicationRun/artpub:publicationProfile) ?profile .
+                  $this artpub:releaseReference ?scope .
+                  FILTER NOT EXISTS { ?profile artpub:publishesReference ?scope } }
+                UNION
+                { $this (artpub:publicationProfile|artpub:publicationRun/artpub:publicationProfile) ?profile .
+                  ?profile artpub:publishesReference ?scope .
+                  FILTER NOT EXISTS { $this artpub:releaseReference ?scope } }
             }
         """
     ] ;
