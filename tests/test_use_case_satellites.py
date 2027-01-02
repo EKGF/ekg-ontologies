@@ -9,6 +9,7 @@ from rdflib.namespace import OWL
 
 from ekgid import ID
 from test_governance_registry import ERROR, EX, ROOT, turtle
+from turtle_sources import turtle_sources
 
 
 EKGF = "https://ekgf.org/ontology/"
@@ -79,7 +80,7 @@ class UseCaseSatelliteTests(unittest.TestCase):
             with self.subTest(term=name):
                 graph = self.satellites[str(owner).removeprefix(EKGF).rstrip("#")]
                 self.assertIn((owner[name], RDF.type, OWL.ObjectProperty), graph)
-                for path in set(ROOT.rglob("*.ttl")) - {ROOT / "dataset/retired-iris.ttl"}:
+                for path in set(turtle_sources(ROOT)) - {ROOT / "dataset/retired-iris.ttl"}:
                     self.assertNotIn(f"use-case:{name}", path.read_text(), path)
                     self.assertNotIn(f"{USE_CASE}{name}>", path.read_text(), path)
 

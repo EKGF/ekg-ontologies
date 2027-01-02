@@ -8,6 +8,7 @@ from rdflib.namespace import OWL, SKOS
 
 from ekgid import ID
 from test_governance_registry import ERROR, EX, ROOT, turtle
+from turtle_sources import turtle_sources
 
 
 DATA_ELEMENT = Namespace("https://ekgf.org/ontology/data-element#")
@@ -45,7 +46,7 @@ class DataElementTests(unittest.TestCase):
         retired = {"DataElementConcept", "ConceptManifestation", "ConceptSet", "hasConcept", "hasManifestation",
                    "inConceptSet", "ownsConceptSet", "StoryConceptUsage", "hasConceptUsage", "hasInputConcept",
                    "hasOutputConcept", "hasDependentConcept", "ConceptValue", "conceptValue"}
-        for path in sorted(set(ROOT.rglob("*.ttl")) - {ROOT / "dataset/retired-iris.ttl"}):
+        for path in sorted(set(turtle_sources(ROOT)) - {ROOT / "dataset/retired-iris.ttl"}):
             with self.subTest(path=path.relative_to(ROOT)):
                 terms = {str(term) for triple in Graph().parse(path, format="turtle") for term in triple
                          if isinstance(term, URIRef) and str(term).startswith("https://ekgf.org/ontology/")}

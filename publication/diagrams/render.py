@@ -54,7 +54,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='fail on stale diagrams')
     args = parser.parse_args()
-    for name in ('manifestations', 'code-scanner', 'sightings', 'story-inputs'):
+    for source in sorted(HERE.glob('*.typ')):
+        if source.name == 'style.typ':
+            continue
+        name = source.stem
         path = OUTPUT / f'{name}.svg'
         result = render(name)
         if args.check:

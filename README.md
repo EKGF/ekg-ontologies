@@ -43,6 +43,8 @@ use that version. The version that the OMG has published is in
 - [Ontology catalog and prefixes](docs/ontologies.md): all ontologies,
   their preferred prefixes, namespace conventions and SHACL
   declarations.
+- [Illustrated guides](publication/site/guides/index.md) explain the ontologies
+  through worked examples and diagrams shared with the reference and PDF.
 - [Understanding data elements](publication/site/data-elements.md) follows a
   customer identifier from a form into Python code and two story templates.
 - [Data elements](docs/data-elements.md): reusable meanings,

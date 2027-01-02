@@ -1,22 +1,40 @@
 """Every ontology publishes a reusable SHACL mapping for its own namespace."""
 
+import pathlib
+import tempfile
 import unittest
 
 from pyshacl import validate
 from rdflib import BNode, Graph, Literal, Namespace, RDF, URIRef
 from rdflib.namespace import OWL, XSD
 
+from turtle_sources import turtle_sources
 from test_governance_registry import EX, ROOT
 
 
 SH = Namespace("http://www.w3.org/ns/shacl#")
 
 
+class TurtleSourceTests(unittest.TestCase):
+    def test_turtle_sources_exclude_generated_data_pages_and_graphs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            source = root / "dataset/registry.ttl"
+            source.parent.mkdir()
+            source.touch()
+            # GraphArch uses the dataset filename as a directory in its URLs.
+            page = root / "_site/site/data/datasets/dataset/registry.ttl"
+            page.mkdir(parents=True)
+            (page / "index.html").touch()
+            (root / "_site/generated.ttl").touch()
+            self.assertEqual(turtle_sources(root), [source])
+
+
 class NamespaceDeclarationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.ontologies = []
-        for path in sorted(ROOT.rglob("*.ttl")):
+        for path in turtle_sources(ROOT):
             graph = Graph(bind_namespaces="none").parse(path, format="turtle")
             for ontology in graph.subjects(RDF.type, OWL.Ontology):
                 cls.ontologies.append((path, graph, ontology))
